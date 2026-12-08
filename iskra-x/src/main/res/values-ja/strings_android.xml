@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iskra_x_app_name">Iskra X</string>
+    <string name="iskra_x_account_ready">保護されたアカウントストレージを開きました</string>
+    <string name="iskra_x_archive_only">ローカルアーカイブを読む</string>
+    <string name="iskra_x_storage_unavailable">保護されたストレージを開けませんでした</string>
+    <string name="iskra_x_choose_kit">復旧キットを選択</string>
+    <string name="iskra_x_kit_selected">復旧キットを選択しました</string>
+    <string name="iskra_x_choose_segment">アーカイブセグメントを選択</string>
+    <string name="iskra_x_segment_selected">セグメントを選択しました</string>
+    <string name="iskra_x_password">復旧キットのパスワード</string>
+    <string name="iskra_x_recovery_code">復旧コード</string>
+    <string name="iskra_x_open_segment">セグメントを開く</string>
+    <string name="iskra_x_archive_timeout">アーカイブを開くのに時間がかかりすぎました</string>
+    <string name="iskra_x_archive_refused">セグメントを開けませんでした。復旧キット、パスワード、コードを確認してください。</string>
+    <string name="iskra_x_verified_no_preview">セグメントを検証しました。ファイルのプレビューは利用できません。</string>
+</resources>

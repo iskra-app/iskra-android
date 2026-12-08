@@ -24,3 +24,7 @@ rootProject.name = "iskra-android"
 //   :app      — тонкая оболочка без логики;
 //   :tunnel   — uniffi-обёртка крейта клиента моста, только крейт (docs/PROMPT.md, 9.3).
 include(":core", ":design", ":features", ":app", ":tunnel")
+
+if (providers.gradleProperty("iskraX").orNull == "true") {
+    include(":iskra-x-core", ":iskra-x")
+}

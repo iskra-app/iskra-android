@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iskra_x_app_name">Iskra X</string>
+    <string name="iskra_x_account_ready">Protected account storage is open</string>
+    <string name="iskra_x_archive_only">Read a local archive</string>
+    <string name="iskra_x_storage_unavailable">Could not open protected storage</string>
+    <string name="iskra_x_choose_kit">Choose recovery kit</string>
+    <string name="iskra_x_kit_selected">Recovery kit selected</string>
+    <string name="iskra_x_choose_segment">Choose archive segment</string>
+    <string name="iskra_x_segment_selected">Archive segment selected</string>
+    <string name="iskra_x_password">Kit password</string>
+    <string name="iskra_x_recovery_code">Recovery code</string>
+    <string name="iskra_x_open_segment">Open segment</string>
+    <string name="iskra_x_archive_timeout">The archive took too long to open</string>
+    <string name="iskra_x_archive_refused">Could not open the segment. Check the kit, password and code.</string>
+    <string name="iskra_x_verified_no_preview">Segment verified. File preview is unavailable.</string>
+</resources>

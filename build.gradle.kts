@@ -87,6 +87,16 @@ val moduleRules = mapOf(
         listOf("com.google.firebase:", "com.google.android.gms:", "com.google.android.play:", "com.google.mlkit:"),
         "foss собирается без единой библиотеки Google: это сборка для телефонов без них.",
     ),
+    ":iskra-x-core" to Triple(
+        listOf("debugRuntimeClasspath", "releaseRuntimeClasspath"),
+        listOf("org.matrix.", "androidx.compose", "project :core", "project :features", "project :tunnel"),
+        "Ядро Iskra X использует собственный Rust SDK.",
+    ),
+    ":iskra-x" to Triple(
+        listOf("debugRuntimeClasspath", "releaseRuntimeClasspath"),
+        listOf("org.matrix.", "project :core", "project :features", "project :tunnel", "project :app"),
+        "Приложение Iskra X использует нейтральный дизайн и собственное ядро.",
+    ),
 )
 
 subprojects {

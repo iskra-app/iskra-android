@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iskra_x_app_name">Iskra X</string>
+    <string name="iskra_x_account_ready">Der geschützte Kontospeicher ist geöffnet</string>
+    <string name="iskra_x_archive_only">Lokales Archiv lesen</string>
+    <string name="iskra_x_storage_unavailable">Der geschützte Speicher konnte nicht geöffnet werden</string>
+    <string name="iskra_x_choose_kit">Wiederherstellungspaket auswählen</string>
+    <string name="iskra_x_kit_selected">Wiederherstellungspaket ausgewählt</string>
+    <string name="iskra_x_choose_segment">Archivsegment auswählen</string>
+    <string name="iskra_x_segment_selected">Archivsegment ausgewählt</string>
+    <string name="iskra_x_password">Passwort des Pakets</string>
+    <string name="iskra_x_recovery_code">Wiederherstellungscode</string>
+    <string name="iskra_x_open_segment">Segment öffnen</string>
+    <string name="iskra_x_archive_timeout">Das Öffnen des Archivs hat zu lange gedauert</string>
+    <string name="iskra_x_archive_refused">Das Segment konnte nicht geöffnet werden. Prüfen Sie Paket, Passwort und Code.</string>
+    <string name="iskra_x_verified_no_preview">Segment geprüft. Die Dateivorschau ist nicht verfügbar.</string>
+</resources>
