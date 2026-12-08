@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">アーカイブを開くのに時間がかかりすぎました</string>
     <string name="iskra_x_archive_refused">セグメントを開けませんでした。復旧キット、パスワード、コードを確認してください。</string>
     <string name="iskra_x_verified_no_preview">セグメントを検証しました。ファイルのプレビューは利用できません。</string>
+    <string name="iskra_x_pair_device">この端末をリンクする</string>
+    <string name="iskra_x_confirm_root">信頼できる端末で Root のフィンガープリントを確認し、ここに入力してください。</string>
+    <string name="iskra_x_root_fingerprint">Root フィンガープリント</string>
+    <string name="iskra_x_device_name">端末名</string>
+    <string name="iskra_x_prepare_pair_offer">リクエストを準備</string>
+    <string name="iskra_x_pair_exchange">リクエストファイルを渡し、信頼できる端末に QR コードを表示してください。応答ファイルと、別に受け取った QR コードを開いてください。 リクエストの有効期間は2分です。</string>
+    <string name="iskra_x_pair_optical_code">リクエストの QR コード</string>
+    <string name="iskra_x_save_pair_offer">リクエストファイルを保存</string>
+    <string name="iskra_x_pair_offer_saved">リクエストファイルを保存しました</string>
+    <string name="iskra_x_choose_approval">承認ファイルを開く</string>
+    <string name="iskra_x_approval_selected">承認ファイルを選択しました</string>
+    <string name="iskra_x_choose_approval_qr">承認 QR コードの写真を選択</string>
+    <string name="iskra_x_approval_qr_selected">承認 QR コードを読み取りました</string>
+    <string name="iskra_x_finish_pairing">リンクを完了</string>
+    <string name="iskra_x_device_paired">端末をリンクしました</string>
+    <string name="iskra_x_pair_timeout">リンクに時間がかかりすぎました</string>
+    <string name="iskra_x_pair_refused">端末をリンクできませんでした。承認ファイルと QR コードを確認してください。</string>
+    <string name="iskra_x_back_to_archive">アーカイブに戻る</string>
+    <string name="iskra_x_new_pair_offer">新しいリクエスト</string>
 </resources>

@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">La apertura del archivo tardó demasiado</string>
     <string name="iskra_x_archive_refused">No se pudo abrir el segmento. Revise el kit, la contraseña y el código.</string>
     <string name="iskra_x_verified_no_preview">Segmento verificado. La vista previa del archivo no está disponible.</string>
+    <string name="iskra_x_pair_device">Vincular este dispositivo</string>
+    <string name="iskra_x_confirm_root">Verifique la huella de Root en el dispositivo de confianza e introdúzcala aquí.</string>
+    <string name="iskra_x_root_fingerprint">Huella de Root</string>
+    <string name="iskra_x_device_name">Nombre del dispositivo</string>
+    <string name="iskra_x_prepare_pair_offer">Preparar solicitud</string>
+    <string name="iskra_x_pair_exchange">Envíe el archivo de solicitud y muestre el código QR al dispositivo de confianza. Abra el archivo de respuesta y el código QR recibido por separado. La solicitud es válida durante dos minutos.</string>
+    <string name="iskra_x_pair_optical_code">Código QR de la solicitud</string>
+    <string name="iskra_x_save_pair_offer">Guardar archivo de solicitud</string>
+    <string name="iskra_x_pair_offer_saved">Archivo de solicitud guardado</string>
+    <string name="iskra_x_choose_approval">Abrir archivo de aprobación</string>
+    <string name="iskra_x_approval_selected">Archivo de aprobación seleccionado</string>
+    <string name="iskra_x_choose_approval_qr">Elegir una foto del QR de aprobación</string>
+    <string name="iskra_x_approval_qr_selected">Código QR de aprobación leído</string>
+    <string name="iskra_x_finish_pairing">Completar la vinculación</string>
+    <string name="iskra_x_device_paired">Dispositivo vinculado</string>
+    <string name="iskra_x_pair_timeout">La vinculación tardó demasiado</string>
+    <string name="iskra_x_pair_refused">No se pudo vincular el dispositivo. Revise el archivo de aprobación y el código QR.</string>
+    <string name="iskra_x_back_to_archive">Volver al archivo</string>
+    <string name="iskra_x_new_pair_offer">Nueva solicitud</string>
 </resources>

@@ -42,7 +42,7 @@ import wtf.iskra.x.account.ArchiveRecovery
 import wtf.iskra.x.account.ArchiveTimeout
 
 @Composable
-internal fun ArchiveScreen(recovery: ArchiveRecovery) {
+internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<Int?>(null) }
     var kit by remember { mutableStateOf<Uri?>(null) }
@@ -84,6 +84,9 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery) {
             Text(stringResource(R.string.iskra_x_app_name), style = MaterialTheme.typography.headlineMedium)
             status?.let { Text(stringResource(it)) }
             if (available) {
+                SecondaryActionButton(onPair, Modifier.fillMaxWidth(), !loading) {
+                    Text(stringResource(R.string.iskra_x_pair_device))
+                }
                 SecondaryActionButton({ pickKit.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), !loading) {
                     Text(stringResource(if (kit == null) R.string.iskra_x_choose_kit else R.string.iskra_x_kit_selected))
                 }

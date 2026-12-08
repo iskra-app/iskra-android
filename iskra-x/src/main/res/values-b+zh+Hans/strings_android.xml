@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">打开归档超时</string>
     <string name="iskra_x_archive_refused">无法打开分段。请检查套件、密码和恢复码。</string>
     <string name="iskra_x_verified_no_preview">已验证分段。文件预览不可用。</string>
+    <string name="iskra_x_pair_device">关联此设备</string>
+    <string name="iskra_x_confirm_root">请在受信任的设备上核对 Root 指纹，然后在此处输入。</string>
+    <string name="iskra_x_root_fingerprint">Root 指纹</string>
+    <string name="iskra_x_device_name">设备名称</string>
+    <string name="iskra_x_prepare_pair_offer">准备请求</string>
+    <string name="iskra_x_pair_exchange">请发送请求文件，并向受信任的设备出示二维码。打开回复文件和通过单独渠道收到的二维码。 请求的有效期为两分钟。</string>
+    <string name="iskra_x_pair_optical_code">请求二维码</string>
+    <string name="iskra_x_save_pair_offer">保存请求文件</string>
+    <string name="iskra_x_pair_offer_saved">已保存请求文件</string>
+    <string name="iskra_x_choose_approval">打开批准文件</string>
+    <string name="iskra_x_approval_selected">已选择批准文件</string>
+    <string name="iskra_x_choose_approval_qr">选择批准二维码的照片</string>
+    <string name="iskra_x_approval_qr_selected">已读取批准二维码</string>
+    <string name="iskra_x_finish_pairing">完成关联</string>
+    <string name="iskra_x_device_paired">设备已关联</string>
+    <string name="iskra_x_pair_timeout">关联超时</string>
+    <string name="iskra_x_pair_refused">无法关联设备。请检查批准文件和二维码。</string>
+    <string name="iskra_x_back_to_archive">返回归档</string>
+    <string name="iskra_x_new_pair_offer">新建请求</string>
 </resources>

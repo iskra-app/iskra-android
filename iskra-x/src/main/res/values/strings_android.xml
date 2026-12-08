@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">The archive took too long to open</string>
     <string name="iskra_x_archive_refused">Could not open the segment. Check the kit, password and code.</string>
     <string name="iskra_x_verified_no_preview">Segment verified. File preview is unavailable.</string>
+    <string name="iskra_x_pair_device">Link this device</string>
+    <string name="iskra_x_confirm_root">Check the Root fingerprint on the trusted device and enter it here.</string>
+    <string name="iskra_x_root_fingerprint">Root fingerprint</string>
+    <string name="iskra_x_device_name">Device name</string>
+    <string name="iskra_x_prepare_pair_offer">Prepare request</string>
+    <string name="iskra_x_pair_exchange">Send the request file and show the QR code to the trusted device. Open the response file and the QR code received separately. The request is valid for two minutes.</string>
+    <string name="iskra_x_pair_optical_code">Request QR code</string>
+    <string name="iskra_x_save_pair_offer">Save request file</string>
+    <string name="iskra_x_pair_offer_saved">Request file saved</string>
+    <string name="iskra_x_choose_approval">Open approval file</string>
+    <string name="iskra_x_approval_selected">Approval file selected</string>
+    <string name="iskra_x_choose_approval_qr">Choose a photo of the approval QR code</string>
+    <string name="iskra_x_approval_qr_selected">Approval QR code read</string>
+    <string name="iskra_x_finish_pairing">Finish linking</string>
+    <string name="iskra_x_device_paired">Device linked</string>
+    <string name="iskra_x_pair_timeout">Linking took too long</string>
+    <string name="iskra_x_pair_refused">Could not link the device. Check the approval file and QR code.</string>
+    <string name="iskra_x_back_to_archive">Back to archive</string>
+    <string name="iskra_x_new_pair_offer">New request</string>
 </resources>

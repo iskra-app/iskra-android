@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">Архив не открылся вовремя</string>
     <string name="iskra_x_archive_refused">Не удалось открыть сегмент. Проверьте комплект, пароль и код.</string>
     <string name="iskra_x_verified_no_preview">Сегмент проверен. Предпросмотр файла недоступен.</string>
+    <string name="iskra_x_pair_device">Подключить это устройство</string>
+    <string name="iskra_x_confirm_root">Сверьте отпечаток Root на доверенном устройстве и введите его здесь.</string>
+    <string name="iskra_x_root_fingerprint">Отпечаток Root</string>
+    <string name="iskra_x_device_name">Имя устройства</string>
+    <string name="iskra_x_prepare_pair_offer">Подготовить запрос</string>
+    <string name="iskra_x_pair_exchange">Передайте файл запроса и покажите QR-код на доверенном устройстве. Откройте ответный файл и QR-код, полученный отдельно. Запрос действует две минуты.</string>
+    <string name="iskra_x_pair_optical_code">QR-код запроса</string>
+    <string name="iskra_x_save_pair_offer">Сохранить файл запроса</string>
+    <string name="iskra_x_pair_offer_saved">Файл запроса сохранён</string>
+    <string name="iskra_x_choose_approval">Открыть файл подтверждения</string>
+    <string name="iskra_x_approval_selected">Файл подтверждения выбран</string>
+    <string name="iskra_x_choose_approval_qr">Выбрать снимок QR подтверждения</string>
+    <string name="iskra_x_approval_qr_selected">QR подтверждения прочитан</string>
+    <string name="iskra_x_finish_pairing">Завершить подключение</string>
+    <string name="iskra_x_device_paired">Устройство подключено</string>
+    <string name="iskra_x_pair_timeout">Подключение не завершилось вовремя</string>
+    <string name="iskra_x_pair_refused">Не удалось подключить устройство. Проверьте файл и QR-код подтверждения.</string>
+    <string name="iskra_x_back_to_archive">Вернуться к архиву</string>
+    <string name="iskra_x_new_pair_offer">Новый запрос</string>
 </resources>

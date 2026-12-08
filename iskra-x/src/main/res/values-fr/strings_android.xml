@@ -14,4 +14,23 @@
     <string name="iskra_x_archive_timeout">L’ouverture de l’archive a pris trop de temps</string>
     <string name="iskra_x_archive_refused">Impossible d’ouvrir le segment. Vérifiez le kit, le mot de passe et le code.</string>
     <string name="iskra_x_verified_no_preview">Segment vérifié. L’aperçu du fichier est indisponible.</string>
+    <string name="iskra_x_pair_device">Associer cet appareil</string>
+    <string name="iskra_x_confirm_root">Vérifiez l’empreinte Root sur l’appareil de confiance et saisissez-la ici.</string>
+    <string name="iskra_x_root_fingerprint">Empreinte Root</string>
+    <string name="iskra_x_device_name">Nom de l’appareil</string>
+    <string name="iskra_x_prepare_pair_offer">Préparer la demande</string>
+    <string name="iskra_x_pair_exchange">Transmettez le fichier de demande et montrez le code QR à l’appareil de confiance. Ouvrez le fichier de réponse et le code QR reçu séparément. La demande est valable deux minutes.</string>
+    <string name="iskra_x_pair_optical_code">Code QR de la demande</string>
+    <string name="iskra_x_save_pair_offer">Enregistrer le fichier de demande</string>
+    <string name="iskra_x_pair_offer_saved">Fichier de demande enregistré</string>
+    <string name="iskra_x_choose_approval">Ouvrir le fichier de confirmation</string>
+    <string name="iskra_x_approval_selected">Fichier de confirmation sélectionné</string>
+    <string name="iskra_x_choose_approval_qr">Choisir une photo du code QR de confirmation</string>
+    <string name="iskra_x_approval_qr_selected">Code QR de confirmation lu</string>
+    <string name="iskra_x_finish_pairing">Terminer l’association</string>
+    <string name="iskra_x_device_paired">Appareil associé</string>
+    <string name="iskra_x_pair_timeout">L’association a pris trop de temps</string>
+    <string name="iskra_x_pair_refused">Impossible d’associer l’appareil. Vérifiez le fichier de confirmation et le code QR.</string>
+    <string name="iskra_x_back_to_archive">Retour aux archives</string>
+    <string name="iskra_x_new_pair_offer">Nouvelle demande</string>
 </resources>

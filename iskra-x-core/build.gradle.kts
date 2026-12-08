@@ -49,4 +49,5 @@ kotlin {
 dependencies {
     implementation(variantOf(libs.jna) { artifactType("aar") })
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.zxing.core)
 }
