@@ -252,10 +252,21 @@ class GroupAdmissionTest {
             }
             "after_removal" -> {
                 check(role == "guest")
-                val result = groups.synchronize(local, roomFile.readText())
+                val room = roomFile.readText()
+                val previous = groups.timeline(local, room)
+                val result = groups.synchronize(local, room)
                 assertEquals(GroupSyncStatus.Synchronized, result.status)
                 assertEquals(0, result.received)
                 assertFalse(result.timeline.lines.any { it.text == AFTER_REMOVAL })
+                if (applePeer) {
+                    // При исключении меняется адрес доставки MLS; удалённому Device управляющее событие не отправляется.
+                    assertEquals(GroupRoomStatus.Active, previous.room.status)
+                    assertTrue(previous.lines.any { it.text == APPLE_TEXT && !it.outgoing })
+                    assertEquals(previous.room.epoch, result.timeline.room.epoch)
+                    assertEquals(previous.lines, result.timeline.lines)
+                    public.resolve("removed-observation.json").writeText(JSONObject().put("status", result.status.wireValue)
+                        .put("received", result.received).put("epoch", result.timeline.room.epoch).toString())
+                }
             }
             else -> error("Unknown admission phase")
         }

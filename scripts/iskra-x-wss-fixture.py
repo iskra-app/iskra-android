@@ -81,6 +81,9 @@ class Relay(http.server.BaseHTTPRequestHandler):
                         raise ValueError('invalid event identity')
                     print(f"EVENT {event['id']}", flush=True)
                     print(f"WIRE {event['id']} {hashlib.sha256(body.encode()).hexdigest()}", flush=True)
+                    for tag in event['tags']:
+                        if event['kind'] == 9106 and len(tag) == 2 and tag[0] == 'g':
+                            print(f"MLS ROUTE {tag[1]}", flush=True)
                     if self.path != '/drop-before-ack' and 1_000 <= event['kind'] < 10_000:
                         with self.server.history_lock:
                             self.server.history[event['id']] = event
@@ -90,6 +93,8 @@ class Relay(http.server.BaseHTTPRequestHandler):
                     self.write_text(['OK', event['id'], True, ''])
                 elif message[0] == 'REQ':
                     print('REQ', flush=True)
+                    for route in message[2].get('#g', ()):
+                        print(f'MLS QUERY {route}', flush=True)
                     with self.server.history_lock:
                         history = tuple(self.server.history.values())
                     for event in history:
