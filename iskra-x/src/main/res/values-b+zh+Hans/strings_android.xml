@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">返回聊天</string>
     <string name="iskra_x_invitation_roster_help">请选择所有其他成员已验证的设备。邀请人的设备已包含在内。</string>
     <string name="iskra_x_invitation_roster_refused">无法验证群组成员名单。请与邀请人核对，并确认见证方可用。</string>
+    <string name="iskra_x_emergency_title">紧急锁定</string>
+    <string name="iskra_x_emergency_scope">清除此设备上 Iskra X 的全部本地账号、聊天记录、待发消息、草稿和已下载的附件。其他设备上的数据和云端副本会保留。</string>
+    <string name="iskra_x_emergency_pin">紧急 PIN</string>
+    <string name="iskra_x_emergency_repeat">确认紧急 PIN</string>
+    <string name="iskra_x_emergency_submit">使用紧急 PIN</string>
+    <string name="iskra_x_emergency_set_pin">设置紧急 PIN</string>
+    <string name="iskra_x_emergency_change_pin">更改紧急 PIN</string>
+    <string name="iskra_x_emergency_save_pin">保存 PIN</string>
+    <string name="iskra_x_emergency_pin_help">请使用 6 至 12 位数字。使用此 PIN 会清除此设备上的 Iskra X 本地数据。</string>
+    <string name="iskra_x_emergency_wrong_pin">紧急 PIN 不正确</string>
+    <string name="iskra_x_emergency_erase">清除本地数据</string>
+    <string name="iskra_x_emergency_confirm">清除 Iskra X 本地数据？</string>
+    <string name="iskra_x_emergency_unavailable">未能完成本地数据保护。请重试后继续。</string>
+    <string name="iskra_x_emergency_retry">重试</string>
+    <string name="iskra_x_emergency_recovery">Iskra X 处于恢复模式。您可以使用恢复包读取存档，或关联受信任的设备。</string>
 </resources>

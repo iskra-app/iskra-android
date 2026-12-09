@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">Volver al chat</string>
     <string name="iskra_x_invitation_roster_help">Seleccione los dispositivos verificados de todos los demás miembros. El dispositivo de quien le invitó ya está incluido.</string>
     <string name="iskra_x_invitation_roster_refused">No se pudo verificar la lista de miembros. Confírmela con quien le invitó y compruebe que los testigos estén disponibles.</string>
+    <string name="iskra_x_emergency_title">Bloqueo de emergencia</string>
+    <string name="iskra_x_emergency_scope">Borrar las cuentas locales de Iskra X, el historial de chats, los mensajes en cola, los borradores y los archivos adjuntos descargados en este dispositivo. Los datos de otros dispositivos y las copias en la nube se conservan.</string>
+    <string name="iskra_x_emergency_pin">PIN de emergencia</string>
+    <string name="iskra_x_emergency_repeat">Confirme el PIN de emergencia</string>
+    <string name="iskra_x_emergency_submit">Usar PIN de emergencia</string>
+    <string name="iskra_x_emergency_set_pin">Configurar PIN de emergencia</string>
+    <string name="iskra_x_emergency_change_pin">Cambiar PIN de emergencia</string>
+    <string name="iskra_x_emergency_save_pin">Guardar PIN</string>
+    <string name="iskra_x_emergency_pin_help">Use entre 6 y 12 dígitos. Este PIN borra los datos locales de Iskra X en este dispositivo.</string>
+    <string name="iskra_x_emergency_wrong_pin">PIN de emergencia incorrecto</string>
+    <string name="iskra_x_emergency_erase">Borrar datos locales</string>
+    <string name="iskra_x_emergency_confirm">¿Borrar los datos locales de Iskra X?</string>
+    <string name="iskra_x_emergency_unavailable">La protección de datos locales no pudo completarse. Inténtelo de nuevo para continuar.</string>
+    <string name="iskra_x_emergency_retry">Reintentar</string>
+    <string name="iskra_x_emergency_recovery">Iskra X está en modo de recuperación. Abra un kit de recuperación para leer el archivo o vincule un dispositivo de confianza.</string>
 </resources>

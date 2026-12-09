@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">Zurück zum Chat</string>
     <string name="iskra_x_invitation_roster_help">Wählen Sie die verifizierten Geräte aller weiteren Mitglieder aus. Das Gerät des Einladenden ist bereits enthalten.</string>
     <string name="iskra_x_invitation_roster_refused">Die Zusammensetzung der Gruppe konnte nicht verifiziert werden. Stimmen Sie sie mit dem Einladenden ab und prüfen Sie, ob die Zeugen erreichbar sind.</string>
+    <string name="iskra_x_emergency_title">Notfallsperre</string>
+    <string name="iskra_x_emergency_scope">Alle lokalen Iskra-X-Konten, Chatverläufe, Nachrichten in der Warteschlange, Entwürfe und heruntergeladenen Anhänge auf diesem Gerät löschen. Daten auf anderen Geräten und Kopien in der Cloud bleiben erhalten.</string>
+    <string name="iskra_x_emergency_pin">Notfall-PIN</string>
+    <string name="iskra_x_emergency_repeat">Notfall-PIN bestätigen</string>
+    <string name="iskra_x_emergency_submit">Notfall-PIN verwenden</string>
+    <string name="iskra_x_emergency_set_pin">Notfall-PIN festlegen</string>
+    <string name="iskra_x_emergency_change_pin">Notfall-PIN ändern</string>
+    <string name="iskra_x_emergency_save_pin">PIN speichern</string>
+    <string name="iskra_x_emergency_pin_help">Verwenden Sie 6 bis 12 Ziffern. Diese PIN löscht die lokalen Iskra-X-Daten auf diesem Gerät.</string>
+    <string name="iskra_x_emergency_wrong_pin">Falsche Notfall-PIN</string>
+    <string name="iskra_x_emergency_erase">Lokale Daten löschen</string>
+    <string name="iskra_x_emergency_confirm">Lokale Daten von Iskra X löschen?</string>
+    <string name="iskra_x_emergency_unavailable">Der lokale Schutz konnte nicht abgeschlossen werden. Versuchen Sie es erneut.</string>
+    <string name="iskra_x_emergency_retry">Erneut versuchen</string>
+    <string name="iskra_x_emergency_recovery">Iskra X befindet sich im Wiederherstellungsmodus. Öffnen Sie ein Wiederherstellungspaket, um das Archiv zu lesen, oder verbinden Sie ein vertrauenswürdiges Gerät.</string>
 </resources>

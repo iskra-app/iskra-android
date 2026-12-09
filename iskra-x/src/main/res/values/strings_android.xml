@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">Back to chat</string>
     <string name="iskra_x_invitation_roster_help">Select the verified devices of all other members. The inviter’s device is already included.</string>
     <string name="iskra_x_invitation_roster_refused">The group roster could not be verified. Check it with the inviter and make sure the witnesses are available.</string>
+    <string name="iskra_x_emergency_title">Emergency lock</string>
+    <string name="iskra_x_emergency_scope">Erase all local Iskra X accounts, chat history, queued messages, drafts, and downloaded attachments on this device. Other devices and cloud copies are kept.</string>
+    <string name="iskra_x_emergency_pin">Emergency PIN</string>
+    <string name="iskra_x_emergency_repeat">Confirm emergency PIN</string>
+    <string name="iskra_x_emergency_submit">Use emergency PIN</string>
+    <string name="iskra_x_emergency_set_pin">Set emergency PIN</string>
+    <string name="iskra_x_emergency_change_pin">Change emergency PIN</string>
+    <string name="iskra_x_emergency_save_pin">Save PIN</string>
+    <string name="iskra_x_emergency_pin_help">Use 6 to 12 digits. Entering this PIN erases the local Iskra X data on this device.</string>
+    <string name="iskra_x_emergency_wrong_pin">Incorrect emergency PIN</string>
+    <string name="iskra_x_emergency_erase">Erase local data</string>
+    <string name="iskra_x_emergency_confirm">Erase local Iskra X data?</string>
+    <string name="iskra_x_emergency_unavailable">Local protection could not finish. Try again before continuing.</string>
+    <string name="iskra_x_emergency_retry">Try again</string>
+    <string name="iskra_x_emergency_recovery">Iskra X is in recovery. Open a recovery kit to read archived messages or link a trusted device.</string>
 </resources>

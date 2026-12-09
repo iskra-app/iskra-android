@@ -52,9 +52,12 @@ class NativeGroups(context: Context) {
     private val app = context.applicationContext
     private val accounts = AndroidAccountStorage(app)
     private val groups = NativeGroupStorage(app)
+    private val localData = LocalDataAccess(app)
 
     suspend fun activeAccount(): GroupAccount? = withTimeLimit {
-        accounts.open(ACCOUNT_LIBRARY).use(::selected)
+        localData.use(allowRecovery = true) {
+            if (localData.state() == LocalDataState.Recovery) null else accounts.open(ACCOUNT_LIBRARY).use(::selected)
+        }
     }
 
     suspend fun rooms(account: GroupAccount): List<GroupRoom> = withWorkspace(account, ::rooms)
@@ -132,16 +135,18 @@ class NativeGroups(context: Context) {
         val cancelled = AtomicBoolean()
         return try {
             withTimeLimit {
-                accounts.open(ACCOUNT_LIBRARY).use { account ->
-                    val scope = requireScope(account, expected)
-                    try {
-                        groups.open(account, scope).use { workspace ->
-                            running.set(workspace)
-                            if (cancelled.get()) throw CancellationException()
-                            run(workspace)
+                localData.use(allowRecovery = false) {
+                    accounts.open(ACCOUNT_LIBRARY).use { account ->
+                        val scope = requireScope(account, expected)
+                        try {
+                            groups.open(account, scope).use { workspace ->
+                                running.set(workspace)
+                                if (cancelled.get()) throw CancellationException()
+                                localData.workspace(workspace) { run(workspace) }
+                            }
+                        } finally {
+                            requireScope(account, expected)
                         }
-                    } finally {
-                        requireScope(account, expected)
                     }
                 }
             }

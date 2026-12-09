@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">Вернуться в чат</string>
     <string name="iskra_x_invitation_roster_help">Выберите проверенные устройства всех остальных участников. Устройство приглашающего уже включено.</string>
     <string name="iskra_x_invitation_roster_refused">Не удалось подтвердить состав группы. Сверьте его с приглашающим и проверьте доступность свидетелей.</string>
+    <string name="iskra_x_emergency_title">Тревожная блокировка</string>
+    <string name="iskra_x_emergency_scope">Удалить с этого устройства локальные аккаунты Iskra X, всю переписку, очередь сообщений, черновики и скачанные вложения. Данные на других устройствах и облачные копии сохранятся.</string>
+    <string name="iskra_x_emergency_pin">Тревожный PIN</string>
+    <string name="iskra_x_emergency_repeat">Повторите тревожный PIN</string>
+    <string name="iskra_x_emergency_submit">Использовать тревожный PIN</string>
+    <string name="iskra_x_emergency_set_pin">Задать тревожный PIN</string>
+    <string name="iskra_x_emergency_change_pin">Сменить тревожный PIN</string>
+    <string name="iskra_x_emergency_save_pin">Сохранить PIN</string>
+    <string name="iskra_x_emergency_pin_help">Введите от 6 до 12 цифр. Использование этого PIN удаляет локальные данные Iskra X на этом устройстве.</string>
+    <string name="iskra_x_emergency_wrong_pin">Неверный тревожный PIN</string>
+    <string name="iskra_x_emergency_erase">Удалить локальные данные</string>
+    <string name="iskra_x_emergency_confirm">Удалить локальные данные Iskra X?</string>
+    <string name="iskra_x_emergency_unavailable">Не удалось завершить защиту локальных данных. Повторите попытку, чтобы продолжить.</string>
+    <string name="iskra_x_emergency_retry">Повторить</string>
+    <string name="iskra_x_emergency_recovery">Iskra X в режиме восстановления. Откройте Recovery Kit для чтения архива или подключите доверенное устройство.</string>
 </resources>

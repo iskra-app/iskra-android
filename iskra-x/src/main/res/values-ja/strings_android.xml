@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">チャットに戻る</string>
     <string name="iskra_x_invitation_roster_help">ほかのすべてのメンバーの確認済み端末を選択してください。招待者の端末はすでに含まれています。</string>
     <string name="iskra_x_invitation_roster_refused">グループのメンバーを確認できませんでした。招待者と一覧を照合し、証人に接続できることを確認してください。</string>
+    <string name="iskra_x_emergency_title">緊急ロック</string>
+    <string name="iskra_x_emergency_scope">このデバイスの Iskra X のローカルアカウント、チャット履歴、送信待ちのメッセージ、下書き、ダウンロードした添付ファイルを消去します。ほかのデバイスのデータとクラウドのコピーは保持されます。</string>
+    <string name="iskra_x_emergency_pin">緊急 PIN</string>
+    <string name="iskra_x_emergency_repeat">緊急 PIN を確認</string>
+    <string name="iskra_x_emergency_submit">緊急 PIN を使用</string>
+    <string name="iskra_x_emergency_set_pin">緊急 PIN を設定</string>
+    <string name="iskra_x_emergency_change_pin">緊急 PIN を変更</string>
+    <string name="iskra_x_emergency_save_pin">PIN を保存</string>
+    <string name="iskra_x_emergency_pin_help">6〜12 桁の数字を使ってください。この PIN を使うと、このデバイスの Iskra X のローカルデータが消去されます。</string>
+    <string name="iskra_x_emergency_wrong_pin">緊急 PIN が正しくありません</string>
+    <string name="iskra_x_emergency_erase">ローカルデータを消去</string>
+    <string name="iskra_x_emergency_confirm">Iskra X のローカルデータを消去しますか？</string>
+    <string name="iskra_x_emergency_unavailable">ローカルデータの保護を完了できませんでした。もう一度お試しください。</string>
+    <string name="iskra_x_emergency_retry">再試行</string>
+    <string name="iskra_x_emergency_recovery">Iskra X は復元モードです。復元キットからアーカイブを読むか、信頼済みのデバイスを連携してください。</string>
 </resources>

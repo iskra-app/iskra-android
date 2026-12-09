@@ -42,7 +42,9 @@ import wtf.iskra.x.account.ArchiveRecovery
 import wtf.iskra.x.account.ArchiveTimeout
 
 @Composable
-internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit, onGroups: () -> Unit) {
+internal fun ArchiveScreen(
+    recovery: ArchiveRecovery, onPair: () -> Unit, onGroups: (() -> Unit)?, onEmergency: (() -> Unit)?,
+) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<Int?>(null) }
     var kit by remember { mutableStateOf<Uri?>(null) }
@@ -84,9 +86,10 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit, onGrou
             verticalArrangement = Arrangement.spacedBy(Theme.Spacing.roomy),
         ) {
             Text(stringResource(R.string.iskra_x_app_name), style = MaterialTheme.typography.headlineMedium)
+            if (onEmergency == null) Text(stringResource(R.string.iskra_x_emergency_recovery))
             status?.let { Text(stringResource(it)) }
             if (available) {
-                if (hasAccount) {
+                if (hasAccount && onGroups != null) {
                     SecondaryActionButton(onGroups, Modifier.fillMaxWidth(), !loading) {
                         Text(stringResource(R.string.iskra_x_groups))
                     }
@@ -131,6 +134,11 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit, onGrou
                     enabled = !loading && kit != null && segment != null && password.length >= 8 && code.isNotBlank(),
                 ) {
                     Text(stringResource(R.string.iskra_x_open_segment))
+                }
+            }
+            if (onEmergency != null) {
+                SecondaryActionButton(onEmergency, Modifier.fillMaxWidth(), !loading) {
+                    Text(stringResource(R.string.iskra_x_emergency_title))
                 }
             }
             if (loading) CircularProgressIndicator()

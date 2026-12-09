@@ -100,4 +100,19 @@
     <string name="iskra_x_owner_back">Revenir à la discussion</string>
     <string name="iskra_x_invitation_roster_help">Sélectionnez les appareils vérifiés des autres membres. L’appareil de la personne qui vous invite est déjà inclus.</string>
     <string name="iskra_x_invitation_roster_refused">Impossible de vérifier la liste des membres. Vérifiez-la avec la personne qui vous invite et assurez-vous que les témoins sont joignables.</string>
+    <string name="iskra_x_emergency_title">Verrouillage d’urgence</string>
+    <string name="iskra_x_emergency_scope">Effacer les comptes locaux Iskra X, les discussions, les messages en attente, les brouillons et les pièces jointes téléchargées sur cet appareil. Les données des autres appareils et les copies dans le cloud sont conservées.</string>
+    <string name="iskra_x_emergency_pin">Code d’urgence</string>
+    <string name="iskra_x_emergency_repeat">Confirmez le code d’urgence</string>
+    <string name="iskra_x_emergency_submit">Utiliser le code d’urgence</string>
+    <string name="iskra_x_emergency_set_pin">Définir le code d’urgence</string>
+    <string name="iskra_x_emergency_change_pin">Modifier le code d’urgence</string>
+    <string name="iskra_x_emergency_save_pin">Enregistrer le code</string>
+    <string name="iskra_x_emergency_pin_help">Utilisez de 6 à 12 chiffres. Ce code efface les données locales d’Iskra X sur cet appareil.</string>
+    <string name="iskra_x_emergency_wrong_pin">Code d’urgence incorrect</string>
+    <string name="iskra_x_emergency_erase">Effacer les données locales</string>
+    <string name="iskra_x_emergency_confirm">Effacer les données locales d’Iskra X ?</string>
+    <string name="iskra_x_emergency_unavailable">La protection des données locales a échoué. Réessayez avant de continuer.</string>
+    <string name="iskra_x_emergency_retry">Réessayer</string>
+    <string name="iskra_x_emergency_recovery">Iskra X est en mode récupération. Ouvrez un kit de récupération pour lire l’archive ou associez un appareil de confiance.</string>
 </resources>
