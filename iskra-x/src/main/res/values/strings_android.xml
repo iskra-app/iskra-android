@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">An active device is required for chats</string>
     <string name="iskra_x_group_timeout">Storage took too long to respond. Reopen the chat to check the queue.</string>
     <string name="iskra_x_group_refused">The chat action could not be completed</string>
+    <string name="iskra_x_relays">Relays</string>
+    <string name="iskra_x_sync">Synchronize</string>
+    <string name="iskra_x_sync_complete">Chat synchronized</string>
+    <string name="iskra_x_sync_waiting_relay">Waiting for the relay</string>
+    <string name="iskra_x_sync_waiting_contact">Waiting for contact verification</string>
+    <string name="iskra_x_sync_route_required">Add a relay to synchronize</string>
+    <string name="iskra_x_relay_check_pin">Get the certificate’s SHA‑256 fingerprint through a separate trusted channel and check it when setting up the relay.</string>
+    <string name="iskra_x_relay_url">WSS URL</string>
+    <string name="iskra_x_relay_socket">IP address and port</string>
+    <string name="iskra_x_relay_der">DER CA certificate (Base64)</string>
+    <string name="iskra_x_relay_fingerprint">Confirmed certificate SHA‑256</string>
+    <string name="iskra_x_relay_save">Save relay</string>
+    <string name="iskra_x_relay_remove">Remove relay</string>
+    <string name="iskra_x_relay_slot">Set up relay %1$d</string>
+    <string name="iskra_x_relay_refused">Could not save or open relay settings. Check the address and fingerprint.</string>
 </resources>

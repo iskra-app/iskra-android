@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">Un appareil actif est requis pour accéder aux discussions</string>
     <string name="iskra_x_group_timeout">Le stockage a mis trop de temps à répondre. Rouvrez la discussion pour vérifier la file d’attente.</string>
     <string name="iskra_x_group_refused">Impossible de terminer l’action dans la discussion</string>
+    <string name="iskra_x_relays">Relais</string>
+    <string name="iskra_x_sync">Synchroniser</string>
+    <string name="iskra_x_sync_complete">Discussion synchronisée</string>
+    <string name="iskra_x_sync_waiting_relay">En attente du relais</string>
+    <string name="iskra_x_sync_waiting_contact">En attente de la vérification du contact</string>
+    <string name="iskra_x_sync_route_required">Ajoutez un relais pour synchroniser</string>
+    <string name="iskra_x_relay_check_pin">Obtenez l’empreinte SHA‑256 du certificat par un canal de confiance distinct et vérifiez-la pendant la configuration.</string>
+    <string name="iskra_x_relay_url">URL WSS</string>
+    <string name="iskra_x_relay_socket">Adresse IP et port</string>
+    <string name="iskra_x_relay_der">Certificat CA DER (Base64)</string>
+    <string name="iskra_x_relay_fingerprint">Empreinte SHA‑256 confirmée du certificat</string>
+    <string name="iskra_x_relay_save">Enregistrer le relais</string>
+    <string name="iskra_x_relay_remove">Retirer le relais</string>
+    <string name="iskra_x_relay_slot">Configurer le relais %1$d</string>
+    <string name="iskra_x_relay_refused">Impossible d’enregistrer ou d’ouvrir les paramètres du relais. Vérifiez l’adresse et l’empreinte.</string>
 </resources>

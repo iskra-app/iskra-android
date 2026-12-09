@@ -24,7 +24,7 @@ class ArchiveRecoveryTest {
         val context = instrumentation.targetContext
         assertEquals("wtf.iskra.x.dev", context.packageName)
         assertEquals(0, context.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
-        assertEquals(android.content.pm.PackageManager.PERMISSION_DENIED, context.checkSelfPermission("android.permission.INTERNET"))
+        assertFalse(android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted)
         val archive = ArchiveRecovery(context)
         assertFalse(archive.hasAccounts())
         val keyFile = File(context.noBackupFilesDir, "iskra-x-accounts/storage-key")

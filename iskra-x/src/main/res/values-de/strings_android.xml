@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">Für Chats ist ein aktives Gerät erforderlich</string>
     <string name="iskra_x_group_timeout">Der Speicher hat nicht rechtzeitig geantwortet. Öffnen Sie den Chat erneut, um die Warteschlange zu prüfen.</string>
     <string name="iskra_x_group_refused">Die Chat-Aktion konnte nicht ausgeführt werden</string>
+    <string name="iskra_x_relays">Relays</string>
+    <string name="iskra_x_sync">Synchronisieren</string>
+    <string name="iskra_x_sync_complete">Chat synchronisiert</string>
+    <string name="iskra_x_sync_waiting_relay">Warten auf das Relay</string>
+    <string name="iskra_x_sync_waiting_contact">Warten auf die Kontaktprüfung</string>
+    <string name="iskra_x_sync_route_required">Fügen Sie zum Synchronisieren ein Relay hinzu</string>
+    <string name="iskra_x_relay_check_pin">Holen Sie den SHA‑256-Fingerabdruck des Zertifikats über einen separaten vertrauenswürdigen Kanal ein und prüfen Sie ihn beim Einrichten.</string>
+    <string name="iskra_x_relay_url">WSS-Adresse</string>
+    <string name="iskra_x_relay_socket">IP-Adresse und Port</string>
+    <string name="iskra_x_relay_der">DER-CA-Zertifikat (Base64)</string>
+    <string name="iskra_x_relay_fingerprint">Bestätigter SHA‑256-Fingerabdruck</string>
+    <string name="iskra_x_relay_save">Relay speichern</string>
+    <string name="iskra_x_relay_remove">Relay entfernen</string>
+    <string name="iskra_x_relay_slot">Relay %1$d einrichten</string>
+    <string name="iskra_x_relay_refused">Die Relay-Einstellungen konnten nicht gespeichert oder geöffnet werden. Prüfen Sie Adresse und Fingerabdruck.</string>
 </resources>

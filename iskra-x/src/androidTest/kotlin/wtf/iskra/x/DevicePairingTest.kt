@@ -2,13 +2,21 @@ package wtf.iskra.x
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.SystemClock
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,6 +31,7 @@ import wtf.iskra.x.account.DevicePairing
 import wtf.iskra.x.account.GroupDelivery
 import wtf.iskra.x.account.GroupRefused
 import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.GroupSyncStatus
 import wtf.iskra.x.account.NativeGroups
 import wtf.iskra.x.account.PairingQr
 import wtf.iskra.x.foundation.AccountSession
@@ -214,6 +223,82 @@ class DevicePairingTest {
             assertEquals(GroupDelivery.Queued, line.delivery)
         }
     }
+
+    @Test
+    fun nativeMlsUsesOnlyThePinnedRelay() = runBlocking {
+        val options = InstrumentationRegistry.getArguments()
+        val port = options.getString("iskraXRelayPort")?.toIntOrNull()
+        assumeTrue("Run with the loopback WSS relay fixture", port != null)
+        val certificate = checkNotNull(options.getString("iskraXRelayCa"))
+        val wrongCertificate = checkNotNull(options.getString("iskraXWrongCa"))
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("wtf.iskra.x.dev", context.packageName)
+        val directory = Files.createTempDirectory(context.cacheDir.toPath(), "native-relay-").toFile()
+        val destination = groupScope(context, directory)
+        groupAccount(destination, "Pinned relay fixture")
+        val groups = NativeGroups(destination)
+        val account = checkNotNull(groups.activeAccount())
+        val room = groups.create(account, "Pinned relay room")
+        val text = "Synthetic Android pinned relay text"
+        val queued = groups.send(account, room.id, text, groups.newNonce()).lines.single()
+        val address = "127.0.0.1:$port"
+        val origin = "wss://relay-fixture.invalid:$port/"
+        val pin = certificateFingerprint(certificate)
+        assertEquals(GroupSyncStatus.RouteRequired, groups.synchronize(account, room.id).status)
+        assertTrue(runCatching { groups.setRelay(account, 1, origin, address, certificate, "1".repeat(64)) }
+            .exceptionOrNull() is GroupRefused)
+        assertTrue(runCatching { groups.setRelay(account, 1, "ws://relay-fixture.invalid:$port/", address, certificate, pin) }
+            .exceptionOrNull() is GroupRefused)
+        assertTrue(runCatching { groups.setRelay(account, 1, origin, "relay-fixture.invalid:$port", certificate, pin) }
+            .exceptionOrNull() is GroupRefused)
+        assertTrue(groups.relays(account).isEmpty())
+
+        groups.setRelay(account, 1, origin, address, wrongCertificate, certificateFingerprint(wrongCertificate))
+        val rejected = groups.synchronize(account, room.id)
+        assertEquals(GroupSyncStatus.WaitingForRelay, rejected.status)
+        assertEquals(0, rejected.published)
+        assertEquals(1, rejected.queued)
+        assertEquals(queued, rejected.timeline.lines.single())
+
+        groups.setRelay(account, 1, origin, address, certificate, pin)
+        val reopened = NativeGroups(destination)
+        assertEquals(pin, reopened.relays(account).single().fingerprint)
+        delay(850) // Allow the native outbox's first retry delay to expire.
+        val acknowledged = reopened.synchronize(account, room.id)
+        assertEquals(GroupSyncStatus.Synchronized, acknowledged.status)
+        assertEquals(1, acknowledged.published)
+        assertEquals(0, acknowledged.received)
+        assertEquals(0, acknowledged.queued)
+        assertEquals(queued.copy(delivery = GroupDelivery.Published), acknowledged.timeline.lines.single())
+        assertEquals(GroupDelivery.Published, NativeGroups(destination).timeline(account, room.id).lines.single().delivery)
+
+        val stalled = groups.create(account, "Cancelled relay room")
+        val stillQueued = groups.send(account, stalled.id, "Cancel this synthetic sync", groups.newNonce()).lines.single()
+        ServerSocket(0, 1, InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))).use { socket ->
+            val guestPort = socket.localPort
+            groups.setRelay(account, 1, "wss://relay-fixture.invalid:$guestPort/", "127.0.0.1:$guestPort", certificate, pin)
+            val sync = async { groups.synchronize(account, stalled.id) }
+            withContext(Dispatchers.IO) {
+                socket.soTimeout = 4000
+                socket.accept().use { peer ->
+                    val cancellation = SystemClock.elapsedRealtime()
+                    sync.cancelAndJoin()
+                    assertTrue(SystemClock.elapsedRealtime() - cancellation < 2000)
+                    // Closing flags the in-flight native operation. A blocked socket read
+                    // can finish at its existing three-second I/O deadline.
+                    peer.soTimeout = 4000
+                    while (peer.getInputStream().read() != -1) { /* Let the TLS ClientHello drain. */ }
+                }
+            }
+            sync.join()
+        }
+        assertEquals(stillQueued, groups.timeline(account, stalled.id).lines.single())
+        assertTrue(groups.removeRelay(account, 1).isEmpty())
+        assertEquals(GroupSyncStatus.RouteRequired, groups.synchronize(account, stalled.id).status)
+    }
+
+    private fun certificateFingerprint(certificate: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(Base64.decode(certificate, Base64.NO_WRAP)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     private fun groupScope(context: Context, directory: File): Context = object : ContextWrapper(context) {
         override fun getApplicationContext(): Context = this

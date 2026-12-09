@@ -47,6 +47,7 @@ import wtf.iskra.x.account.GroupLine
 import wtf.iskra.x.account.GroupRoom
 import wtf.iskra.x.account.GroupRoomStatus
 import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.GroupSyncStatus
 import wtf.iskra.x.account.GroupTimeline
 import wtf.iskra.x.account.NativeGroups
 
@@ -60,12 +61,15 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     var nonce by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
+    var syncingStatus by remember { mutableStateOf<GroupSyncStatus?>(null) }
+    var showRelays by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
     fun clearTimeline() {
         draft = ""
         nonce = null
         timeline = null
+        syncingStatus = null
     }
 
     fun run(action: suspend () -> Unit) {
@@ -113,6 +117,10 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
 
     val active = account
     val conversation = timeline
+    if (showRelays && active != null) {
+        RelaySettingsScreen(groups, active, onScopeChanged = onExit) { showRelays = false }
+        return
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.safeDrawingPadding().imePadding().padding(Theme.Spacing.generous),
@@ -144,6 +152,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                     }, Modifier.fillMaxWidth(), !busy && roomName.isNotBlank()) {
                         Text(stringResource(R.string.iskra_x_group_create))
                     }
+                    SecondaryActionButton({ showRelays = true }, Modifier.fillMaxWidth(), !busy) {
+                        Text(stringResource(R.string.iskra_x_relays))
+                    }
                 }
             } else if (active != null) {
                 val scroll = rememberLazyListState()
@@ -157,6 +168,21 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                     GroupRoomStatus.Removed -> Text(stringResource(R.string.iskra_x_group_removed))
                     GroupRoomStatus.Conflict -> Text(stringResource(R.string.iskra_x_group_conflict))
                     GroupRoomStatus.Active -> {
+                        syncingStatus?.let { status -> Text(stringResource(when (status) {
+                            GroupSyncStatus.Synchronized -> R.string.iskra_x_sync_complete
+                            GroupSyncStatus.WaitingForRelay -> R.string.iskra_x_sync_waiting_relay
+                            GroupSyncStatus.WaitingForContact -> R.string.iskra_x_sync_waiting_contact
+                            GroupSyncStatus.RouteRequired -> R.string.iskra_x_sync_route_required
+                        })) }
+                        SecondaryActionButton({
+                            run {
+                                val synced = groups.synchronize(active, conversation.room.id)
+                                timeline = synced.timeline
+                                syncingStatus = synced.status
+                            }
+                        }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_sync))
+                        }
                         PillField(draft, { value -> if (value != draft && value.length <= 16_384) {
                             draft = value
                             nonce = null
@@ -167,6 +193,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                             val operation = nonce ?: groups.newNonce().also { nonce = it }
                             run {
                                 timeline = groups.send(active, conversation.room.id, text, operation)
+                                syncingStatus = null
                                 if (draft == text) {
                                     draft = ""
                                     nonce = null

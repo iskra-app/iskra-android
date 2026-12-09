@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">チャットには有効な端末が必要です</string>
     <string name="iskra_x_group_timeout">保存領域からの応答がタイムアウトしました。チャットを開き直して送信待ちを確認してください。</string>
     <string name="iskra_x_group_refused">チャットで操作を完了できませんでした</string>
+    <string name="iskra_x_relays">リレー</string>
+    <string name="iskra_x_sync">同期</string>
+    <string name="iskra_x_sync_complete">チャットを同期しました</string>
+    <string name="iskra_x_sync_waiting_relay">リレーを待っています</string>
+    <string name="iskra_x_sync_waiting_contact">相手の確認を待っています</string>
+    <string name="iskra_x_sync_route_required">同期するにはリレーを追加してください</string>
+    <string name="iskra_x_relay_check_pin">別の信頼できる経路で証明書の SHA‑256 フィンガープリントを入手し、設定時に確認してください。</string>
+    <string name="iskra_x_relay_url">WSS URL</string>
+    <string name="iskra_x_relay_socket">IP アドレスとポート</string>
+    <string name="iskra_x_relay_der">DER 形式の CA 証明書（Base64）</string>
+    <string name="iskra_x_relay_fingerprint">確認済みの証明書の SHA‑256</string>
+    <string name="iskra_x_relay_save">リレーを保存</string>
+    <string name="iskra_x_relay_remove">リレーを削除</string>
+    <string name="iskra_x_relay_slot">リレー %1$d を設定</string>
+    <string name="iskra_x_relay_refused">リレー設定を保存または開けませんでした。アドレスとフィンガープリントを確認してください。</string>
 </resources>

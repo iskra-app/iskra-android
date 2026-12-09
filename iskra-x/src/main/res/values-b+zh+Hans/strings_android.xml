@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">使用聊天需要已激活的设备</string>
     <string name="iskra_x_group_timeout">存储响应超时。请重新打开聊天以查看发送队列。</string>
     <string name="iskra_x_group_refused">无法完成聊天操作</string>
+    <string name="iskra_x_relays">中继</string>
+    <string name="iskra_x_sync">同步</string>
+    <string name="iskra_x_sync_complete">聊天已同步</string>
+    <string name="iskra_x_sync_waiting_relay">正在等待中继</string>
+    <string name="iskra_x_sync_waiting_contact">正在等待联系人验证</string>
+    <string name="iskra_x_sync_route_required">请添加中继以进行同步</string>
+    <string name="iskra_x_relay_check_pin">请通过独立的可信渠道获取证书的 SHA‑256 指纹，并在配置时核对。</string>
+    <string name="iskra_x_relay_url">WSS 地址</string>
+    <string name="iskra_x_relay_socket">IP 地址和端口</string>
+    <string name="iskra_x_relay_der">DER 格式的 CA 证书（Base64）</string>
+    <string name="iskra_x_relay_fingerprint">已确认的证书 SHA‑256 指纹</string>
+    <string name="iskra_x_relay_save">保存中继</string>
+    <string name="iskra_x_relay_remove">移除中继</string>
+    <string name="iskra_x_relay_slot">配置中继 %1$d</string>
+    <string name="iskra_x_relay_refused">无法保存或打开中继设置。请检查地址和指纹。</string>
 </resources>

@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">Se requiere un dispositivo activo para usar los chats</string>
     <string name="iskra_x_group_timeout">El almacenamiento tardó demasiado en responder. Vuelva a abrir el chat para revisar la cola.</string>
     <string name="iskra_x_group_refused">No se pudo completar la acción en el chat</string>
+    <string name="iskra_x_relays">Relés</string>
+    <string name="iskra_x_sync">Sincronizar</string>
+    <string name="iskra_x_sync_complete">Chat sincronizado</string>
+    <string name="iskra_x_sync_waiting_relay">Esperando al relé</string>
+    <string name="iskra_x_sync_waiting_contact">Esperando la verificación del contacto</string>
+    <string name="iskra_x_sync_route_required">Añada un relé para sincronizar</string>
+    <string name="iskra_x_relay_check_pin">Obtenga la huella SHA‑256 del certificado por un canal de confianza separado y compruébela al configurar el relé.</string>
+    <string name="iskra_x_relay_url">URL WSS</string>
+    <string name="iskra_x_relay_socket">Dirección IP y puerto</string>
+    <string name="iskra_x_relay_der">Certificado CA en DER (Base64)</string>
+    <string name="iskra_x_relay_fingerprint">SHA‑256 confirmado del certificado</string>
+    <string name="iskra_x_relay_save">Guardar relé</string>
+    <string name="iskra_x_relay_remove">Eliminar relé</string>
+    <string name="iskra_x_relay_slot">Configurar el relé %1$d</string>
+    <string name="iskra_x_relay_refused">No se pudo guardar ni abrir la configuración del relé. Compruebe la dirección y la huella.</string>
 </resources>

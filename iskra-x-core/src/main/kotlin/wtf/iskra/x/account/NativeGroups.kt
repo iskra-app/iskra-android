@@ -3,6 +3,9 @@ package wtf.iskra.x.account
 import android.content.Context
 import java.io.IOException
 import java.security.SecureRandom
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
 import wtf.iskra.x.foundation.AccountSession
@@ -56,6 +59,33 @@ class NativeGroups(context: Context) {
 
     suspend fun rooms(account: GroupAccount): List<GroupRoom> = withWorkspace(account, ::rooms)
 
+    suspend fun relays(account: GroupAccount): List<GroupRelay> = withWorkspace(account) { workspace ->
+        readRelays(workspace.call(JSONObject().put("command", "delivery_settings")))
+    }
+
+    suspend fun setRelay(
+        account: GroupAccount, slot: Int, relay: String, socket: String, certificate: String, fingerprint: String,
+    ): List<GroupRelay> {
+        if (slot !in 1..4) throw GroupRefused()
+        val route = checkedRelayInput(relay, socket, certificate, fingerprint)
+        return withWorkspace(account) { workspace ->
+            readRelays(workspace.call(JSONObject().put("command", "set_route").put("slot", slot).put("route", route)))
+        }
+    }
+
+    suspend fun removeRelay(account: GroupAccount, slot: Int): List<GroupRelay> = withWorkspace(account) { workspace ->
+        if (slot !in 1..4) throw GroupRefused()
+        readRelays(workspace.call(JSONObject().put("command", "remove_route").put("slot", slot)))
+    }
+
+    suspend fun synchronize(account: GroupAccount, roomId: String): GroupSync = withWorkspace(account) { workspace ->
+        val snapshot = workspace.call(JSONObject().put("command", "sync").put("room", digest(roomId)))
+        val resultRoom = room(snapshot.getJSONObject("room"))
+        if (resultRoom.id != roomId) throw GroupRefused()
+        val timeline = GroupTimeline(resultRoom, snapshot.getJSONArray("messages").objects(::line))
+        parseGroupSync(timeline, snapshot.getJSONObject("sync"))
+    }
+
     suspend fun create(account: GroupAccount, name: String): GroupRoom {
         val label = name.trim()
         validateText(label, ROOM_NAME_BYTES)
@@ -94,14 +124,28 @@ class NativeGroups(context: Context) {
         return GroupAccount(root, digest(local.getString("id")), profile.getString("name"))
     }
 
-    private suspend fun <T> withWorkspace(expected: GroupAccount, run: (GroupWorkspaceSession) -> T): T = withTimeLimit {
-        accounts.open(ACCOUNT_LIBRARY).use { account ->
-            val scope = requireScope(account, expected)
-            try {
-                groups.open(account, scope).use(run)
-            } finally {
-                requireScope(account, expected)
+    private suspend fun <T> withWorkspace(expected: GroupAccount, run: (GroupWorkspaceSession) -> T): T {
+        val running = AtomicReference<GroupWorkspaceSession?>()
+        val cancelled = AtomicBoolean()
+        return try {
+            withTimeLimit {
+                accounts.open(ACCOUNT_LIBRARY).use { account ->
+                    val scope = requireScope(account, expected)
+                    try {
+                        groups.open(account, scope).use { workspace ->
+                            running.set(workspace)
+                            if (cancelled.get()) throw CancellationException()
+                            run(workspace)
+                        }
+                    } finally {
+                        requireScope(account, expected)
+                    }
+                }
             }
+        } finally {
+            // Timeout/cancellation also closes a workspace while the native call is in I/O.
+            cancelled.set(true)
+            running.getAndSet(null)?.close()
         }
     }
 

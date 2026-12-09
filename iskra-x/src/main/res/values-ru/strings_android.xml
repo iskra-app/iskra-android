@@ -50,4 +50,19 @@
     <string name="iskra_x_group_active_required">Для чатов нужно активное устройство</string>
     <string name="iskra_x_group_timeout">Хранилище не ответило вовремя. Откройте чат снова, чтобы проверить очередь.</string>
     <string name="iskra_x_group_refused">Не удалось выполнить действие в чате</string>
+    <string name="iskra_x_relays">Ретрансляторы</string>
+    <string name="iskra_x_sync">Синхронизировать</string>
+    <string name="iskra_x_sync_complete">Чат синхронизирован</string>
+    <string name="iskra_x_sync_waiting_relay">Ожидание ретранслятора</string>
+    <string name="iskra_x_sync_waiting_contact">Ожидание проверки собеседника</string>
+    <string name="iskra_x_sync_route_required">Добавьте ретранслятор для синхронизации</string>
+    <string name="iskra_x_relay_check_pin">Получите SHA‑256 сертификата по отдельному доверенному каналу и сверяйте его при настройке.</string>
+    <string name="iskra_x_relay_url">Адрес WSS</string>
+    <string name="iskra_x_relay_socket">IP-адрес и порт</string>
+    <string name="iskra_x_relay_der">Сертификат CA в DER (Base64)</string>
+    <string name="iskra_x_relay_fingerprint">Подтверждённый SHA‑256 сертификата</string>
+    <string name="iskra_x_relay_save">Сохранить ретранслятор</string>
+    <string name="iskra_x_relay_remove">Удалить ретранслятор</string>
+    <string name="iskra_x_relay_slot">Настроить ретранслятор %1$d</string>
+    <string name="iskra_x_relay_refused">Не удалось сохранить или открыть настройки ретранслятора. Проверьте адрес и отпечаток.</string>
 </resources>
