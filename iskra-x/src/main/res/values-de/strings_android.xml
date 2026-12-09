@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">Der lokale Schutz konnte nicht abgeschlossen werden. Versuchen Sie es erneut.</string>
     <string name="iskra_x_emergency_retry">Erneut versuchen</string>
     <string name="iskra_x_emergency_recovery">Iskra X befindet sich im Wiederherstellungsmodus. Öffnen Sie ein Wiederherstellungspaket, um das Archiv zu lesen, oder verbinden Sie ein vertrauenswürdiges Gerät.</string>
+    <string name="iskra_x_vault_title">Verschlüsseltes Chatarchiv</string>
+    <string name="iskra_x_vault_choose">.iskravault-Datei auswählen</string>
+    <string name="iskra_x_vault_selected">Archivdatei ausgewählt</string>
+    <string name="iskra_x_vault_checkpoint_help">Geben Sie die Revision und den Hash ein, die Sie beim Export des Archivs separat gespeichert haben.</string>
+    <string name="iskra_x_vault_revision">Archiv-Revision</string>
+    <string name="iskra_x_vault_hash">Archiv-Hash</string>
+    <string name="iskra_x_vault_open">Archiv prüfen und öffnen</string>
+    <string name="iskra_x_vault_wrong_checkpoint">Das Archiv stimmt nicht mit der gespeicherten Revision und dem Hash überein.</string>
+    <string name="iskra_x_vault_file_too_large">Die Vorschau unterstützt Archivdateien bis 64 MiB.</string>
+    <string name="iskra_x_vault_refused">Das Archiv ließ sich nicht öffnen. Prüfen Sie die Dateien, das Passwort und den Wiederherstellungscode.</string>
+    <string name="iskra_x_vault_count">%1$d von %2$d verfügbaren Nachrichten werden angezeigt.</string>
+    <string name="iskra_x_vault_missing">Nicht verfügbare Archivteile (%1$d).</string>
+    <string name="iskra_x_vault_truncated">Diese Nachricht wird teilweise angezeigt.</string>
 </resources>

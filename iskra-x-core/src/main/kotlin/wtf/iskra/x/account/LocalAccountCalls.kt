@@ -3,6 +3,7 @@ package wtf.iskra.x.account
 import android.content.Context
 import android.net.Uri
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,12 +35,15 @@ internal fun readAccountFile(context: Context, uri: Uri, limit: Int = MAX_ACCOUN
     }
 }
 
-internal fun accountData(session: AccountSession, command: JSONObject): JSONObject {
+internal fun accountData(
+    session: AccountSession, command: JSONObject, refused: (String) -> IOException = { ArchiveRefused() },
+): JSONObject {
     val request = command.toString().encodeToByteArray()
     val reply = try { session.request(request) } finally { request.fill(0) }
     return try {
         val result = JSONObject(reply.decodeToString(throwOnInvalidSequence = true))
-        if (result.optInt("version") != 1 || !result.isNull("error")) throw ArchiveRefused()
+        if (result.optInt("version") != 1) throw ArchiveRefused()
+        if (!result.isNull("error")) throw refused(result.getString("error"))
         result.getJSONObject("data")
     } finally {
         reply.fill(0)

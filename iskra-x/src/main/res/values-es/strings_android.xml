@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">La protección de datos locales no pudo completarse. Inténtelo de nuevo para continuar.</string>
     <string name="iskra_x_emergency_retry">Reintentar</string>
     <string name="iskra_x_emergency_recovery">Iskra X está en modo de recuperación. Abra un kit de recuperación para leer el archivo o vincule un dispositivo de confianza.</string>
+    <string name="iskra_x_vault_title">Archivo de chats cifrado</string>
+    <string name="iskra_x_vault_choose">Elegir archivo .iskravault</string>
+    <string name="iskra_x_vault_selected">Archivo seleccionado</string>
+    <string name="iskra_x_vault_checkpoint_help">Introduzca la revisión y el hash que guardó por separado al exportar el archivo.</string>
+    <string name="iskra_x_vault_revision">Revisión del archivo</string>
+    <string name="iskra_x_vault_hash">Hash del archivo</string>
+    <string name="iskra_x_vault_open">Verificar y abrir archivo</string>
+    <string name="iskra_x_vault_wrong_checkpoint">El archivo no coincide con la revisión y el hash guardados.</string>
+    <string name="iskra_x_vault_file_too_large">La vista previa admite archivos de hasta 64 MiB.</string>
+    <string name="iskra_x_vault_refused">No se pudo abrir el archivo. Compruebe los archivos, la contraseña y el código de recuperación.</string>
+    <string name="iskra_x_vault_count">Se muestran %1$d de %2$d mensajes disponibles.</string>
+    <string name="iskra_x_vault_missing">Partes del archivo no disponibles (%1$d).</string>
+    <string name="iskra_x_vault_truncated">Solo se muestra parte de este mensaje.</string>
 </resources>

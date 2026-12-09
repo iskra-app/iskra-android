@@ -20,7 +20,7 @@ import wtf.iskra.x.account.EmergencyState
 import wtf.iskra.x.account.LocalDataState
 import wtf.iskra.x.account.NativeGroups
 
-private enum class LocalScreen { Archive, Pairing, Groups, Emergency }
+private enum class LocalScreen { Archive, Pairing, Groups, Emergency, Vault }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
                     when (screen) {
                         LocalScreen.Archive -> ArchiveScreen(
                             recovery, onPair = { screen = LocalScreen.Pairing },
+                            onVault = { screen = LocalScreen.Vault },
                             onGroups = if (ready) ({ screen = LocalScreen.Groups }) else null,
                             onEmergency = if (ready) ({ screen = LocalScreen.Emergency }) else null,
                         )
@@ -66,6 +67,7 @@ class MainActivity : ComponentActivity() {
                             attempt++
                         }
                         LocalScreen.Groups -> if (ready) GroupScreen(groups) { screen = LocalScreen.Archive }
+                        LocalScreen.Vault -> VaultRecoveryScreen(recovery) { screen = LocalScreen.Archive }
                         LocalScreen.Emergency -> if (ready) EmergencyPanel(emergency, data, onChange = { next ->
                             security = next
                             if (next.data != LocalDataState.Ready) {

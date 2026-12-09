@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">Local protection could not finish. Try again before continuing.</string>
     <string name="iskra_x_emergency_retry">Try again</string>
     <string name="iskra_x_emergency_recovery">Iskra X is in recovery. Open a recovery kit to read archived messages or link a trusted device.</string>
+    <string name="iskra_x_vault_title">Encrypted chat archive</string>
+    <string name="iskra_x_vault_choose">Choose .iskravault file</string>
+    <string name="iskra_x_vault_selected">Vault file selected</string>
+    <string name="iskra_x_vault_checkpoint_help">Enter the revision and hash you saved separately when the archive was exported.</string>
+    <string name="iskra_x_vault_revision">Archive revision</string>
+    <string name="iskra_x_vault_hash">Archive hash</string>
+    <string name="iskra_x_vault_open">Verify and open archive</string>
+    <string name="iskra_x_vault_wrong_checkpoint">The archive does not match the saved revision and hash.</string>
+    <string name="iskra_x_vault_file_too_large">Preview supports Vault files up to 64 MiB.</string>
+    <string name="iskra_x_vault_refused">The archive could not be opened. Check the files, password, and recovery code.</string>
+    <string name="iskra_x_vault_count">Showing %1$d of %2$d available messages.</string>
+    <string name="iskra_x_vault_missing">%1$d archive parts are unavailable.</string>
+    <string name="iskra_x_vault_truncated">Only part of this message is shown.</string>
 </resources>

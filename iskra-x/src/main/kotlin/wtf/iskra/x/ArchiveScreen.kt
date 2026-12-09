@@ -43,7 +43,7 @@ import wtf.iskra.x.account.ArchiveTimeout
 
 @Composable
 internal fun ArchiveScreen(
-    recovery: ArchiveRecovery, onPair: () -> Unit, onGroups: (() -> Unit)?, onEmergency: (() -> Unit)?,
+    recovery: ArchiveRecovery, onPair: () -> Unit, onVault: () -> Unit, onGroups: (() -> Unit)?, onEmergency: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<Int?>(null) }
@@ -96,6 +96,9 @@ internal fun ArchiveScreen(
                 }
                 SecondaryActionButton(onPair, Modifier.fillMaxWidth(), !loading) {
                     Text(stringResource(R.string.iskra_x_pair_device))
+                }
+                SecondaryActionButton(onVault, Modifier.fillMaxWidth(), !loading) {
+                    Text(stringResource(R.string.iskra_x_vault_title))
                 }
                 SecondaryActionButton({ pickKit.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), !loading) {
                     Text(stringResource(if (kit == null) R.string.iskra_x_choose_kit else R.string.iskra_x_kit_selected))
@@ -152,7 +155,7 @@ internal fun ArchiveScreen(
 }
 
 @Composable
-private fun ProtectedField(value: String, change: (String) -> Unit, label: Int, enabled: Boolean) {
+internal fun ProtectedField(value: String, change: (String) -> Unit, label: Int, enabled: Boolean) {
     EntryField(
         value = value,
         onValueChange = change,

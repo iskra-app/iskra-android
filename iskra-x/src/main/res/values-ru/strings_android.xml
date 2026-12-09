@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">Не удалось завершить защиту локальных данных. Повторите попытку, чтобы продолжить.</string>
     <string name="iskra_x_emergency_retry">Повторить</string>
     <string name="iskra_x_emergency_recovery">Iskra X в режиме восстановления. Откройте Recovery Kit для чтения архива или подключите доверенное устройство.</string>
+    <string name="iskra_x_vault_title">Зашифрованный архив переписки</string>
+    <string name="iskra_x_vault_choose">Выбрать файл .iskravault</string>
+    <string name="iskra_x_vault_selected">Файл архива выбран</string>
+    <string name="iskra_x_vault_checkpoint_help">Введите ревизию и хеш, которые вы сохранили отдельно при экспорте архива.</string>
+    <string name="iskra_x_vault_revision">Ревизия архива</string>
+    <string name="iskra_x_vault_hash">Хеш архива</string>
+    <string name="iskra_x_vault_open">Проверить и открыть архив</string>
+    <string name="iskra_x_vault_wrong_checkpoint">Архив не совпадает с сохранённой ревизией и хешем.</string>
+    <string name="iskra_x_vault_file_too_large">Для просмотра подходят файлы архива до 64 МиБ.</string>
+    <string name="iskra_x_vault_refused">Не удалось открыть архив. Проверьте файлы, пароль и код восстановления.</string>
+    <string name="iskra_x_vault_count">Показано %1$d из %2$d доступных сообщений.</string>
+    <string name="iskra_x_vault_missing">Недоступные части архива (%1$d).</string>
+    <string name="iskra_x_vault_truncated">Сообщение показано частично.</string>
 </resources>

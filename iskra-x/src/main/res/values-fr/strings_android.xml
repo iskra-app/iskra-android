@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">La protection des données locales a échoué. Réessayez avant de continuer.</string>
     <string name="iskra_x_emergency_retry">Réessayer</string>
     <string name="iskra_x_emergency_recovery">Iskra X est en mode récupération. Ouvrez un kit de récupération pour lire l’archive ou associez un appareil de confiance.</string>
+    <string name="iskra_x_vault_title">Archive chiffrée des discussions</string>
+    <string name="iskra_x_vault_choose">Choisir le fichier .iskravault</string>
+    <string name="iskra_x_vault_selected">Fichier d’archive sélectionné</string>
+    <string name="iskra_x_vault_checkpoint_help">Saisissez la révision et le hachage que vous avez conservés séparément lors de l’exportation.</string>
+    <string name="iskra_x_vault_revision">Révision de l’archive</string>
+    <string name="iskra_x_vault_hash">Hachage de l’archive</string>
+    <string name="iskra_x_vault_open">Vérifier et ouvrir l’archive</string>
+    <string name="iskra_x_vault_wrong_checkpoint">L’archive ne correspond ni à la révision ni au hachage enregistré.</string>
+    <string name="iskra_x_vault_file_too_large">L’aperçu prend en charge les fichiers d’archive de 64 Mio maximum.</string>
+    <string name="iskra_x_vault_refused">Impossible d’ouvrir l’archive. Vérifiez les fichiers, le mot de passe et le code de récupération.</string>
+    <string name="iskra_x_vault_count">%1$d messages affichés sur %2$d disponibles.</string>
+    <string name="iskra_x_vault_missing">Parties indisponibles de l’archive (%1$d).</string>
+    <string name="iskra_x_vault_truncated">Ce message est affiché en partie.</string>
 </resources>

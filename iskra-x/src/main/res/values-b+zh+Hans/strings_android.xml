@@ -115,4 +115,17 @@
     <string name="iskra_x_emergency_unavailable">未能完成本地数据保护。请重试后继续。</string>
     <string name="iskra_x_emergency_retry">重试</string>
     <string name="iskra_x_emergency_recovery">Iskra X 处于恢复模式。您可以使用恢复包读取存档，或关联受信任的设备。</string>
+    <string name="iskra_x_vault_title">加密聊天存档</string>
+    <string name="iskra_x_vault_choose">选择 .iskravault 文件</string>
+    <string name="iskra_x_vault_selected">已选定存档文件</string>
+    <string name="iskra_x_vault_checkpoint_help">请输入导出存档时另行保存的修订号和哈希值。</string>
+    <string name="iskra_x_vault_revision">存档修订号</string>
+    <string name="iskra_x_vault_hash">存档哈希值</string>
+    <string name="iskra_x_vault_open">验证并打开存档</string>
+    <string name="iskra_x_vault_wrong_checkpoint">存档与保存的修订号及哈希值不符。</string>
+    <string name="iskra_x_vault_file_too_large">预览支持最大 64 MiB 的存档文件。</string>
+    <string name="iskra_x_vault_refused">无法打开存档。请检查文件、密码和恢复代码。</string>
+    <string name="iskra_x_vault_count">已显示 %2$d 条可用消息中的 %1$d 条。</string>
+    <string name="iskra_x_vault_missing">有 %1$d 个存档部分不可用。</string>
+    <string name="iskra_x_vault_truncated">仅显示此消息的一部分。</string>
 </resources>
