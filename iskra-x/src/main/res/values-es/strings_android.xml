@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">Intercambio con el relé completado</string>
     <string name="iskra_x_settings_sync_counts">Publicados %1$d · Recibidos %2$d</string>
     <string name="iskra_x_settings_sync_refused">No se pudieron sincronizar los ajustes.</string>
+    <string name="iskra_x_transport_current">Ruta de entrega: %1$s</string>
+    <string name="iskra_x_transport_direct">WSS directo</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">Se aplica a los relés nativos y a las consultas al testigo. La aplicación usa el proxy que indiques.</string>
+    <string name="iskra_x_transport_proxy_address">IP y puerto del proxy</string>
+    <string name="iskra_x_transport_direct_address_required">Indica la IP y el puerto directos de cada relé antes de cambiar.</string>
+    <string name="iskra_x_transport_save">Guardar transporte</string>
+    <string name="iskra_x_transport_refused">El SDK rechazó el transporte. Comprueba la IP y el puerto del proxy y los ajustes de los relés.</string>
+    <string name="iskra_x_relay_optional_socket">IP y puerto directos del relé (opcional)</string>
 </resources>

@@ -68,6 +68,19 @@ class NativeGroups(context: Context) {
         readRelays(workspace.call(JSONObject().put("command", "delivery_settings")))
     }
 
+    suspend fun deliverySettings(account: GroupAccount): GroupDeliverySettings = withWorkspace(account) { workspace ->
+        readDeliverySettings(workspace.call(JSONObject().put("command", "delivery_settings")))
+    }
+
+    suspend fun setTransport(account: GroupAccount, kind: GroupTransportKind, address: String): GroupDeliverySettings {
+        val transport = transportInput(kind, address)
+        return withWorkspace(account) { workspace ->
+            val settings = readDeliverySettings(workspace.call(JSONObject().put("command", "set_transport").put("transport", transport)))
+            if (settings.transport?.kind != kind) throw GroupRefused()
+            settings
+        }
+    }
+
     suspend fun setRelay(
         account: GroupAccount, slot: Int, relay: String, socket: String, certificate: String, fingerprint: String,
     ): List<GroupRelay> {

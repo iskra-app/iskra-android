@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">Échange avec le relais terminé</string>
     <string name="iskra_x_settings_sync_counts">%1$d publiés · %2$d reçus</string>
     <string name="iskra_x_settings_sync_refused">Impossible de synchroniser les réglages.</string>
+    <string name="iskra_x_transport_current">Route de livraison : %1$s</string>
+    <string name="iskra_x_transport_direct">WSS direct</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">Cette route sert aux relais natifs et aux requêtes au témoin. L’application utilise le proxy indiqué.</string>
+    <string name="iskra_x_transport_proxy_address">IP et port du proxy</string>
+    <string name="iskra_x_transport_direct_address_required">Indiquez l’IP et le port directs de chaque relais avant de changer de route.</string>
+    <string name="iskra_x_transport_save">Enregistrer le transport</string>
+    <string name="iskra_x_transport_refused">Le SDK a refusé le transport. Vérifiez l’IP et le port du proxy ainsi que les réglages des relais.</string>
+    <string name="iskra_x_relay_optional_socket">IP et port directs du relais (facultatifs)</string>
 </resources>

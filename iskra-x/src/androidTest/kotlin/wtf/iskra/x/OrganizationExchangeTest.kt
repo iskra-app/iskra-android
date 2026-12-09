@@ -24,6 +24,8 @@ import wtf.iskra.x.account.GroupOrganizationChange
 import wtf.iskra.x.account.GroupRefused
 import wtf.iskra.x.account.GroupSettingsSync
 import wtf.iskra.x.account.GroupSyncStatus
+import wtf.iskra.x.account.GroupTransport
+import wtf.iskra.x.account.GroupTransportKind
 import wtf.iskra.x.account.NativeGroups
 import wtf.iskra.x.account.acceptGroupInvitation
 import wtf.iskra.x.account.applyOrganization
@@ -91,6 +93,19 @@ class OrganizationExchangeTest {
                 assertNotEquals(first.device, second.device)
             }
             "network" -> exchange(app, fixture)
+            "proxy_network" -> exchange(app, fixture, JSONObject(fixture.resolve("proxies.json").readText()))
+            "proxy_upgrade" -> {
+                val groups = NativeGroups(app)
+                val local = checkNotNull(groups.activeAccount())
+                val oldRelay = JSONObject(fixture.resolve("relay.json").readText())
+                val settings = groups.deliverySettings(local)
+                assertEquals(GroupTransport(GroupTransportKind.Direct, null), settings.transport)
+                val saved = settings.routes.single()
+                assertEquals(oldRelay.getString("relay"), saved.relay)
+                assertEquals(oldRelay.getString("address"), saved.socket)
+                assertEquals(oldRelay.getString("fingerprint"), saved.fingerprint)
+                assertTrue(groups.canSyncOrganization(local))
+            }
             "return" -> {
                 val owner = NativeGroups(scope(app, fixture, "owner"))
                 val first = checkNotNull(owner.activeAccount())
@@ -116,7 +131,7 @@ class OrganizationExchangeTest {
         Unit
     }
 
-    private suspend fun exchange(app: Context, fixture: File) {
+    private suspend fun exchange(app: Context, fixture: File, proxies: JSONObject? = null) {
         val ownerContext = scope(app, fixture, "owner")
         val owner = NativeGroups(ownerContext)
         val peer = NativeGroups(scope(app, fixture, "peer"))
@@ -128,8 +143,24 @@ class OrganizationExchangeTest {
         assertTrue(peer.relays(second).isEmpty())
         configure(owner, first, relay)
         configure(peer, second, relay)
+        val socks = proxies?.getString("socks5")
+        val connect = proxies?.getString("http_connect")
+        val denied = proxies?.getString("refused")
+        val relayDenied = proxies?.getString("relay_refused")
+        if (socks != null && connect != null) {
+            owner.setTransport(first, GroupTransportKind.Socks5, socks)
+            peer.setTransport(second, GroupTransportKind.HttpConnect, connect)
+            peer.setRelay(second, 2, relay.getString("relay") + "without-ack", "", relay.getString("ca_der"),
+                relay.getString("fingerprint"))
+            val beforeRefusal = peer.deliverySettings(second)
+            assertNull(beforeRefusal.routes.single { it.slot == 2 }.socket)
+            assertTrue(runCatching { peer.setTransport(second, GroupTransportKind.Direct, "") }.exceptionOrNull() is GroupRefused)
+            assertTrue(runCatching { peer.setTransport(second, GroupTransportKind.HttpConnect, "localhost:9000") }
+                .exceptionOrNull() is GroupRefused)
+            assertEquals(beforeRefusal, peer.deliverySettings(second))
+        }
         val manager = GroupManagement(ownerContext, owner)
-        suspend fun join(name: String): String {
+        suspend fun join(name: String, tryRefusedWitness: Boolean = false): String {
             val room = owner.create(first, name)
             val request = peer.prepareGroupInvitation(second, witness)
             val guest = owner.trustGroupContact(first, request.card.descriptor, request.card.fingerprint)
@@ -137,6 +168,12 @@ class OrganizationExchangeTest {
             val card = manager.describe(first, room.id, witness)
             val inviter = peer.trustGroupContact(second, card.descriptor, card.fingerprint)
             assertEquals(first.device, inviter.device)
+            if (tryRefusedWitness && socks != null && denied != null) {
+                owner.setTransport(first, GroupTransportKind.Socks5, denied)
+                val refused = owner.inviteGroupContact(first, room.id, guest)
+                assertEquals(GroupSyncStatus.WaitingForContact, refused.status)
+                owner.setTransport(first, GroupTransportKind.Socks5, socks)
+            }
             val invitation = owner.inviteGroupContact(first, room.id, guest)
             assertEquals(GroupSyncStatus.Synchronized, invitation.status)
             val hint = peer.receiveGroupInvitations(second, request.id).single()
@@ -146,7 +183,20 @@ class OrganizationExchangeTest {
             return room.id
         }
 
-        val chat = join(CHAT)
+        val chat = join(CHAT, tryRefusedWitness = true)
+        if (socks != null && relayDenied != null) {
+            owner.send(first, chat, "Synthetic Android proxy exchange", owner.newNonce())
+            owner.setTransport(first, GroupTransportKind.Socks5, relayDenied)
+            val refused = owner.synchronize(first, chat)
+            assertEquals(GroupSyncStatus.WaitingForRelay, refused.status)
+            assertEquals(0, refused.published)
+            assertEquals(1, refused.queued)
+            owner.setTransport(first, GroupTransportKind.Socks5, socks)
+            assertEquals(1, owner.synchronize(first, chat).published)
+            val received = peer.synchronize(second, chat)
+            assertEquals(1, received.received)
+            assertEquals("Synthetic Android proxy exchange", received.timeline.lines.last().text)
+        }
         val settings = join("Common empty settings")
         assertTrue(owner.enableOrganization(first, settings).shared)
         assertTrue(peer.enableOrganization(second, settings).shared)
@@ -169,6 +219,10 @@ class OrganizationExchangeTest {
         assertArchiveArrived(owner, first, chat)
         assertEquals(ownerRoutes, owner.relays(first))
         assertEquals(peerRoutes, peer.relays(second))
+        if (socks != null && connect != null) {
+            assertEquals(GroupTransport(GroupTransportKind.Socks5, socks), owner.deliverySettings(first).transport)
+            assertEquals(GroupTransport(GroupTransportKind.HttpConnect, connect), peer.deliverySettings(second).transport)
+        }
         fixture.resolve("chat.id").writeText(chat)
     }
 

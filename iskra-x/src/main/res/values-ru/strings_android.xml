@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">Обмен с ретранслятором завершён</string>
     <string name="iskra_x_settings_sync_counts">Опубликовано %1$d · получено %2$d</string>
     <string name="iskra_x_settings_sync_refused">Не удалось синхронизировать настройки.</string>
+    <string name="iskra_x_transport_current">Маршрут доставки: %1$s</string>
+    <string name="iskra_x_transport_direct">Прямой WSS</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">Действует для нативных ретрансляторов и запросов к свидетелю. Приложение использует указанный вами прокси.</string>
+    <string name="iskra_x_transport_proxy_address">IP и порт прокси</string>
+    <string name="iskra_x_transport_direct_address_required">Перед переключением укажите прямой IP и порт для каждого ретранслятора.</string>
+    <string name="iskra_x_transport_save">Сохранить маршрут</string>
+    <string name="iskra_x_transport_refused">SDK отклонил маршрут. Проверьте IP и порт прокси и настройки ретрансляторов.</string>
+    <string name="iskra_x_relay_optional_socket">Прямой IP и порт ретранслятора (необязательно)</string>
 </resources>

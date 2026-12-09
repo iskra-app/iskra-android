@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">已完成与中继的交换</string>
     <string name="iskra_x_settings_sync_counts">已发布 %1$d · 已接收 %2$d</string>
     <string name="iskra_x_settings_sync_refused">无法同步设置。</string>
+    <string name="iskra_x_transport_current">传送路线：%1$s</string>
+    <string name="iskra_x_transport_direct">直接 WSS</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">适用于原生中继和见证服务请求。应用会使用你指定的代理。</string>
+    <string name="iskra_x_transport_proxy_address">代理 IP 和端口</string>
+    <string name="iskra_x_transport_direct_address_required">切换前，请为每个中继设置直连 IP 和端口。</string>
+    <string name="iskra_x_transport_save">保存传输路线</string>
+    <string name="iskra_x_transport_refused">SDK 拒绝了此传输路线。请检查代理 IP、端口和中继设置。</string>
+    <string name="iskra_x_relay_optional_socket">中继的直连 IP 和端口（可选）</string>
 </resources>

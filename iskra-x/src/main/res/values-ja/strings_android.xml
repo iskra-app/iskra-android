@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">リレーとの交換が完了しました</string>
     <string name="iskra_x_settings_sync_counts">公開 %1$d 件 · 受信 %2$d 件</string>
     <string name="iskra_x_settings_sync_refused">設定を同期できませんでした。</string>
+    <string name="iskra_x_transport_current">配信経路：%1$s</string>
+    <string name="iskra_x_transport_direct">直接 WSS</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">ネイティブリレーと検証サーバーへの通信に適用します。指定したプロキシを使用します。</string>
+    <string name="iskra_x_transport_proxy_address">プロキシの IP とポート</string>
+    <string name="iskra_x_transport_direct_address_required">切り替える前に、各リレーの直接接続用 IP とポートを設定してください。</string>
+    <string name="iskra_x_transport_save">経路を保存</string>
+    <string name="iskra_x_transport_refused">SDK が経路を拒否しました。プロキシの IP とポート、リレーの設定を確認してください。</string>
+    <string name="iskra_x_relay_optional_socket">リレーの直接接続用 IP とポート（任意）</string>
 </resources>

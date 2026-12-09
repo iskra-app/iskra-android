@@ -145,4 +145,14 @@
     <string name="iskra_x_settings_sync_complete">Relay exchange complete</string>
     <string name="iskra_x_settings_sync_counts">Published %1$d · Received %2$d</string>
     <string name="iskra_x_settings_sync_refused">Could not synchronize settings.</string>
+    <string name="iskra_x_transport_current">Delivery route: %1$s</string>
+    <string name="iskra_x_transport_direct">Direct WSS</string>
+    <string name="iskra_x_transport_socks5">SOCKS5</string>
+    <string name="iskra_x_transport_http_connect">HTTP CONNECT</string>
+    <string name="iskra_x_transport_scope">Applies to native relay and witness requests. The app uses the proxy you specify.</string>
+    <string name="iskra_x_transport_proxy_address">Proxy IP and port</string>
+    <string name="iskra_x_transport_direct_address_required">Set a direct IP and port for each relay before switching.</string>
+    <string name="iskra_x_transport_save">Save transport</string>
+    <string name="iskra_x_transport_refused">The SDK rejected this transport. Check the proxy IP, port and relay settings.</string>
+    <string name="iskra_x_relay_optional_socket">Optional direct relay IP and port</string>
 </resources>
