@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">端末をリンクできませんでした。承認ファイルと QR コードを確認してください。</string>
     <string name="iskra_x_back_to_archive">アーカイブに戻る</string>
     <string name="iskra_x_new_pair_offer">新しいリクエスト</string>
+    <string name="iskra_x_groups">チャット</string>
+    <string name="iskra_x_groups_empty">チャットはまだありません</string>
+    <string name="iskra_x_group_name">グループ名</string>
+    <string name="iskra_x_group_create">グループを作成</string>
+    <string name="iskra_x_group_removed">この端末はグループから削除されました</string>
+    <string name="iskra_x_group_conflict">グループの競合により送信を一時停止しました</string>
+    <string name="iskra_x_group_text">メッセージ</string>
+    <string name="iskra_x_group_queue">送信待ちに追加</string>
+    <string name="iskra_x_group_deleted">メッセージを削除しました</string>
+    <string name="iskra_x_group_unavailable">メッセージを表示できません</string>
+    <string name="iskra_x_group_queued">送信待ち</string>
+    <string name="iskra_x_group_published">リレーが受理しました</string>
+    <string name="iskra_x_group_read">既読</string>
+    <string name="iskra_x_group_failed">送信できませんでした</string>
+    <string name="iskra_x_group_active_required">チャットには有効な端末が必要です</string>
+    <string name="iskra_x_group_timeout">保存領域からの応答がタイムアウトしました。チャットを開き直して送信待ちを確認してください。</string>
+    <string name="iskra_x_group_refused">チャットで操作を完了できませんでした</string>
 </resources>

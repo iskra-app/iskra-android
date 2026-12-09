@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">Could not link the device. Check the approval file and QR code.</string>
     <string name="iskra_x_back_to_archive">Back to archive</string>
     <string name="iskra_x_new_pair_offer">New request</string>
+    <string name="iskra_x_groups">Chats</string>
+    <string name="iskra_x_groups_empty">No chats yet</string>
+    <string name="iskra_x_group_name">Group name</string>
+    <string name="iskra_x_group_create">Create group</string>
+    <string name="iskra_x_group_removed">This device was removed from the group</string>
+    <string name="iskra_x_group_conflict">Sending paused because the group is in conflict</string>
+    <string name="iskra_x_group_text">Message</string>
+    <string name="iskra_x_group_queue">Queue message</string>
+    <string name="iskra_x_group_deleted">Message deleted</string>
+    <string name="iskra_x_group_unavailable">Message unavailable</string>
+    <string name="iskra_x_group_queued">Queued</string>
+    <string name="iskra_x_group_published">Accepted by relay</string>
+    <string name="iskra_x_group_read">Read</string>
+    <string name="iskra_x_group_failed">Sending failed</string>
+    <string name="iskra_x_group_active_required">An active device is required for chats</string>
+    <string name="iskra_x_group_timeout">Storage took too long to respond. Reopen the chat to check the queue.</string>
+    <string name="iskra_x_group_refused">The chat action could not be completed</string>
 </resources>

@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">Не удалось подключить устройство. Проверьте файл и QR-код подтверждения.</string>
     <string name="iskra_x_back_to_archive">Вернуться к архиву</string>
     <string name="iskra_x_new_pair_offer">Новый запрос</string>
+    <string name="iskra_x_groups">Чаты</string>
+    <string name="iskra_x_groups_empty">Пока нет чатов</string>
+    <string name="iskra_x_group_name">Название группы</string>
+    <string name="iskra_x_group_create">Создать группу</string>
+    <string name="iskra_x_group_removed">Устройство удалено из группы</string>
+    <string name="iskra_x_group_conflict">Отправка приостановлена из-за конфликта группы</string>
+    <string name="iskra_x_group_text">Сообщение</string>
+    <string name="iskra_x_group_queue">Добавить в очередь</string>
+    <string name="iskra_x_group_deleted">Сообщение удалено</string>
+    <string name="iskra_x_group_unavailable">Сообщение недоступно</string>
+    <string name="iskra_x_group_queued">В очереди</string>
+    <string name="iskra_x_group_published">Принято ретранслятором</string>
+    <string name="iskra_x_group_read">Прочитано</string>
+    <string name="iskra_x_group_failed">Не удалось отправить</string>
+    <string name="iskra_x_group_active_required">Для чатов нужно активное устройство</string>
+    <string name="iskra_x_group_timeout">Хранилище не ответило вовремя. Откройте чат снова, чтобы проверить очередь.</string>
+    <string name="iskra_x_group_refused">Не удалось выполнить действие в чате</string>
 </resources>

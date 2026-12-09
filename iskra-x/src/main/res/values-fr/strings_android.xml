@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">Impossible d’associer l’appareil. Vérifiez le fichier de confirmation et le code QR.</string>
     <string name="iskra_x_back_to_archive">Retour aux archives</string>
     <string name="iskra_x_new_pair_offer">Nouvelle demande</string>
+    <string name="iskra_x_groups">Discussions</string>
+    <string name="iskra_x_groups_empty">Aucune discussion pour le moment</string>
+    <string name="iskra_x_group_name">Nom du groupe</string>
+    <string name="iskra_x_group_create">Créer un groupe</string>
+    <string name="iskra_x_group_removed">Cet appareil a été retiré du groupe</string>
+    <string name="iskra_x_group_conflict">L’envoi est suspendu en raison d’un conflit dans le groupe</string>
+    <string name="iskra_x_group_text">Message</string>
+    <string name="iskra_x_group_queue">Mettre le message en file d’attente</string>
+    <string name="iskra_x_group_deleted">Message supprimé</string>
+    <string name="iskra_x_group_unavailable">Message indisponible</string>
+    <string name="iskra_x_group_queued">En attente</string>
+    <string name="iskra_x_group_published">Accepté par le relais</string>
+    <string name="iskra_x_group_read">Lu</string>
+    <string name="iskra_x_group_failed">Échec de l’envoi</string>
+    <string name="iskra_x_group_active_required">Un appareil actif est requis pour accéder aux discussions</string>
+    <string name="iskra_x_group_timeout">Le stockage a mis trop de temps à répondre. Rouvrez la discussion pour vérifier la file d’attente.</string>
+    <string name="iskra_x_group_refused">Impossible de terminer l’action dans la discussion</string>
 </resources>

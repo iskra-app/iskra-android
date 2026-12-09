@@ -1,0 +1,214 @@
+package wtf.iskra.x
+
+import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import java.util.Date
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import wtf.iskra.design.EntryField
+import wtf.iskra.design.LocalAccent
+import wtf.iskra.design.PillField
+import wtf.iskra.design.PrimaryActionButton
+import wtf.iskra.design.SecondaryActionButton
+import wtf.iskra.design.Theme
+import wtf.iskra.x.account.ArchiveTimeout
+import wtf.iskra.x.account.GroupAccount
+import wtf.iskra.x.account.GroupDelivery
+import wtf.iskra.x.account.GroupLine
+import wtf.iskra.x.account.GroupRoom
+import wtf.iskra.x.account.GroupRoomStatus
+import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.GroupTimeline
+import wtf.iskra.x.account.NativeGroups
+
+@Composable
+internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var account by remember { mutableStateOf<GroupAccount?>(null) }
+    var rooms by remember { mutableStateOf(emptyList<GroupRoom>()) }
+    var timeline by remember { mutableStateOf<GroupTimeline?>(null) }
+    var roomName by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf("") }
+    var nonce by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun clearTimeline() {
+        draft = ""
+        nonce = null
+        timeline = null
+    }
+
+    fun run(action: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        error = null
+        scope.launch {
+            try {
+                action()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: GroupScopeChanged) {
+                clearTimeline()
+                rooms = emptyList()
+                roomName = ""
+                account = null
+                error = R.string.iskra_x_group_active_required
+            } catch (_: ArchiveTimeout) {
+                error = R.string.iskra_x_group_timeout
+            } catch (_: Exception) {
+                error = R.string.iskra_x_group_refused
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun back() {
+        if (busy || timeline == null) onExit()
+        else clearTimeline()
+    }
+
+    BackHandler { back() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onExit() }
+    LaunchedEffect(groups) {
+        run {
+            val selected = groups.activeAccount()
+            if (selected == null) error = R.string.iskra_x_group_active_required
+            else {
+                rooms = groups.rooms(selected)
+                account = selected
+            }
+        }
+    }
+
+    val active = account
+    val conversation = timeline
+    Surface(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.safeDrawingPadding().imePadding().padding(Theme.Spacing.generous),
+            verticalArrangement = Arrangement.spacedBy(Theme.Spacing.roomy),
+        ) {
+            Text(conversation?.room?.name ?: stringResource(R.string.iskra_x_groups), style = MaterialTheme.typography.headlineMedium)
+            error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            if (busy) CircularProgressIndicator()
+            if (conversation == null) {
+                active?.let { selected ->
+                    Text(selected.name, style = MaterialTheme.typography.labelLarge)
+                    if (rooms.isEmpty()) Text(stringResource(R.string.iskra_x_groups_empty))
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
+                        items(rooms, key = GroupRoom::id) { room ->
+                            SecondaryActionButton({ run { timeline = groups.timeline(selected, room.id) } }, Modifier.fillMaxWidth(), !busy) {
+                                Text(room.name)
+                            }
+                        }
+                    }
+                    EntryField(roomName, { value -> if (value.length <= 128) roomName = value },
+                        stringResource(R.string.iskra_x_group_name), enabled = !busy)
+                    PrimaryActionButton({
+                        run {
+                            val created = groups.create(selected, roomName)
+                            roomName = ""
+                            rooms = rooms + created
+                            timeline = groups.timeline(selected, created.id)
+                        }
+                    }, Modifier.fillMaxWidth(), !busy && roomName.isNotBlank()) {
+                        Text(stringResource(R.string.iskra_x_group_create))
+                    }
+                }
+            } else if (active != null) {
+                val scroll = rememberLazyListState()
+                LaunchedEffect(conversation.room.id, conversation.lines.lastOrNull()?.id) {
+                    if (conversation.lines.isNotEmpty()) scroll.scrollToItem(conversation.lines.lastIndex)
+                }
+                LazyColumn(Modifier.weight(1f), state = scroll, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
+                    items(conversation.lines, key = GroupLine::id) { GroupMessage(it) }
+                }
+                when (conversation.room.status) {
+                    GroupRoomStatus.Removed -> Text(stringResource(R.string.iskra_x_group_removed))
+                    GroupRoomStatus.Conflict -> Text(stringResource(R.string.iskra_x_group_conflict))
+                    GroupRoomStatus.Active -> {
+                        PillField(draft, { value -> if (value != draft && value.length <= 16_384) {
+                            draft = value
+                            nonce = null
+                        } }, stringResource(R.string.iskra_x_group_text), modifier = Modifier.fillMaxWidth(),
+                            singleLine = false, maxLines = 4, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
+                        PrimaryActionButton({
+                            val text = draft
+                            val operation = nonce ?: groups.newNonce().also { nonce = it }
+                            run {
+                                timeline = groups.send(active, conversation.room.id, text, operation)
+                                if (draft == text) {
+                                    draft = ""
+                                    nonce = null
+                                }
+                            }
+                        }, Modifier.fillMaxWidth(), !busy && draft.isNotBlank()) {
+                            Text(stringResource(R.string.iskra_x_group_queue))
+                        }
+                    }
+                }
+            }
+            SecondaryActionButton(::back, Modifier.fillMaxWidth()) {
+                Text(stringResource(if (conversation == null) R.string.iskra_x_back_to_archive else R.string.iskra_x_groups))
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupMessage(line: GroupLine) {
+    val accent = LocalAccent.current
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (line.outgoing) Alignment.End else Alignment.Start) {
+        Surface(
+            shape = RoundedCornerShape(Theme.Radius.bubble),
+            color = if (line.outgoing) accent.bubble else accent.incomingBubble,
+            contentColor = if (line.outgoing) accent.onBubble else accent.onIncomingBubble,
+        ) {
+            Column(Modifier.padding(Theme.Spacing.roomy), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.tight)) {
+                if (!line.outgoing) Text(line.sender ?: line.senderId.take(12), style = MaterialTheme.typography.labelSmall)
+                Text(if (line.deleted) stringResource(R.string.iskra_x_group_deleted)
+                    else line.text ?: line.attachmentName ?: stringResource(R.string.iskra_x_group_unavailable))
+                line.timestampMs?.let { Text(DateFormat.getTimeFormat(context).format(Date(it)), style = MaterialTheme.typography.labelSmall) }
+                val delivery = when (line.delivery) {
+                    GroupDelivery.Queued -> R.string.iskra_x_group_queued
+                    GroupDelivery.Published -> R.string.iskra_x_group_published
+                    GroupDelivery.Read -> R.string.iskra_x_group_read
+                    GroupDelivery.Failed -> R.string.iskra_x_group_failed
+                    null -> null
+                }
+                delivery?.let { Text(stringResource(it), style = MaterialTheme.typography.labelSmall) }
+            }
+        }
+    }
+}

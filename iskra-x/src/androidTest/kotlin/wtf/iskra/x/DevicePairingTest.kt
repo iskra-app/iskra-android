@@ -13,12 +13,17 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import wtf.iskra.x.account.ArchiveRecovery
 import wtf.iskra.x.account.ArchiveRefused
 import wtf.iskra.x.account.DevicePairing
+import wtf.iskra.x.account.GroupDelivery
+import wtf.iskra.x.account.GroupRefused
+import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.NativeGroups
 import wtf.iskra.x.account.PairingQr
 import wtf.iskra.x.foundation.AccountSession
 import wtf.iskra.x.foundation.AndroidAccountStorage
@@ -115,6 +120,111 @@ class DevicePairingTest {
         val header = ByteArray(16)
         assertEquals(16, database.inputStream().use { it.read(header) })
         assertFalse(header.decodeToString().startsWith("SQLite format"))
+    }
+
+    @Test
+    fun nativeMlsQueueIsKeystoreProtectedAndAccountBound() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("wtf.iskra.x.dev", context.packageName)
+        val directory = Files.createTempDirectory(context.cacheDir.toPath(), "native-groups-").toFile()
+        val destination = groupScope(context, directory)
+        val groups = NativeGroups(destination)
+        assertEquals(null, groups.activeAccount())
+        val firstRoot = groupAccount(destination, "First native account")
+        val first = checkNotNull(groups.activeAccount())
+        assertEquals(firstRoot, first.root)
+        assertTrue(groups.rooms(first).isEmpty())
+        val room = groups.create(first, "Authenticated group")
+        assertTrue(groups.timeline(first, room.id).lines.isEmpty())
+
+        val nonce = groups.newNonce()
+        val pending = groups.send(first, room.id, "Native MLS test message", nonce)
+        val line = pending.lines.single()
+        assertEquals(GroupDelivery.Queued, line.delivery)
+        assertEquals(firstRoot, line.senderId)
+        assertTrue(line.outgoing && (line.timestampMs ?: 0) > 0)
+        assertEquals(pending, groups.send(first, room.id, "Native MLS test message", nonce))
+        assertTrue(runCatching { groups.send(first, room.id, "Changed plaintext", nonce) }.exceptionOrNull() is GroupRefused)
+        assertTrue(runCatching { groups.timeline(first, "z".repeat(64)) }.exceptionOrNull() is GroupRefused)
+        assertTrue(runCatching { groups.timeline(first, "1".repeat(64)) }.exceptionOrNull() is GroupRefused)
+
+        val database = File(directory, "iskra-x-native-groups/${first.root}-${first.device}.sqlite3")
+        val keys = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        assertEquals(null, checkNotNull(keys.getKey("wtf.iskra.x.native-group-storage.v1", null)).encoded)
+        val header = ByteArray(16)
+        assertEquals(16, database.inputStream().use { it.read(header) })
+        assertFalse(header.decodeToString().startsWith("SQLite format"))
+        AndroidAccountStorage(destination).open("iskra_x_sdk").use { session ->
+            assertTrue(runCatching { session.openGroupWorkspace(database.absolutePath, ByteArray(32) { 47 }).close() }.isFailure)
+        }
+        AndroidAccountStorage(destination).open("iskra_x_sdk", recoveryOnly = true).use { session ->
+            assertTrue(runCatching {
+                session.openGroupWorkspace(File(directory, "archive-only.sqlite3").absolutePath, ByteArray(32) { 48 }).close()
+            }.isFailure)
+        }
+
+        val secondRoot = groupAccount(destination, "Second native account")
+        assertNotEquals(firstRoot, secondRoot)
+        assertTrue(runCatching { groups.rooms(first) }.exceptionOrNull() is GroupScopeChanged)
+        val second = checkNotNull(groups.activeAccount())
+        assertEquals(secondRoot, second.root)
+        assertTrue(groups.rooms(second).isEmpty())
+        assertTrue(runCatching { groups.timeline(second, room.id) }.exceptionOrNull() is GroupRefused)
+        AndroidAccountStorage(destination).open("iskra_x_sdk").use { session ->
+            sdk(session, "select", "id" to firstRoot)
+        }
+        assertEquals(pending, NativeGroups(destination).timeline(first, room.id))
+
+        val session = AndroidAccountStorage(destination).open("iskra_x_sdk")
+        session.use {
+            val path = File(directory, "closed-account.sqlite3").absolutePath
+            session.openGroupWorkspace(path, ByteArray(32) { 49 }).use { workspace ->
+                session.close()
+                val denied = JSONObject(workspace.request("""{"command":"list"}""".encodeToByteArray()).decodeToString())
+                assertEquals("no_account", denied.getString("error"))
+            }
+        }
+    }
+
+    @Test
+    fun nativeMlsQueueSurvivesProcessRestart() = runBlocking {
+        val phase = InstrumentationRegistry.getArguments().getString("iskraXMlsPhase")
+        assumeTrue("Run this probe on an isolated emulator in two separate processes", phase == "seed" || phase == "verify")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("wtf.iskra.x.dev", context.packageName)
+        val directory = File(context.noBackupFilesDir, "iskra-x-native-mls-probe")
+        val marker = File(directory, "expected")
+        val destination = groupScope(context, directory)
+        val groups = NativeGroups(destination)
+        val text = "Persisted native MLS queue"
+        if (phase == "seed") {
+            assertFalse(marker.exists())
+            groupAccount(destination, "Native restart fixture")
+            val account = checkNotNull(groups.activeAccount())
+            val room = groups.create(account, "Native restart room")
+            val line = groups.send(account, room.id, text, groups.newNonce()).lines.single()
+            marker.writeText(JSONObject().put("room", room.id).put("event", line.id).put("time", line.timestampMs).toString())
+        } else {
+            val expected = JSONObject(marker.readText())
+            val account = checkNotNull(groups.activeAccount())
+            val line = groups.timeline(account, expected.getString("room")).lines.single()
+            assertEquals(expected.getString("event"), line.id)
+            assertEquals(expected.getLong("time"), line.timestampMs)
+            assertEquals(text, line.text)
+            assertEquals(GroupDelivery.Queued, line.delivery)
+        }
+    }
+
+    private fun groupScope(context: Context, directory: File): Context = object : ContextWrapper(context) {
+        override fun getApplicationContext(): Context = this
+        override fun getNoBackupFilesDir(): File = directory
+    }
+
+    private fun groupAccount(context: Context, name: String): String = AndroidAccountStorage(context).open("iskra_x_sdk").use { session ->
+        val password = "synthetic native chat fixture"
+        val exported = sdk(session, "register", "name" to name, "device" to "Android groups test", "password" to password)
+        sdk(session, "confirm_export", "file" to exported.getString("file"),
+            "recovery_key" to exported.getString("recovery_key"), "password" to password).getString("selected")
     }
 
     private fun registryFingerprint(session: AccountSession, wrappedKey: File): String {

@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">无法关联设备。请检查批准文件和二维码。</string>
     <string name="iskra_x_back_to_archive">返回归档</string>
     <string name="iskra_x_new_pair_offer">新建请求</string>
+    <string name="iskra_x_groups">聊天</string>
+    <string name="iskra_x_groups_empty">暂无聊天</string>
+    <string name="iskra_x_group_name">群组名称</string>
+    <string name="iskra_x_group_create">创建群组</string>
+    <string name="iskra_x_group_removed">此设备已被移出群组</string>
+    <string name="iskra_x_group_conflict">群组出现冲突，发送已暂停</string>
+    <string name="iskra_x_group_text">消息</string>
+    <string name="iskra_x_group_queue">将消息加入队列</string>
+    <string name="iskra_x_group_deleted">消息已删除</string>
+    <string name="iskra_x_group_unavailable">消息不可用</string>
+    <string name="iskra_x_group_queued">排队中</string>
+    <string name="iskra_x_group_published">中继已接收</string>
+    <string name="iskra_x_group_read">已读</string>
+    <string name="iskra_x_group_failed">发送失败</string>
+    <string name="iskra_x_group_active_required">使用聊天需要已激活的设备</string>
+    <string name="iskra_x_group_timeout">存储响应超时。请重新打开聊天以查看发送队列。</string>
+    <string name="iskra_x_group_refused">无法完成聊天操作</string>
 </resources>

@@ -42,7 +42,7 @@ import wtf.iskra.x.account.ArchiveRecovery
 import wtf.iskra.x.account.ArchiveTimeout
 
 @Composable
-internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit) {
+internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit, onGroups: () -> Unit) {
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<Int?>(null) }
     var kit by remember { mutableStateOf<Uri?>(null) }
@@ -53,6 +53,7 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit) {
     var output by remember { mutableStateOf<ArchiveContent?>(null) }
     var pending by remember { mutableStateOf<Job?>(null) }
     var available by remember { mutableStateOf(false) }
+    var hasAccount by remember { mutableStateOf(false) }
     val pickKit = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { kit = it ?: kit }
     val pickSegment = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { segment = it ?: segment }
 
@@ -65,7 +66,8 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit) {
 
     LaunchedEffect(recovery) {
         try {
-            status = if (recovery.hasAccounts()) R.string.iskra_x_account_ready else R.string.iskra_x_archive_only
+            hasAccount = recovery.hasAccounts()
+            status = if (hasAccount) R.string.iskra_x_account_ready else R.string.iskra_x_archive_only
             available = true
         } catch (error: CancellationException) {
             throw error
@@ -84,6 +86,11 @@ internal fun ArchiveScreen(recovery: ArchiveRecovery, onPair: () -> Unit) {
             Text(stringResource(R.string.iskra_x_app_name), style = MaterialTheme.typography.headlineMedium)
             status?.let { Text(stringResource(it)) }
             if (available) {
+                if (hasAccount) {
+                    SecondaryActionButton(onGroups, Modifier.fillMaxWidth(), !loading) {
+                        Text(stringResource(R.string.iskra_x_groups))
+                    }
+                }
                 SecondaryActionButton(onPair, Modifier.fillMaxWidth(), !loading) {
                     Text(stringResource(R.string.iskra_x_pair_device))
                 }

@@ -12,6 +12,9 @@ import androidx.compose.runtime.setValue
 import wtf.iskra.design.IskraTheme
 import wtf.iskra.x.account.ArchiveRecovery
 import wtf.iskra.x.account.DevicePairing
+import wtf.iskra.x.account.NativeGroups
+
+private enum class LocalScreen { Archive, Pairing, Groups }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,11 +23,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val recovery = ArchiveRecovery(applicationContext)
         val pairing = DevicePairing(applicationContext)
+        val groups = NativeGroups(applicationContext)
         setContent {
             IskraTheme {
-                var showPairing by remember { mutableStateOf(false) }
-                if (showPairing) PairingScreen(pairing) { showPairing = false }
-                else ArchiveScreen(recovery) { showPairing = true }
+                var screen by remember { mutableStateOf(LocalScreen.Archive) }
+                when (screen) {
+                    LocalScreen.Archive -> ArchiveScreen(recovery, { screen = LocalScreen.Pairing }, { screen = LocalScreen.Groups })
+                    LocalScreen.Pairing -> PairingScreen(pairing) { screen = LocalScreen.Archive }
+                    LocalScreen.Groups -> GroupScreen(groups) { screen = LocalScreen.Archive }
+                }
             }
         }
     }

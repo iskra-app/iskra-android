@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">No se pudo vincular el dispositivo. Revise el archivo de aprobación y el código QR.</string>
     <string name="iskra_x_back_to_archive">Volver al archivo</string>
     <string name="iskra_x_new_pair_offer">Nueva solicitud</string>
+    <string name="iskra_x_groups">Chats</string>
+    <string name="iskra_x_groups_empty">Aún no hay chats</string>
+    <string name="iskra_x_group_name">Nombre del grupo</string>
+    <string name="iskra_x_group_create">Crear grupo</string>
+    <string name="iskra_x_group_removed">Este dispositivo se ha eliminado del grupo</string>
+    <string name="iskra_x_group_conflict">El envío se ha pausado debido a un conflicto en el grupo</string>
+    <string name="iskra_x_group_text">Mensaje</string>
+    <string name="iskra_x_group_queue">Poner el mensaje en cola</string>
+    <string name="iskra_x_group_deleted">Mensaje eliminado</string>
+    <string name="iskra_x_group_unavailable">Mensaje no disponible</string>
+    <string name="iskra_x_group_queued">En cola</string>
+    <string name="iskra_x_group_published">Aceptado por el relé</string>
+    <string name="iskra_x_group_read">Leído</string>
+    <string name="iskra_x_group_failed">Error al enviar</string>
+    <string name="iskra_x_group_active_required">Se requiere un dispositivo activo para usar los chats</string>
+    <string name="iskra_x_group_timeout">El almacenamiento tardó demasiado en responder. Vuelva a abrir el chat para revisar la cola.</string>
+    <string name="iskra_x_group_refused">No se pudo completar la acción en el chat</string>
 </resources>

@@ -33,4 +33,21 @@
     <string name="iskra_x_pair_refused">Das Gerät konnte nicht verbunden werden. Prüfen Sie die Bestätigungsdatei und den QR-Code.</string>
     <string name="iskra_x_back_to_archive">Zurück zum Archiv</string>
     <string name="iskra_x_new_pair_offer">Neue Anfrage</string>
+    <string name="iskra_x_groups">Chats</string>
+    <string name="iskra_x_groups_empty">Noch keine Chats</string>
+    <string name="iskra_x_group_name">Gruppenname</string>
+    <string name="iskra_x_group_create">Gruppe erstellen</string>
+    <string name="iskra_x_group_removed">Dieses Gerät wurde aus der Gruppe entfernt</string>
+    <string name="iskra_x_group_conflict">Das Senden wurde wegen eines Gruppenkonflikts pausiert</string>
+    <string name="iskra_x_group_text">Nachricht</string>
+    <string name="iskra_x_group_queue">Nachricht in die Warteschlange stellen</string>
+    <string name="iskra_x_group_deleted">Nachricht gelöscht</string>
+    <string name="iskra_x_group_unavailable">Nachricht nicht verfügbar</string>
+    <string name="iskra_x_group_queued">In der Warteschlange</string>
+    <string name="iskra_x_group_published">Vom Relay angenommen</string>
+    <string name="iskra_x_group_read">Gelesen</string>
+    <string name="iskra_x_group_failed">Senden fehlgeschlagen</string>
+    <string name="iskra_x_group_active_required">Für Chats ist ein aktives Gerät erforderlich</string>
+    <string name="iskra_x_group_timeout">Der Speicher hat nicht rechtzeitig geantwortet. Öffnen Sie den Chat erneut, um die Warteschlange zu prüfen.</string>
+    <string name="iskra_x_group_refused">Die Chat-Aktion konnte nicht ausgeführt werden</string>
 </resources>
