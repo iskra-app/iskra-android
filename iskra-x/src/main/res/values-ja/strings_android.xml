@@ -131,4 +131,14 @@
     <string name="iskra_x_group_search">メッセージを検索</string>
     <string name="iskra_x_group_search_empty">一致するメッセージがありません</string>
     <string name="iskra_x_group_search_refused">このデバイスで検索できませんでした。</string>
+    <string name="iskra_x_organization_enable">チャット設定に使用</string>
+    <string name="iskra_x_organization_confirm">チャット設定を有効にする</string>
+    <string name="iskra_x_organization_help">空のグループはこのアカウントのデバイス用にチャット設定を保存し、チャット一覧から消えます。</string>
+    <string name="iskra_x_organization_pin">チャットをピン留め</string>
+    <string name="iskra_x_organization_unpin">ピン留めを解除</string>
+    <string name="iskra_x_organization_archive">チャットをアーカイブ</string>
+    <string name="iskra_x_organization_restore">アーカイブから戻す</string>
+    <string name="iskra_x_organization_archived">アーカイブ済みのチャット</string>
+    <string name="iskra_x_organization_empty">アーカイブ済みのチャットはありません</string>
+    <string name="iskra_x_organization_menu">チャットの整理</string>
 </resources>

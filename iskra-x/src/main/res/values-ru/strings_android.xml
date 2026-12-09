@@ -131,4 +131,14 @@
     <string name="iskra_x_group_search">Поиск по сообщениям</string>
     <string name="iskra_x_group_search_empty">Сообщения не найдены</string>
     <string name="iskra_x_group_search_refused">Не удалось выполнить поиск на этом устройстве.</string>
+    <string name="iskra_x_organization_enable">Использовать для настроек чатов</string>
+    <string name="iskra_x_organization_confirm">Включить настройки чатов</string>
+    <string name="iskra_x_organization_help">Пустая группа будет хранить настройки чатов для устройств этого аккаунта и исчезнет из списка чатов.</string>
+    <string name="iskra_x_organization_pin">Закрепить чат</string>
+    <string name="iskra_x_organization_unpin">Открепить чат</string>
+    <string name="iskra_x_organization_archive">В архив</string>
+    <string name="iskra_x_organization_restore">Вернуть чат из архива</string>
+    <string name="iskra_x_organization_archived">Архив чатов</string>
+    <string name="iskra_x_organization_empty">В архиве пока нет чатов</string>
+    <string name="iskra_x_organization_menu">Настройки списка чатов</string>
 </resources>

@@ -131,4 +131,14 @@
     <string name="iskra_x_group_search">搜索消息</string>
     <string name="iskra_x_group_search_empty">没有找到匹配的消息</string>
     <string name="iskra_x_group_search_refused">无法在此设备上搜索。</string>
+    <string name="iskra_x_organization_enable">用于聊天设置</string>
+    <string name="iskra_x_organization_confirm">启用聊天设置</string>
+    <string name="iskra_x_organization_help">此空群组将保存本账号各设备的聊天设置，并从聊天列表中移除。</string>
+    <string name="iskra_x_organization_pin">置顶聊天</string>
+    <string name="iskra_x_organization_unpin">取消置顶</string>
+    <string name="iskra_x_organization_archive">归档聊天</string>
+    <string name="iskra_x_organization_restore">恢复聊天</string>
+    <string name="iskra_x_organization_archived">已归档的聊天</string>
+    <string name="iskra_x_organization_empty">暂无已归档的聊天</string>
+    <string name="iskra_x_organization_menu">整理聊天</string>
 </resources>

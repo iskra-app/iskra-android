@@ -3,6 +3,7 @@ package wtf.iskra.x
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,12 +47,16 @@ import wtf.iskra.x.account.ArchiveTimeout
 import wtf.iskra.x.account.GroupAccount
 import wtf.iskra.x.account.GroupDelivery
 import wtf.iskra.x.account.GroupLine
+import wtf.iskra.x.account.GroupOrganization
+import wtf.iskra.x.account.GroupOrganizationChange
 import wtf.iskra.x.account.GroupRoom
 import wtf.iskra.x.account.GroupRoomStatus
 import wtf.iskra.x.account.GroupScopeChanged
 import wtf.iskra.x.account.GroupSyncStatus
 import wtf.iskra.x.account.GroupTimeline
 import wtf.iskra.x.account.NativeGroups
+import wtf.iskra.x.account.applyOrganization
+import wtf.iskra.x.account.organization
 
 @Composable
 internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
@@ -57,6 +64,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     var account by remember { mutableStateOf<GroupAccount?>(null) }
     var rooms by remember { mutableStateOf(emptyList<GroupRoom>()) }
     var canSearch by remember { mutableStateOf(false) }
+    var organization by remember { mutableStateOf<GroupOrganization?>(null) }
+    var organizationAttempt by remember { mutableStateOf<Pair<GroupOrganizationChange, String>?>(null) }
+    var showingArchive by remember { mutableStateOf(false) }
     var timeline by remember { mutableStateOf<GroupTimeline?>(null) }
     var searchAnchor by remember { mutableStateOf<String?>(null) }
     var roomName by remember { mutableStateOf("") }
@@ -91,6 +101,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             } catch (_: GroupScopeChanged) {
                 clearTimeline()
                 rooms = emptyList()
+                organization = null
+                organizationAttempt = null
+                showingArchive = false
                 roomName = ""
                 account = null
                 error = R.string.iskra_x_group_active_required
@@ -104,9 +117,29 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
         }
     }
 
+    suspend fun refreshOrganization(selected: GroupAccount) {
+        organization = try { groups.organization(selected) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (changed: GroupScopeChanged) { throw changed }
+        catch (_: Exception) { null }
+        if (organization?.shared != true) showingArchive = false
+    }
+
+    fun organize(selected: GroupAccount, change: GroupOrganizationChange) = run {
+        val nonce = organizationAttempt?.takeIf { it.first == change }?.second ?: groups.newNonce()
+        organizationAttempt = change to nonce
+        organization = groups.applyOrganization(selected, change, nonce)
+        organizationAttempt = null
+        if (change is GroupOrganizationChange.Archive) clearTimeline()
+    }
+
     fun back() {
-        if (busy || timeline == null) onExit()
-        else clearTimeline()
+        when {
+            busy -> onExit()
+            timeline != null -> clearTimeline()
+            showingArchive -> showingArchive = false
+            else -> onExit()
+        }
     }
 
     BackHandler { back() }
@@ -119,6 +152,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                 val list = groups.roomList(selected)
                 rooms = list.rooms
                 canSearch = list.canSearch
+                if (list.canOrganize) refreshOrganization(selected)
                 account = selected
             }
         }
@@ -129,6 +163,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     if (showSearch && active != null) {
         GroupSearchScreen(groups, active, onScopeChanged = onExit, onBack = { showSearch = false }, onOpen = { result, message ->
             searchAnchor = message
+            showingArchive = organization?.archivedRooms?.contains(result.room.id) == true
             timeline = result
             showSearch = false
         })
@@ -151,15 +186,24 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     }
     val managed = managingRoom
     if (managed != null && active != null) {
-        GroupOwnerScreen(groups, active, managed, onScopeChanged = onExit,
+        GroupOwnerScreen(groups, active, managed, organization, empty = conversation?.lines?.isEmpty() == true,
+            onOrganizationEnabled = { updated ->
+                organization = updated
+                rooms = rooms.filterNot { it.id == managed.id }
+                managingRoom = null
+                clearTimeline()
+            }, onScopeChanged = onExit,
             onPicker = { picking ->
                 exchangingFile = picking
                 if (picking) clearTimeline()
             }, onBack = {
                 managingRoom = null
                 run {
-                    rooms = groups.rooms(active)
-                    timeline = groups.timeline(active, managed.id)
+                    val list = groups.roomList(active)
+                    rooms = list.rooms
+                    if (list.canOrganize) refreshOrganization(active)
+                    if (rooms.any { it.id == managed.id }) timeline = groups.timeline(active, managed.id)
+                    else clearTimeline()
                 }
             })
         return
@@ -169,7 +213,8 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             Modifier.safeDrawingPadding().imePadding().padding(Theme.Spacing.generous),
             verticalArrangement = Arrangement.spacedBy(Theme.Spacing.roomy),
         ) {
-            Text(conversation?.room?.name ?: stringResource(R.string.iskra_x_groups), style = MaterialTheme.typography.headlineMedium)
+            Text(conversation?.room?.name ?: stringResource(if (showingArchive) R.string.iskra_x_organization_archived else R.string.iskra_x_groups),
+                style = MaterialTheme.typography.headlineMedium)
             error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             if (busy) CircularProgressIndicator()
             if (conversation == null) {
@@ -180,31 +225,39 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                             Text(stringResource(R.string.iskra_x_group_search))
                         }
                     }
-                    if (rooms.isEmpty()) Text(stringResource(R.string.iskra_x_groups_empty))
+                    if (organization?.shared == true && !showingArchive) {
+                        SecondaryActionButton({ showingArchive = true }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_organization_archived))
+                        }
+                    }
+                    val visible = organization?.visibleRooms(rooms, showingArchive) ?: rooms
+                    if (visible.isEmpty()) Text(stringResource(if (showingArchive) R.string.iskra_x_organization_empty else R.string.iskra_x_groups_empty))
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
-                        items(rooms, key = GroupRoom::id) { room ->
+                        items(visible, key = GroupRoom::id) { room ->
                             SecondaryActionButton({ run { timeline = groups.timeline(selected, room.id) } }, Modifier.fillMaxWidth(), !busy) {
                                 Text(room.name)
                             }
                         }
                     }
-                    EntryField(roomName, { value -> if (value.length <= 128) roomName = value },
-                        stringResource(R.string.iskra_x_group_name), enabled = !busy)
-                    PrimaryActionButton({
-                        run {
-                            val created = groups.create(selected, roomName)
-                            roomName = ""
-                            rooms = rooms + created
-                            timeline = groups.timeline(selected, created.id)
+                    if (!showingArchive) {
+                        EntryField(roomName, { value -> if (value.length <= 128) roomName = value },
+                            stringResource(R.string.iskra_x_group_name), enabled = !busy)
+                        PrimaryActionButton({
+                            run {
+                                val created = groups.create(selected, roomName)
+                                roomName = ""
+                                rooms = rooms + created
+                                timeline = groups.timeline(selected, created.id)
+                            }
+                        }, Modifier.fillMaxWidth(), !busy && roomName.isNotBlank()) {
+                            Text(stringResource(R.string.iskra_x_group_create))
                         }
-                    }, Modifier.fillMaxWidth(), !busy && roomName.isNotBlank()) {
-                        Text(stringResource(R.string.iskra_x_group_create))
-                    }
-                    SecondaryActionButton({ showRelays = true }, Modifier.fillMaxWidth(), !busy) {
-                        Text(stringResource(R.string.iskra_x_relays))
-                    }
-                    SecondaryActionButton({ showInvitations = true }, Modifier.fillMaxWidth(), !busy) {
-                        Text(stringResource(R.string.iskra_x_invitations))
+                        SecondaryActionButton({ showRelays = true }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_relays))
+                        }
+                        SecondaryActionButton({ showInvitations = true }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_invitations))
+                        }
                     }
                 }
             } else if (active != null) {
@@ -262,10 +315,40 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                         }
                     }
                 }
+                organization?.takeIf(GroupOrganization::shared)?.let { state ->
+                    GroupOrganizationMenu(conversation.room.id, state, !busy) { change -> organize(active, change) }
+                }
             }
             SecondaryActionButton(::back, Modifier.fillMaxWidth()) {
-                Text(stringResource(if (conversation == null) R.string.iskra_x_back_to_archive else R.string.iskra_x_groups))
+                Text(stringResource(if (conversation == null && !showingArchive) R.string.iskra_x_back_to_archive else R.string.iskra_x_groups))
             }
+        }
+    }
+}
+
+@Composable
+private fun GroupOrganizationMenu(room: String, organization: GroupOrganization, enabled: Boolean,
+    onChange: (GroupOrganizationChange) -> Unit) {
+    var expanded by remember(room) { mutableStateOf(false) }
+    val pinned = room in organization.pinnedRooms
+    val archived = room in organization.archivedRooms
+    Box(Modifier.fillMaxWidth()) {
+        SecondaryActionButton({ expanded = true }, Modifier.fillMaxWidth(), enabled) {
+            Text(stringResource(R.string.iskra_x_organization_menu))
+        }
+        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = {
+                Text(stringResource(if (pinned) R.string.iskra_x_organization_unpin else R.string.iskra_x_organization_pin))
+            }, onClick = {
+                expanded = false
+                onChange(GroupOrganizationChange.Pin(room, !pinned))
+            })
+            DropdownMenuItem(text = {
+                Text(stringResource(if (archived) R.string.iskra_x_organization_restore else R.string.iskra_x_organization_archive))
+            }, onClick = {
+                expanded = false
+                onChange(GroupOrganizationChange.Archive(room, !archived))
+            })
         }
     }
 }

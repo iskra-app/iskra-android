@@ -131,4 +131,14 @@
     <string name="iskra_x_group_search">Nachrichten suchen</string>
     <string name="iskra_x_group_search_empty">Keine passenden Nachrichten</string>
     <string name="iskra_x_group_search_refused">Die Suche auf diesem Gerät ist fehlgeschlagen.</string>
+    <string name="iskra_x_organization_enable">Für Chat-Einstellungen verwenden</string>
+    <string name="iskra_x_organization_confirm">Chat-Einstellungen aktivieren</string>
+    <string name="iskra_x_organization_help">Die leere Gruppe speichert Chat-Einstellungen für Geräte dieses Kontos und verschwindet aus der Chatliste.</string>
+    <string name="iskra_x_organization_pin">Chat anheften</string>
+    <string name="iskra_x_organization_unpin">Chat lösen</string>
+    <string name="iskra_x_organization_archive">Chat archivieren</string>
+    <string name="iskra_x_organization_restore">Chat aus dem Archiv holen</string>
+    <string name="iskra_x_organization_archived">Archivierte Chats</string>
+    <string name="iskra_x_organization_empty">Keine archivierten Chats</string>
+    <string name="iskra_x_organization_menu">Chat-Verwaltung</string>
 </resources>

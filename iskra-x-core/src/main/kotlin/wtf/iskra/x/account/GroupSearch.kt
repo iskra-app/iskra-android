@@ -2,7 +2,7 @@ package wtf.iskra.x.account
 
 import org.json.JSONObject
 
-data class GroupRoomList(val rooms: List<GroupRoom>, val canSearch: Boolean)
+data class GroupRoomList(val rooms: List<GroupRoom>, val canSearch: Boolean, val canOrganize: Boolean)
 
 data class GroupSearchHit internal constructor(val room: GroupRoom, val message: String, val text: String)
 

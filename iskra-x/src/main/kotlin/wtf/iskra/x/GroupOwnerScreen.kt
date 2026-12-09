@@ -40,6 +40,7 @@ import wtf.iskra.x.account.GroupContact
 import wtf.iskra.x.account.GroupContactCard
 import wtf.iskra.x.account.GroupManagement
 import wtf.iskra.x.account.GroupMember
+import wtf.iskra.x.account.GroupOrganization
 import wtf.iskra.x.account.GroupOwnerChange
 import wtf.iskra.x.account.GroupOwnerResult
 import wtf.iskra.x.account.GroupOwnerRoster
@@ -47,6 +48,7 @@ import wtf.iskra.x.account.GroupRoom
 import wtf.iskra.x.account.GroupScopeChanged
 import wtf.iskra.x.account.GroupSyncStatus
 import wtf.iskra.x.account.NativeGroups
+import wtf.iskra.x.account.enableOrganization
 import wtf.iskra.x.account.previewGroupContact
 import wtf.iskra.x.account.trustGroupContact
 
@@ -57,6 +59,8 @@ private sealed interface OwnerChoice {
 
 @Composable
 internal fun GroupOwnerScreen(groups: NativeGroups, account: GroupAccount, room: GroupRoom,
+    organization: GroupOrganization?, empty: Boolean,
+    onOrganizationEnabled: (GroupOrganization) -> Unit,
     onScopeChanged: () -> Unit, onPicker: (Boolean) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val manager = remember(context, groups) { GroupManagement(context, groups) }
@@ -70,6 +74,7 @@ internal fun GroupOwnerScreen(groups: NativeGroups, account: GroupAccount, room:
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<GroupSyncStatus?>(null) }
+    var enableSettings by remember { mutableStateOf(false) }
 
     fun apply(updated: GroupOwnerResult) {
         roster = updated.roster
@@ -118,6 +123,19 @@ internal fun GroupOwnerScreen(groups: NativeGroups, account: GroupAccount, room:
     BackHandler { onBack() }
     LaunchedEffect(account.root, account.device, room.id) { run { roster = manager.roster(account, room.id) } }
     val current = roster
+    val canEnable = organization?.shared == false && empty && current != null && !current.room.direct &&
+        current.pending == null && current.membership.members.all { it.root == account.root }
+    if (enableSettings && canEnable) {
+        AlertDialog(onDismissRequest = { enableSettings = false },
+            title = { Text(stringResource(R.string.iskra_x_organization_enable)) },
+            text = { Text(stringResource(R.string.iskra_x_organization_help)) },
+            confirmButton = { TextButton({
+                enableSettings = false
+                run { onOrganizationEnabled(groups.enableOrganization(account, room.id)) }
+            }) { Text(stringResource(R.string.iskra_x_organization_confirm)) } },
+            dismissButton = { TextButton({ enableSettings = false }) { Text(stringResource(R.string.iskra_x_owner_cancel)) } },
+        )
+    }
     val target = choice
     if (target != null) {
         val device = if (target is OwnerChoice.Invite) target.contact.device else (target as OwnerChoice.Remove).member.device
@@ -157,6 +175,11 @@ internal fun GroupOwnerScreen(groups: NativeGroups, account: GroupAccount, room:
                     SecondaryActionButton({ choice = OwnerChoice.Remove(member) }, Modifier.fillMaxWidth(), !busy) {
                         Text(stringResource(R.string.iskra_x_owner_remove))
                     }
+                }
+            }
+            if (canEnable) {
+                SecondaryActionButton({ enableSettings = true }, Modifier.fillMaxWidth(), !busy) {
+                    Text(stringResource(R.string.iskra_x_organization_enable))
                 }
             }
             if (current?.membership?.owner == true) {

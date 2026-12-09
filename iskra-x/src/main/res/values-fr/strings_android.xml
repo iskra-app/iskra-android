@@ -131,4 +131,14 @@
     <string name="iskra_x_group_search">Rechercher des messages</string>
     <string name="iskra_x_group_search_empty">Aucun message trouvé</string>
     <string name="iskra_x_group_search_refused">La recherche a échoué sur cet appareil.</string>
+    <string name="iskra_x_organization_enable">Utiliser pour les réglages des discussions</string>
+    <string name="iskra_x_organization_confirm">Activer les réglages des discussions</string>
+    <string name="iskra_x_organization_help">Le groupe vide enregistrera les réglages des discussions pour les appareils de ce compte et disparaîtra de la liste des discussions.</string>
+    <string name="iskra_x_organization_pin">Épingler la discussion</string>
+    <string name="iskra_x_organization_unpin">Désépingler la discussion</string>
+    <string name="iskra_x_organization_archive">Archiver la discussion</string>
+    <string name="iskra_x_organization_restore">Sortir la discussion de l’archive</string>
+    <string name="iskra_x_organization_archived">Discussions archivées</string>
+    <string name="iskra_x_organization_empty">Aucune discussion archivée</string>
+    <string name="iskra_x_organization_menu">Organiser les discussions</string>
 </resources>

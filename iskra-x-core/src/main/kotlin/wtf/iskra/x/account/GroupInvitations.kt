@@ -108,7 +108,7 @@ class ChatInvitationFiles(context: Context) {
     }
 }
 
-private fun command(name: String): JSONObject = JSONObject().put("command", name)
+internal fun command(name: String): JSONObject = JSONObject().put("command", name)
 
 private fun checkedJson(text: String, limit: Int): String {
     if (text.isBlank() || text.length > limit || text.encodeToByteArray(throwOnInvalidSequence = true).size > limit) throw GroupRefused()

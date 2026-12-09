@@ -17,7 +17,7 @@ data class GroupAccount internal constructor(val root: String, val device: Strin
 enum class GroupRoomStatus { Active, Removed, Conflict }
 enum class GroupDelivery { Queued, Published, Read, Failed }
 
-data class GroupRoom(val id: String, val name: String, val status: GroupRoomStatus, val epoch: Long)
+data class GroupRoom(val id: String, val name: String, val status: GroupRoomStatus, val epoch: Long, val direct: Boolean = false)
 data class GroupLine(
     val id: String,
     val text: String?,
@@ -175,7 +175,7 @@ class NativeGroups(context: Context) {
         }
         val epoch = value.getLong("epoch")
         if (epoch < 0) throw GroupRefused()
-        return GroupRoom(digest(value.getString("id")), value.getString("name"), status, epoch)
+        return GroupRoom(digest(value.getString("id")), value.getString("name"), status, epoch, !value.isNull("direct"))
     }
 
     internal fun rooms(workspace: GroupWorkspaceSession): List<GroupRoom> = roomList(workspace).rooms
@@ -186,7 +186,8 @@ class NativeGroups(context: Context) {
             List(array.length(), array::getString)
         }
         if ("native_groups" !in capabilities) throw GroupRefused()
-        return GroupRoomList(data.getJSONArray("rooms").objects(::room), "group_search" in capabilities)
+        return GroupRoomList(data.getJSONArray("rooms").objects(::room), "group_search" in capabilities,
+            "group_organization" in capabilities)
     }
 
     private fun timeline(workspace: GroupWorkspaceSession, id: String, data: JSONObject): GroupTimeline {
