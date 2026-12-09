@@ -1,0 +1,152 @@
+package wtf.iskra.x
+
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import wtf.iskra.x.account.*
+import wtf.iskra.x.foundation.AccountSession
+import wtf.iskra.x.foundation.AndroidAccountStorage
+
+@RunWith(AndroidJUnit4::class)
+class GroupAdmissionTest {
+    @Test
+    fun nativeAdmissionBetweenSeparateAndroidDevices() = runBlocking {
+        val arguments = InstrumentationRegistry.getArguments()
+        val phase = arguments.getString("iskraXAdmissionPhase")
+        assumeTrue("Run on each isolated emulator using the local admission fixture", phase != null)
+        val role = checkNotNull(arguments.getString("iskraXAdmissionRole"))
+        check(role == "owner" || role == "guest")
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("wtf.iskra.x.dev", target.packageName)
+        val files = File(target.noBackupFilesDir, "iskra-x-admission-lab")
+        val context = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getNoBackupFilesDir(): File = files
+        }
+        val groups = NativeGroups(context)
+        if (phase == "seed") {
+            assertNull(groups.activeAccount())
+            seed(context, files, role)
+            return@runBlocking
+        }
+        val local = checkNotNull(groups.activeAccount())
+        val witness = { File(files, "witness.json").readText() }
+        val relay = { JSONObject(File(files, "relay.json").readText()) }
+        val public = File(files, "public")
+        val roomFile = File(files, "room.txt")
+
+        suspend fun setRoute() {
+            val settings = relay()
+            groups.setRelay(local, 1, settings.getString("relay"), settings.getString("address"),
+                settings.getString("ca_der"), settings.getString("fingerprint"))
+        }
+
+        suspend fun verifyPeer(): GroupContact {
+            val descriptor = File(files, "peer-card.json").readText()
+            val independentlyConfirmed = File(files, "peer-card-fingerprint.txt").readText()
+            val preview = groups.previewGroupContact(local, descriptor)
+            assertNotEquals(local.root, preview.root)
+            assertNotEquals(local.device, preview.device)
+            assertTrue(runCatching { groups.trustGroupContact(local, descriptor, "1".repeat(64)) }.exceptionOrNull() is GroupRefused)
+            return groups.trustGroupContact(local, descriptor, independentlyConfirmed).also { assertEquals(preview, it) }
+        }
+
+        when (phase) {
+            "prepare" -> {
+                check(role == "guest")
+                setRoute()
+                val prepared = groups.prepareGroupInvitation(local, witness())
+                writeCard(public, prepared.card)
+                assertEquals(prepared, NativeGroups(context).invitationSettings(local).request)
+            }
+            "invite" -> {
+                check(role == "owner")
+                setRoute()
+                val guest = verifyPeer()
+                val room = groups.create(local, "Android admission room")
+                writeCard(public, groups.describeGroup(local, room.id, witness()))
+                val sent = groups.inviteGroupContact(local, room.id, guest)
+                assertEquals(GroupSyncStatus.Synchronized, sent.status)
+                assertEquals(1, sent.published)
+                roomFile.writeText(room.id)
+            }
+            "accept" -> {
+                check(role == "guest")
+                assertTrue(groups.rooms(local).isEmpty())
+                val owner = verifyPeer()
+                val prepared = checkNotNull(groups.invitationSettings(local).request)
+                val hint = groups.receiveGroupInvitations(local, prepared.id).single()
+                assertEquals(owner.root, hint.root)
+                assertEquals(owner.device, hint.device)
+                val joined = groups.acceptGroupInvitation(local, prepared.id, hint, "Approved Android room")
+                assertEquals(hint.room, joined.id)
+                assertNull(groups.invitationSettings(local).request)
+                assertTrue(runCatching { groups.acceptGroupInvitation(local, prepared.id, hint, "Replay") }.exceptionOrNull() is GroupRefused)
+                roomFile.writeText(joined.id)
+                public.resolve("room.txt").writeText(joined.id)
+            }
+            "send" -> {
+                val room = roomFile.readText()
+                val text = if (role == "owner") OWNER_TEXT else GUEST_TEXT
+                val queued = groups.send(local, room, text, groups.newNonce()).lines.last { it.text == text }
+                assertEquals(GroupDelivery.Queued, queued.delivery)
+                val sent = groups.synchronize(local, room)
+                assertEquals(1, sent.published)
+                assertEquals(GroupDelivery.Published, sent.timeline.lines.single { it.id == queued.id }.delivery)
+            }
+            "receive", "reopen" -> {
+                val room = roomFile.readText()
+                val expected = if (role == "guest") OWNER_TEXT else GUEST_TEXT
+                val sender = checkNotNull(groups.invitationSettings(local).contacts.singleOrNull())
+                val timeline = if (phase == "receive") groups.synchronize(local, room).also {
+                    assertEquals(GroupSyncStatus.Synchronized, it.status)
+                    assertEquals(1, it.received)
+                    assertEquals(0, groups.synchronize(local, room).received)
+                }.timeline else groups.timeline(local, room)
+                val row = timeline.lines.single { it.text == expected }
+                assertEquals(sender.root, row.senderId)
+                assertFalse(row.outgoing)
+            }
+            else -> error("Unknown admission phase")
+        }
+    }
+
+    private fun seed(context: Context, files: File, role: String) {
+        AndroidAccountStorage(context).open("iskra_x_sdk").use { session ->
+            val password = "synthetic separate Android admission fixture"
+            val export = sdk(session, JSONObject().put("command", "register").put("name", "Android $role")
+                .put("device", "Separate $role device").put("password", password))
+            val activated = sdk(session, JSONObject().put("command", "confirm_export").put("file", export.getString("file"))
+                .put("password", password).put("recovery_key", export.getString("recovery_key")))
+            val public = File(files, "public").apply { check(isDirectory || mkdirs()) }
+            public.resolve("root.txt").writeText(activated.getString("selected"))
+            public.resolve("ledger.json").writeText(sdk(session, JSONObject().put("command", "export_ledger")).getJSONObject("ledger").toString())
+        }
+    }
+
+    private fun writeCard(directory: File, card: GroupContactCard) {
+        directory.resolve("card.json").writeText(card.descriptor)
+        directory.resolve("card-fingerprint.txt").writeText(card.fingerprint)
+    }
+
+    private fun sdk(session: AccountSession, command: JSONObject): JSONObject {
+        val bytes = command.toString().encodeToByteArray()
+        val response = try { session.request(bytes) } finally { bytes.fill(0) }
+        return try {
+            JSONObject(response.decodeToString()).also { check(it.isNull("error")) }.getJSONObject("data")
+        } finally { response.fill(0) }
+    }
+
+    private companion object {
+        const val OWNER_TEXT = "Android verified owner delivery"
+        const val GUEST_TEXT = "Android verified guest delivery"
+    }
+}

@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">移除中继</string>
     <string name="iskra_x_relay_slot">配置中继 %1$d</string>
     <string name="iskra_x_relay_refused">无法保存或打开中继设置。请检查地址和指纹。</string>
+    <string name="iskra_x_invitations">邀请</string>
+    <string name="iskra_x_invitation_refused">邀请操作失败。请检查联系人卡片、中继和见证方设置。</string>
+    <string name="iskra_x_invitation_prepare">使用见证方设置准备请求</string>
+    <string name="iskra_x_invitation_share_pin">将文件分享给邀请人，并通过独立渠道告知此指纹。</string>
+    <string name="iskra_x_invitation_export">保存请求文件</string>
+    <string name="iskra_x_invitation_revoke">撤销请求</string>
+    <string name="iskra_x_invitation_import_contact">打开联系人卡片</string>
+    <string name="iskra_x_invitation_device">设备 %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">通过独立渠道确认的指纹</string>
+    <string name="iskra_x_invitation_trust">确认联系人</string>
+    <string name="iskra_x_invitation_check">检查邀请</string>
+    <string name="iskra_x_invitation_empty">暂无邀请</string>
+    <string name="iskra_x_invitation_needs_contact">打开并验证发出邀请的设备的卡片。</string>
+    <string name="iskra_x_invitation_from">来自 %1$s 的邀请</string>
+    <string name="iskra_x_invitation_accept">接受邀请</string>
 </resources>

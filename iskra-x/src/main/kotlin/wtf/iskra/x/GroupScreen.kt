@@ -63,6 +63,8 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     var error by remember { mutableStateOf<Int?>(null) }
     var syncingStatus by remember { mutableStateOf<GroupSyncStatus?>(null) }
     var showRelays by remember { mutableStateOf(false) }
+    var showInvitations by remember { mutableStateOf(false) }
+    var exchangingFile by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
     fun clearTimeline() {
@@ -103,7 +105,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     }
 
     BackHandler { back() }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onExit() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!exchangingFile) onExit() }
     LaunchedEffect(groups) {
         run {
             val selected = groups.activeAccount()
@@ -119,6 +121,17 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     val conversation = timeline
     if (showRelays && active != null) {
         RelaySettingsScreen(groups, active, onScopeChanged = onExit) { showRelays = false }
+        return
+    }
+    if (showInvitations && active != null) {
+        GroupAdmissionScreen(groups, active, onScopeChanged = onExit,
+            onPicker = { exchangingFile = it }, onBack = { showInvitations = false }, onJoined = { joined ->
+                showInvitations = false
+                run {
+                    rooms = groups.rooms(active)
+                    timeline = groups.timeline(active, joined.id)
+                }
+            })
         return
     }
     Surface(Modifier.fillMaxSize()) {
@@ -154,6 +167,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                     }
                     SecondaryActionButton({ showRelays = true }, Modifier.fillMaxWidth(), !busy) {
                         Text(stringResource(R.string.iskra_x_relays))
+                    }
+                    SecondaryActionButton({ showInvitations = true }, Modifier.fillMaxWidth(), !busy) {
+                        Text(stringResource(R.string.iskra_x_invitations))
                     }
                 }
             } else if (active != null) {

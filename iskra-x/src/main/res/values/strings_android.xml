@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">Remove relay</string>
     <string name="iskra_x_relay_slot">Set up relay %1$d</string>
     <string name="iskra_x_relay_refused">Could not save or open relay settings. Check the address and fingerprint.</string>
+    <string name="iskra_x_invitations">Invitations</string>
+    <string name="iskra_x_invitation_refused">The invitation action failed. Check the card, relay and witness settings.</string>
+    <string name="iskra_x_invitation_prepare">Prepare a request from witness settings</string>
+    <string name="iskra_x_invitation_share_pin">Share the file with the inviter and send this fingerprint separately.</string>
+    <string name="iskra_x_invitation_export">Save request file</string>
+    <string name="iskra_x_invitation_revoke">Revoke request</string>
+    <string name="iskra_x_invitation_import_contact">Open contact card</string>
+    <string name="iskra_x_invitation_device">Device %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">Fingerprint confirmed through a separate channel</string>
+    <string name="iskra_x_invitation_trust">Confirm contact</string>
+    <string name="iskra_x_invitation_check">Check invitations</string>
+    <string name="iskra_x_invitation_empty">No invitations yet</string>
+    <string name="iskra_x_invitation_needs_contact">Open and verify the card of the device that invited you.</string>
+    <string name="iskra_x_invitation_from">Invitation from %1$s</string>
+    <string name="iskra_x_invitation_accept">Accept invitation</string>
 </resources>

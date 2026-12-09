@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">Relay entfernen</string>
     <string name="iskra_x_relay_slot">Relay %1$d einrichten</string>
     <string name="iskra_x_relay_refused">Die Relay-Einstellungen konnten nicht gespeichert oder geöffnet werden. Prüfen Sie Adresse und Fingerabdruck.</string>
+    <string name="iskra_x_invitations">Einladungen</string>
+    <string name="iskra_x_invitation_refused">Die Einladungsaktion ist fehlgeschlagen. Prüfen Sie die Karte sowie die Relay- und Zeugeneinstellungen.</string>
+    <string name="iskra_x_invitation_prepare">Anfrage aus Zeugeneinstellungen vorbereiten</string>
+    <string name="iskra_x_invitation_share_pin">Teilen Sie die Datei mit dem Einladenden und übermitteln Sie diesen Fingerabdruck separat.</string>
+    <string name="iskra_x_invitation_export">Anfragedatei speichern</string>
+    <string name="iskra_x_invitation_revoke">Anfrage widerrufen</string>
+    <string name="iskra_x_invitation_import_contact">Kontaktkarte öffnen</string>
+    <string name="iskra_x_invitation_device">Gerät %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">Über einen separaten Kanal bestätigter Fingerabdruck</string>
+    <string name="iskra_x_invitation_trust">Kontakt bestätigen</string>
+    <string name="iskra_x_invitation_check">Einladungen prüfen</string>
+    <string name="iskra_x_invitation_empty">Noch keine Einladungen</string>
+    <string name="iskra_x_invitation_needs_contact">Öffnen und prüfen Sie die Karte des Geräts, das Sie eingeladen hat.</string>
+    <string name="iskra_x_invitation_from">Einladung von %1$s</string>
+    <string name="iskra_x_invitation_accept">Einladung annehmen</string>
 </resources>

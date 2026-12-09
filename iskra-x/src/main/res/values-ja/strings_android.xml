@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">リレーを削除</string>
     <string name="iskra_x_relay_slot">リレー %1$d を設定</string>
     <string name="iskra_x_relay_refused">リレー設定を保存または開けませんでした。アドレスとフィンガープリントを確認してください。</string>
+    <string name="iskra_x_invitations">招待</string>
+    <string name="iskra_x_invitation_refused">招待の操作に失敗しました。カード、リレー、証人の設定を確認してください。</string>
+    <string name="iskra_x_invitation_prepare">証人の設定からリクエストを準備</string>
+    <string name="iskra_x_invitation_share_pin">招待者にファイルを共有し、このフィンガープリントは別の経路で送ってください。</string>
+    <string name="iskra_x_invitation_export">リクエストファイルを保存</string>
+    <string name="iskra_x_invitation_revoke">リクエストを取り消す</string>
+    <string name="iskra_x_invitation_import_contact">連絡先カードを開く</string>
+    <string name="iskra_x_invitation_device">端末 %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">別の経路で確認したフィンガープリント</string>
+    <string name="iskra_x_invitation_trust">連絡先を確認</string>
+    <string name="iskra_x_invitation_check">招待を確認</string>
+    <string name="iskra_x_invitation_empty">招待はまだありません</string>
+    <string name="iskra_x_invitation_needs_contact">招待を送った端末のカードを開いて確認してください。</string>
+    <string name="iskra_x_invitation_from">%1$s からの招待</string>
+    <string name="iskra_x_invitation_accept">招待を受ける</string>
 </resources>

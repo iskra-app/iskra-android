@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">Удалить ретранслятор</string>
     <string name="iskra_x_relay_slot">Настроить ретранслятор %1$d</string>
     <string name="iskra_x_relay_refused">Не удалось сохранить или открыть настройки ретранслятора. Проверьте адрес и отпечаток.</string>
+    <string name="iskra_x_invitations">Приглашения</string>
+    <string name="iskra_x_invitation_refused">Не удалось выполнить действие с приглашением. Проверьте карточку, ретранслятор и настройки свидетеля.</string>
+    <string name="iskra_x_invitation_prepare">Подготовить запрос из настроек свидетеля</string>
+    <string name="iskra_x_invitation_share_pin">Передайте файл приглашающему и отдельно сообщите этот отпечаток.</string>
+    <string name="iskra_x_invitation_export">Сохранить файл запроса</string>
+    <string name="iskra_x_invitation_revoke">Отозвать запрос</string>
+    <string name="iskra_x_invitation_import_contact">Открыть карточку контакта</string>
+    <string name="iskra_x_invitation_device">Устройство %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">Отпечаток, подтверждённый по отдельному каналу</string>
+    <string name="iskra_x_invitation_trust">Подтвердить контакт</string>
+    <string name="iskra_x_invitation_check">Проверить приглашения</string>
+    <string name="iskra_x_invitation_empty">Приглашений пока нет</string>
+    <string name="iskra_x_invitation_needs_contact">Откройте и подтвердите карточку устройства, которое вас пригласило.</string>
+    <string name="iskra_x_invitation_from">Приглашение от %1$s</string>
+    <string name="iskra_x_invitation_accept">Принять приглашение</string>
 </resources>

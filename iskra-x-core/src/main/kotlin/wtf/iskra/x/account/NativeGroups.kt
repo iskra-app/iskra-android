@@ -39,7 +39,7 @@ private val random = SecureRandom()
 private const val ROOM_NAME_BYTES = 128
 private const val TEXT_BYTES = 16 * 1024
 
-private fun digest(value: String): String = value.takeIf { hex.matches(it) && it.any { digit -> digit != '0' } }
+internal fun digest(value: String): String = value.takeIf { hex.matches(it) && it.any { digit -> digit != '0' } }
     ?: throw GroupRefused()
 
 internal fun String.decodeDigest(): ByteArray {
@@ -80,11 +80,14 @@ class NativeGroups(context: Context) {
 
     suspend fun synchronize(account: GroupAccount, roomId: String): GroupSync = withWorkspace(account) { workspace ->
         val snapshot = workspace.call(JSONObject().put("command", "sync").put("room", digest(roomId)))
-        val resultRoom = room(snapshot.getJSONObject("room"))
-        if (resultRoom.id != roomId) throw GroupRefused()
-        val timeline = GroupTimeline(resultRoom, snapshot.getJSONArray("messages").objects(::line))
+        val timeline = projectedTimeline(snapshot)
+        if (timeline.room.id != roomId) throw GroupRefused()
         parseGroupSync(timeline, snapshot.getJSONObject("sync"))
     }
+
+    internal fun projectedTimeline(snapshot: JSONObject): GroupTimeline = GroupTimeline(
+        room(snapshot.getJSONObject("room")), snapshot.getJSONArray("messages").objects(::line),
+    )
 
     suspend fun create(account: GroupAccount, name: String): GroupRoom {
         val label = name.trim()
@@ -124,7 +127,7 @@ class NativeGroups(context: Context) {
         return GroupAccount(root, digest(local.getString("id")), profile.getString("name"))
     }
 
-    private suspend fun <T> withWorkspace(expected: GroupAccount, run: (GroupWorkspaceSession) -> T): T {
+    internal suspend fun <T> withWorkspace(expected: GroupAccount, run: (GroupWorkspaceSession) -> T): T {
         val running = AtomicReference<GroupWorkspaceSession?>()
         val cancelled = AtomicBoolean()
         return try {
@@ -155,7 +158,7 @@ class NativeGroups(context: Context) {
         return scope
     }
 
-    private fun room(value: JSONObject): GroupRoom {
+    internal fun room(value: JSONObject): GroupRoom {
         if (value.getString("profile") != "native") throw GroupRefused()
         val status = when (value.getString("status")) {
             "active" -> GroupRoomStatus.Active
@@ -208,9 +211,9 @@ class NativeGroups(context: Context) {
 }
 
 private fun JSONObject.nullableString(key: String): String? = if (isNull(key)) null else getString(key)
-private inline fun <T> JSONArray.objects(read: (JSONObject) -> T): List<T> = List(length()) { read(getJSONObject(it)) }
+internal inline fun <T> JSONArray.objects(read: (JSONObject) -> T): List<T> = List(length()) { read(getJSONObject(it)) }
 
-private fun GroupWorkspaceSession.call(command: JSONObject): JSONObject {
+internal fun GroupWorkspaceSession.call(command: JSONObject): JSONObject {
     val encoded = command.toString().encodeToByteArray()
     val result = try { request(encoded) } finally { encoded.fill(0) }
     return try {

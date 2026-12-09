@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">Retirer le relais</string>
     <string name="iskra_x_relay_slot">Configurer le relais %1$d</string>
     <string name="iskra_x_relay_refused">Impossible d’enregistrer ou d’ouvrir les paramètres du relais. Vérifiez l’adresse et l’empreinte.</string>
+    <string name="iskra_x_invitations">Invitations</string>
+    <string name="iskra_x_invitation_refused">L’action a échoué. Vérifiez la carte, le relais et les paramètres du témoin.</string>
+    <string name="iskra_x_invitation_prepare">Préparer une demande à partir des paramètres du témoin</string>
+    <string name="iskra_x_invitation_share_pin">Partagez le fichier avec la personne qui vous invite et transmettez cette empreinte séparément.</string>
+    <string name="iskra_x_invitation_export">Enregistrer le fichier de demande</string>
+    <string name="iskra_x_invitation_revoke">Révoquer la demande</string>
+    <string name="iskra_x_invitation_import_contact">Ouvrir la carte de contact</string>
+    <string name="iskra_x_invitation_device">Appareil %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">Empreinte confirmée par un canal distinct</string>
+    <string name="iskra_x_invitation_trust">Confirmer le contact</string>
+    <string name="iskra_x_invitation_check">Rechercher les invitations</string>
+    <string name="iskra_x_invitation_empty">Aucune invitation pour le moment</string>
+    <string name="iskra_x_invitation_needs_contact">Ouvrez et vérifiez la carte de l’appareil qui vous a invité.</string>
+    <string name="iskra_x_invitation_from">Invitation de %1$s</string>
+    <string name="iskra_x_invitation_accept">Accepter l’invitation</string>
 </resources>

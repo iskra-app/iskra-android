@@ -65,4 +65,19 @@
     <string name="iskra_x_relay_remove">Eliminar relé</string>
     <string name="iskra_x_relay_slot">Configurar el relé %1$d</string>
     <string name="iskra_x_relay_refused">No se pudo guardar ni abrir la configuración del relé. Compruebe la dirección y la huella.</string>
+    <string name="iskra_x_invitations">Invitaciones</string>
+    <string name="iskra_x_invitation_refused">No se pudo completar la acción. Compruebe la tarjeta, el relé y la configuración del testigo.</string>
+    <string name="iskra_x_invitation_prepare">Preparar una solicitud con la configuración del testigo</string>
+    <string name="iskra_x_invitation_share_pin">Comparta el archivo con quien invita y envíe esta huella por separado.</string>
+    <string name="iskra_x_invitation_export">Guardar archivo de solicitud</string>
+    <string name="iskra_x_invitation_revoke">Revocar solicitud</string>
+    <string name="iskra_x_invitation_import_contact">Abrir tarjeta de contacto</string>
+    <string name="iskra_x_invitation_device">Dispositivo %1$s</string>
+    <string name="iskra_x_invitation_confirm_pin">Huella confirmada por un canal separado</string>
+    <string name="iskra_x_invitation_trust">Confirmar contacto</string>
+    <string name="iskra_x_invitation_check">Buscar invitaciones</string>
+    <string name="iskra_x_invitation_empty">Aún no hay invitaciones</string>
+    <string name="iskra_x_invitation_needs_contact">Abra y verifique la tarjeta del dispositivo que le invitó.</string>
+    <string name="iskra_x_invitation_from">Invitación de %1$s</string>
+    <string name="iskra_x_invitation_accept">Aceptar invitación</string>
 </resources>
