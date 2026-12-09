@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">Guardar tarjeta de sala</string>
     <string name="iskra_x_owner_invite_device">Invitar al dispositivo %1$s</string>
     <string name="iskra_x_owner_back">Volver al chat</string>
+    <string name="iskra_x_invitation_roster_help">Seleccione los dispositivos verificados de todos los demás miembros. El dispositivo de quien le invitó ya está incluido.</string>
+    <string name="iskra_x_invitation_roster_refused">No se pudo verificar la lista de miembros. Confírmela con quien le invitó y compruebe que los testigos estén disponibles.</string>
 </resources>

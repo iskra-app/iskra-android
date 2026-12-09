@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">Raumkarte speichern</string>
     <string name="iskra_x_owner_invite_device">Gerät %1$s einladen</string>
     <string name="iskra_x_owner_back">Zurück zum Chat</string>
+    <string name="iskra_x_invitation_roster_help">Wählen Sie die verifizierten Geräte aller weiteren Mitglieder aus. Das Gerät des Einladenden ist bereits enthalten.</string>
+    <string name="iskra_x_invitation_roster_refused">Die Zusammensetzung der Gruppe konnte nicht verifiziert werden. Stimmen Sie sie mit dem Einladenden ab und prüfen Sie, ob die Zeugen erreichbar sind.</string>
 </resources>

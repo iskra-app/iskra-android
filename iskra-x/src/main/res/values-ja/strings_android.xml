@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">ルームカードを保存</string>
     <string name="iskra_x_owner_invite_device">端末 %1$s を招待</string>
     <string name="iskra_x_owner_back">チャットに戻る</string>
+    <string name="iskra_x_invitation_roster_help">ほかのすべてのメンバーの確認済み端末を選択してください。招待者の端末はすでに含まれています。</string>
+    <string name="iskra_x_invitation_roster_refused">グループのメンバーを確認できませんでした。招待者と一覧を照合し、証人に接続できることを確認してください。</string>
 </resources>

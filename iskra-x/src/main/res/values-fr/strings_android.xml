@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">Enregistrer la carte du salon</string>
     <string name="iskra_x_owner_invite_device">Inviter l’appareil %1$s</string>
     <string name="iskra_x_owner_back">Revenir à la discussion</string>
+    <string name="iskra_x_invitation_roster_help">Sélectionnez les appareils vérifiés des autres membres. L’appareil de la personne qui vous invite est déjà inclus.</string>
+    <string name="iskra_x_invitation_roster_refused">Impossible de vérifier la liste des membres. Vérifiez-la avec la personne qui vous invite et assurez-vous que les témoins sont joignables.</string>
 </resources>

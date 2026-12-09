@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">Save room card</string>
     <string name="iskra_x_owner_invite_device">Invite device %1$s</string>
     <string name="iskra_x_owner_back">Back to chat</string>
+    <string name="iskra_x_invitation_roster_help">Select the verified devices of all other members. The inviter’s device is already included.</string>
+    <string name="iskra_x_invitation_roster_refused">The group roster could not be verified. Check it with the inviter and make sure the witnesses are available.</string>
 </resources>

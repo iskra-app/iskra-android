@@ -23,10 +23,10 @@ class GroupAdmissionTest {
         val phase = arguments.getString("iskraXAdmissionPhase")
         assumeTrue("Run on each isolated emulator using the local admission fixture", phase != null)
         val role = checkNotNull(arguments.getString("iskraXAdmissionRole"))
-        check(role == "owner" || role == "guest")
+        check(role in setOf("owner", "guest", "member", "extra"))
         val target = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("wtf.iskra.x.dev", target.packageName)
-        val files = File(target.noBackupFilesDir, "iskra-x-admission-lab")
+        val files = File(target.noBackupFilesDir, if (role == "extra") "iskra-x-admission-extra" else "iskra-x-admission-lab")
         val context = object : ContextWrapper(target) {
             override fun getApplicationContext(): Context = this
             override fun getNoBackupFilesDir(): File = files
@@ -51,9 +51,9 @@ class GroupAdmissionTest {
                 settings.getString("ca_der"), settings.getString("fingerprint"))
         }
 
-        suspend fun verifyPeer(): GroupContact {
-            val descriptor = File(files, "peer-card.json").readText()
-            val independentlyConfirmed = File(files, "peer-card-fingerprint.txt").readText()
+        suspend fun verifyPeer(label: String = "peer"): GroupContact {
+            val descriptor = File(files, "$label-card.json").readText()
+            val independentlyConfirmed = File(files, "$label-card-fingerprint.txt").readText()
             val preview = groups.previewGroupContact(local, descriptor)
             assertNotEquals(local.root, preview.root)
             assertNotEquals(local.device, preview.device)
@@ -63,18 +63,20 @@ class GroupAdmissionTest {
 
         when (phase) {
             "prepare" -> {
-                check(role == "guest")
+                check(role != "owner")
                 setRoute()
                 val prepared = groups.prepareGroupInvitation(local, witness())
                 writeCard(public, prepared.card)
                 assertEquals(prepared, NativeGroups(context).invitationSettings(local).request)
             }
-            "invite", "hold_invite" -> {
+            "invite", "hold_invite", "invite_later" -> {
                 check(role == "owner")
                 val hold = phase == "hold_invite"
+                val later = phase == "invite_later"
                 setRoute(hold)
                 val guest = verifyPeer()
-                val room = groups.create(local, "Android admission room")
+                val room = if (later) groups.rooms(local).single { it.id == roomFile.readText() }
+                    else groups.create(local, "Android admission room")
                 writeCard(public, management.describe(local, room.id, witness()))
                 val sent = management.invite(local, room.id, guest)
                 if (hold) {
@@ -88,7 +90,7 @@ class GroupAdmissionTest {
                     assertTrue(runCatching { management.remove(local, room.id, rosterMember) }.exceptionOrNull() is GroupRefused)
                 } else {
                     assertEquals(GroupSyncStatus.Synchronized, sent.report.status)
-                    assertEquals(1, sent.report.published)
+                    assertEquals(if (later) 2 else 1, sent.report.published)
                     assertNull(sent.roster.pending)
                 }
                 roomFile.writeText(room.id)
@@ -108,19 +110,78 @@ class GroupAdmissionTest {
                 assertNull(GroupManagement(context, groups).roster(local, room).pending)
             }
             "accept" -> {
-                check(role == "guest")
+                check(role == "guest" || role == "member")
                 assertTrue(groups.rooms(local).isEmpty())
                 val owner = verifyPeer()
                 val prepared = checkNotNull(groups.invitationSettings(local).request)
                 val hint = groups.receiveGroupInvitations(local, prepared.id).single()
                 assertEquals(owner.root, hint.root)
                 assertEquals(owner.device, hint.device)
-                val joined = groups.acceptGroupInvitation(local, prepared.id, hint, "Approved Android room")
+                val joined = groups.acceptGroupInvitation(local, prepared.id, hint, "Approved Android room", listOf(owner))
                 assertEquals(hint.room, joined.id)
                 assertNull(groups.invitationSettings(local).request)
-                assertTrue(runCatching { groups.acceptGroupInvitation(local, prepared.id, hint, "Replay") }.exceptionOrNull() is GroupRefused)
+                assertTrue(runCatching { groups.acceptGroupInvitation(local, prepared.id, hint, "Replay", listOf(owner)) }.exceptionOrNull() is GroupRefused)
                 roomFile.writeText(joined.id)
                 public.resolve("room.txt").writeText(joined.id)
+            }
+            "accept_roster" -> {
+                check(role == "guest")
+                val inviter = verifyPeer()
+                val member = verifyPeer("member")
+                val extra = verifyPeer("extra")
+                val prepared = checkNotNull(groups.invitationSettings(local).request)
+                val hint = groups.receiveGroupInvitations(local, prepared.id).single()
+                assertEquals(inviter.root, hint.root)
+                assertEquals(inviter.device, hint.device)
+                assertEquals(3, groups.invitationSettings(local).contacts.size)
+                val invalid = listOf(
+                    listOf(inviter),                     // Omit an actual verified leaf.
+                    listOf(inviter, member, extra),      // Include a verified leaf outside this Welcome.
+                    listOf(inviter, extra),              // Correct size, wrong verified leaf.
+                    listOf(inviter, member, member),     // Repeat a device.
+                    listOf(inviter, member.copy(fingerprint = "1".repeat(64))),
+                    listOf(member),                      // Omit the verified inviter.
+                )
+                for (roster in invalid) {
+                    assertTrue(runCatching {
+                        groups.acceptGroupInvitation(local, prepared.id, hint, "Rejected roster", roster)
+                    }.exceptionOrNull() is GroupRefused)
+                    assertTrue(groups.rooms(local).isEmpty())
+                    assertEquals(prepared, groups.invitationSettings(local).request)
+                }
+                val joined = groups.acceptGroupInvitation(local, prepared.id, hint, "Verified three-device room", listOf(inviter, member))
+                assertEquals(hint.room, joined.id)
+                assertEquals(hint.epoch, joined.epoch)
+                val checked = management.roster(local, joined.id).membership.members.map { it.root to it.device }.toSet()
+                assertEquals(setOf(local.root to local.device, inviter.root to inviter.device, member.root to member.device), checked)
+                assertNull(groups.invitationSettings(local).request)
+                roomFile.writeText(joined.id)
+                public.resolve("room.txt").writeText(joined.id)
+                public.resolve("roster-check.json").writeText(JSONObject().put("members", checked.size).put("epoch", joined.epoch)
+                    .put("rejected_sets", invalid.size).toString())
+            }
+            "observe_added_member" -> {
+                check(role == "member")
+                val newcomer = verifyPeer("newcomer")
+                val room = groups.rooms(local).single().id
+                val before = management.roster(local, room)
+                assertFalse(before.membership.members.any { it.device == newcomer.device })
+                val synced = groups.synchronize(local, room)
+                val after = management.roster(local, room)
+                val contains = after.membership.members.any { it.root == newcomer.root && it.device == newcomer.device }
+                val expected = arguments.getString("iskraXExpectRetainedAdvance") == "true"
+                public.resolve("retained-sync.json").writeText(JSONObject().put("status", synced.status.wireValue)
+                    .put("before_epoch", before.room.epoch).put("after_epoch", after.room.epoch)
+                    .put("before_members", before.membership.members.size).put("after_members", after.membership.members.size)
+                    .put("added_device_present", contains).toString())
+                assertEquals(GroupSyncStatus.Synchronized, synced.status)
+                assertEquals(expected, contains)
+                assertEquals(if (expected) before.room.epoch + 1 else before.room.epoch, after.room.epoch)
+                if (expected) {
+                    val received = groups.synchronize(local, room).timeline.lines.single { it.text == GUEST_TEXT }
+                    assertEquals(newcomer.root, received.senderId)
+                    assertFalse(received.outgoing)
+                }
             }
             "send" -> {
                 val room = roomFile.readText()
@@ -134,7 +195,8 @@ class GroupAdmissionTest {
             "receive", "reopen" -> {
                 val room = roomFile.readText()
                 val expected = if (role == "guest") OWNER_TEXT else GUEST_TEXT
-                val sender = checkNotNull(groups.invitationSettings(local).contacts.singleOrNull())
+                val sender = groups.previewGroupContact(local, File(files, "peer-card.json").readText())
+                assertTrue(sender in groups.invitationSettings(local).contacts)
                 val timeline = if (phase == "receive") groups.synchronize(local, room).also {
                     assertEquals(GroupSyncStatus.Synchronized, it.status)
                     assertEquals(1, it.received)

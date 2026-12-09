@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">保存房间卡片</string>
     <string name="iskra_x_owner_invite_device">邀请设备 %1$s</string>
     <string name="iskra_x_owner_back">返回聊天</string>
+    <string name="iskra_x_invitation_roster_help">请选择所有其他成员已验证的设备。邀请人的设备已包含在内。</string>
+    <string name="iskra_x_invitation_roster_refused">无法验证群组成员名单。请与邀请人核对，并确认见证方可用。</string>
 </resources>

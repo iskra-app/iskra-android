@@ -7,7 +7,10 @@ import org.json.JSONObject
 
 data class GroupRelay(val slot: Int, val relay: String, val socket: String, val fingerprint: String)
 
-enum class GroupSyncStatus { Synchronized, WaitingForRelay, WaitingForContact, RouteRequired }
+enum class GroupSyncStatus(val wireValue: String) {
+    Synchronized("synchronized"), WaitingForRelay("waiting_for_relay"),
+    WaitingForContact("waiting_for_contact"), RouteRequired("route_required"),
+}
 
 data class GroupSync(val timeline: GroupTimeline, val status: GroupSyncStatus, val published: Int, val received: Int, val queued: Int)
 
@@ -41,13 +44,8 @@ internal fun readRelays(settings: JSONObject): List<GroupRelay> {
 }
 
 internal fun parseGroupSync(timeline: GroupTimeline, report: JSONObject): GroupSync {
-    val status = when (report.getString("status")) {
-        "synchronized" -> GroupSyncStatus.Synchronized
-        "waiting_for_relay" -> GroupSyncStatus.WaitingForRelay
-        "waiting_for_contact" -> GroupSyncStatus.WaitingForContact
-        "route_required" -> GroupSyncStatus.RouteRequired
-        else -> throw GroupRefused()
-    }
+    val wireStatus = report.getString("status")
+    val status = GroupSyncStatus.entries.singleOrNull { it.wireValue == wireStatus } ?: throw GroupRefused()
     val published = report.getInt("published")
     val received = report.getInt("received")
     val queued = report.getInt("queued")

@@ -5,15 +5,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,9 +28,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import wtf.iskra.design.EntryField
@@ -39,8 +44,10 @@ import wtf.iskra.x.account.GroupAccount
 import wtf.iskra.x.account.GroupContact
 import wtf.iskra.x.account.GroupInvitation
 import wtf.iskra.x.account.GroupInvitationSettings
+import wtf.iskra.x.account.GroupRefused
 import wtf.iskra.x.account.GroupRoom
 import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.MAX_GROUP_PEERS
 import wtf.iskra.x.account.NativeGroups
 import wtf.iskra.x.account.acceptGroupInvitation
 import wtf.iskra.x.account.invitationSettings
@@ -64,9 +71,20 @@ internal fun GroupAdmissionScreen(
     var offers by remember { mutableStateOf(emptyList<GroupInvitation>()) }
     var queried by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<GroupInvitation?>(null) }
+    var selectedContacts by remember { mutableStateOf(emptySet<GroupContact>()) }
     var name by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var rosterRefused by remember { mutableStateOf(false) }
+
+    fun select(invitation: GroupInvitation?) {
+        if (selected != invitation) {
+            name = ""
+            selectedContacts = emptySet()
+            rosterRefused = false
+        }
+        selected = invitation
+    }
 
     fun run(action: suspend () -> Unit) {
         if (busy) return
@@ -139,7 +157,7 @@ internal fun GroupAdmissionScreen(
                         settings = groups.invitationSettings(account)
                         queried = false
                         offers = emptyList()
-                        selected = null
+                        select(null)
                     } }, Modifier.fillMaxWidth(), !busy) { Text(stringResource(R.string.iskra_x_invitation_revoke)) }
                 }
                 SecondaryActionButton({ onPicker(true); importContact.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), !busy) {
@@ -149,6 +167,7 @@ internal fun GroupAdmissionScreen(
                     ContactFingerprintConfirmation(contact, confirmation, { confirmation = it }, busy) { run {
                         groups.trustGroupContact(account, descriptor, confirmation)
                         settings = groups.invitationSettings(account)
+                        select(null)
                         confirmation = ""
                         pendingContact = null
                     } }
@@ -156,7 +175,7 @@ internal fun GroupAdmissionScreen(
                 if (local != null) {
                     SecondaryActionButton({ run {
                         offers = groups.receiveGroupInvitations(account, local.id)
-                        selected = null
+                        select(null)
                         queried = true
                     } }, Modifier.fillMaxWidth(), !busy) { Text(stringResource(R.string.iskra_x_invitation_check)) }
                     if (queried && offers.isEmpty()) Text(stringResource(R.string.iskra_x_invitation_empty))
@@ -164,15 +183,43 @@ internal fun GroupAdmissionScreen(
                         Text(stringResource(R.string.iskra_x_invitation_needs_contact))
                     }
                     offers.filter { offer -> verified.any { it.root == offer.root && it.device == offer.device } }.forEach { offer ->
-                        SecondaryActionButton({ selected = offer }, Modifier.fillMaxWidth(), !busy) {
+                        SecondaryActionButton({ select(offer) }, Modifier.fillMaxWidth(), !busy) {
                             Text(stringResource(R.string.iskra_x_invitation_from, offer.device.take(12)))
                         }
                     }
-                    if (invitation != null && verified.any { it.root == invitation.root && it.device == invitation.device }) {
+                    val inviter = invitation?.let { offer -> verified.singleOrNull { it.root == offer.root && it.device == offer.device } }
+                    if (invitation != null && inviter != null) {
+                        Text(stringResource(R.string.iskra_x_invitation_roster_help))
+                        SelectionContainer { Text(stringResource(R.string.iskra_x_invitation_device, inviter.device), style = MaterialTheme.typography.labelSmall) }
+                        verified.filter { it.device != inviter.device && it.device != account.device }.forEach { contact ->
+                            val checked = contact in selectedContacts
+                            val enabled = !busy && (checked || selectedContacts.size < MAX_GROUP_PEERS - 1)
+                            Row(
+                                Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = { include ->
+                                    selectedContacts = if (include) selectedContacts + contact else selectedContacts - contact
+                                    rosterRefused = false
+                                }), verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.padding(Theme.Spacing.close))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.iskra_x_invitation_device, contact.device))
+                                    Text(contact.fingerprint, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                        if (rosterRefused) Text(stringResource(R.string.iskra_x_invitation_roster_refused), color = MaterialTheme.colorScheme.error)
                         EntryField(name, { if (it.length <= 128) name = it }, stringResource(R.string.iskra_x_group_name), enabled = !busy)
-                        PrimaryActionButton({ run {
-                            onJoined(groups.acceptGroupInvitation(account, local.id, invitation, name))
-                        } }, Modifier.fillMaxWidth(), !busy && name.isNotBlank()) { Text(stringResource(R.string.iskra_x_invitation_accept)) }
+                        PrimaryActionButton({
+                            val title = name
+                            val confirmedRoster = listOf(inviter) + selectedContacts
+                            run {
+                                rosterRefused = false
+                                try { onJoined(groups.acceptGroupInvitation(account, local.id, invitation, title, confirmedRoster)) }
+                                catch (_: GroupRefused) { rosterRefused = true }
+                            }
+                        }, Modifier.fillMaxWidth(), !busy && name.isNotBlank() && selectedContacts.all { it in verified }) {
+                            Text(stringResource(R.string.iskra_x_invitation_accept))
+                        }
                     }
                 }
             }

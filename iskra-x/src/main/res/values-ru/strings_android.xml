@@ -98,4 +98,6 @@
     <string name="iskra_x_owner_export_card">Сохранить карточку комнаты</string>
     <string name="iskra_x_owner_invite_device">Пригласить устройство %1$s</string>
     <string name="iskra_x_owner_back">Вернуться в чат</string>
+    <string name="iskra_x_invitation_roster_help">Выберите проверенные устройства всех остальных участников. Устройство приглашающего уже включено.</string>
+    <string name="iskra_x_invitation_roster_refused">Не удалось подтвердить состав группы. Сверьте его с приглашающим и проверьте доступность свидетелей.</string>
 </resources>
