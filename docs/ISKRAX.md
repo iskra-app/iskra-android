@@ -14,19 +14,24 @@ Rust сверяет связанный с запросом QR-код, точны
 
 ## Локальная сборка
 
-Соберите Rust SDK из соседнего checkout с установленным Android NDK и `cargo-ndk`.
+Соберите Rust SDK из соседнего checkout с `cargo-ndk` и Android NDK версии `29.0.14206865`. Скачайте официальный архив исходников OpenSSL `3.5.10` LTS. Скрипт проверяет опубликованный SHA‑256 до распаковки, статически собирает OpenSSL из проверенного архива и включает `OPENSSL_NO_VENDOR=1` при сборке Rust SDK. [Релиз OpenSSL 3.5.10](https://github.com/openssl/openssl/releases/tag/openssl-3.5.10), [Контрольная сумма upstream](https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz.sha256)
 
 ```sh
 sdk=$(cd ../iskra/IskraX && pwd)
-(cd "$sdk" && cargo ndk --platform 29 -t arm64-v8a build -p iskra-x-sdk --release --locked --offline)
+work=$(mktemp -d)
+export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/29.0.14206865"
+bash scripts/build-iskra-x-sdk.sh "$sdk" /path/to/openssl-3.5.10.tar.gz "$work/sdk-arm64"
 ./gradlew --offline -PiskraX=true \
-  -PiskraXBindings="$sdk/bindings/kotlin" \
-  -PiskraXNativeLibrary="$sdk/target/aarch64-linux-android/release/libiskra_x_sdk.so" \
+  -PiskraXNativeArtifact="$work/sdk-arm64" \
   :iskra-x:assembleDebug :iskra-x:checkModuleRules :iskra-x-core:checkModuleRules
 ```
+
+Артефакт содержит `.so`, два файла привязок Kotlin, `SHA256SUMS` и `build.properties` с версиями SDK и инструментов, коммитом и хешами исходников и `Cargo.lock`. Перед упаковкой Gradle сверяет файлы по манифесту и сопоставляет версию, хеш OpenSSL и версию NDK с зафиксированной конфигурацией. Сборщик проверяет заголовки ELF и выравнивание всех сегментов `LOAD` на 16 КиБ, отсутствие динамических зависимостей от `libcrypto` и `libssl` и точную версию встроенного OpenSSL. Контрольные суммы связывают файлы с манифестом артефакта. Подлинность скачанного артефакта проверяет канал распространения. [Требования Android к страницам 16 КиБ](https://developer.android.com/guide/practices/page-sizes)
 
 Для инструментального теста положите сгенерированный `web_archive_fixture` в отдельную папку под именем `fixture.json`. Эту папку передайте через `-PiskraXTestAssets`, а к той же команде сборки добавьте `:iskra-x:assembleDebugAndroidTest`. Синтетические данные попадают только в тестовый APK. Тест проверяет открытие SQLCipher и повторное чтение с тем же ключом Keystore, неверный пароль, изменение шифротекста и чтение аутентифицированного сегмента.
 
 Тест подключения выполняет обе роли через реальный Rust SDK. Он проверяет кодирование и чтение обоих QR, отклоняет неверный Root, подмену QR, старый реестр, чужую сессию и повтор. После успешного обмена он открывает защищённую базу заново и сравнивает активный реестр нового устройства с реестром менеджера. Для этого прогона у тестового аккаунта не настроен отдельный свидетель.
+
+Проверка обновления использует `DevicePairingTest#protectedRegistrySurvivesSdkReplacement`. На отдельном эмуляторе установите предыдущий отладочный APK и инструментальный APK, затем запустите этот метод с `-e iskraXSqlCipherPhase seed`. Установите новый отладочный APK через `adb install -r`, сохранив данные, и повторите метод с `-e iskraXSqlCipherPhase verify`. Тест сравнивает отпечаток подписанного реестра, выбранный Root и обёрнутый ключ SQLCipher. Он создаёт отдельную синтетическую базу и проверяет, что её заголовок остаётся зашифрованным. На Android arm64 со страницами 16 КиБ обновление с OpenSSL 3.6.2 на 3.5.10 сохранило эти данные. Тем же APK пройдены проверки чтения архива и подключения устройства.
 
 Проверка прошла на выделенном эмуляторе Android arm64 со страницами памяти 16 КиБ. Подписанный отладочный APK прошёл проверку выравнивания, запустил экран архива и содержит собственный Rust SDK, JNA и нативную графику AndroidX. Проверка графа зависимостей и DEX подтвердила состав без Matrix. `lintDebug` завершился без ошибок с предупреждением о поддержке x86_64 на ChromeOS.

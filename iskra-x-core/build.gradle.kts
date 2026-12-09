@@ -1,22 +1,52 @@
 import java.io.File
+import java.io.OutputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
+import java.util.HexFormat
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.library)
 }
 
 abstract class ImportFoundation : DefaultTask() {
-    @get:InputFile abstract val sessionSource: RegularFileProperty
-    @get:InputFile abstract val storageSource: RegularFileProperty
-    @get:InputFile abstract val rustLibrary: RegularFileProperty
+    @get:InputDirectory abstract val artifact: DirectoryProperty
+    @get:InputFile abstract val opensslPin: RegularFileProperty
     @get:OutputDirectory abstract val kotlinOutput: DirectoryProperty
     @get:OutputDirectory abstract val jniOutput: DirectoryProperty
 
     @TaskAction
     fun importFiles() {
-        check(rustLibrary.get().asFile.name == "libiskra_x_sdk.so")
-        sessionSource.get().asFile.copyTo(kotlinOutput.get().file("AccountSession.kt").asFile, overwrite = true)
-        storageSource.get().asFile.copyTo(kotlinOutput.get().file("AndroidAccountStorage.kt").asFile, overwrite = true)
-        rustLibrary.get().asFile.copyTo(jniOutput.get().file("arm64-v8a/libiskra_x_sdk.so").asFile, overwrite = true)
+        val directory = artifact.get()
+        val sources = listOf("AccountSession.kt", "AndroidAccountStorage.kt")
+        val library = "libiskra_x_sdk.so"
+        val metadata = "build.properties"
+        val files = sources + listOf(library, metadata)
+        val checksum = Regex("([0-9a-f]{64})  ([a-zA-Z0-9_.]+)")
+        val sums = directory.file("SHA256SUMS").asFile.readLines().map { line ->
+            val (_, hash, filename) = checkNotNull(checksum.matchEntire(line)) { "Invalid Iskra X SDK checksum" }.groupValues
+            filename to hash
+        }
+        check(sums.size == files.size && sums.map { it.first }.toSet() == files.toSet()) {
+            "Incomplete Iskra X SDK checksum manifest"
+        }
+        sums.forEach { (filename, expected) ->
+            val hash = MessageDigest.getInstance("SHA-256")
+            DigestInputStream(directory.file(filename).asFile.inputStream(), hash).use { it.transferTo(OutputStream.nullOutputStream()) }
+            check(HexFormat.of().formatHex(hash.digest()) == expected) { "Iskra X SDK checksum mismatch for $filename" }
+        }
+        val expected = Properties().apply { opensslPin.get().asFile.inputStream().use(::load) }
+        val build = Properties().apply { directory.file(metadata).asFile.inputStream().use(::load) }
+        expected.stringPropertyNames().forEach { key ->
+            check(build.getProperty(key) == expected.getProperty(key)) { "Iskra X SDK does not match $key" }
+        }
+        check(build.getProperty("abi") == "arm64-v8a" && build.getProperty("api") == "29"
+            && build.getProperty("elf.page.size") == "16384") { "Incompatible Iskra X SDK target" }
+
+        sources.forEach { name ->
+            directory.file(name).asFile.copyTo(kotlinOutput.get().file(name).asFile, overwrite = true)
+        }
+        directory.file(library).asFile.copyTo(jniOutput.get().file("arm64-v8a/$library").asFile, overwrite = true)
     }
 }
 
@@ -26,12 +56,9 @@ android {
     defaultConfig.minSdk = libs.versions.minSdk.get().toInt()
 }
 
-val bindingsRoot = providers.gradleProperty("iskraXBindings").map { File(it) }
-val rustLibraryPath = providers.gradleProperty("iskraXNativeLibrary").map { File(it) }
 val foundation = tasks.register<ImportFoundation>("importFoundation") {
-    sessionSource.fileProvider(bindingsRoot.map { it.resolve("AccountSession.kt") })
-    storageSource.fileProvider(bindingsRoot.map { it.resolve("android/AndroidAccountStorage.kt") })
-    rustLibrary.fileProvider(rustLibraryPath)
+    artifact.set(layout.dir(providers.gradleProperty("iskraXNativeArtifact").map { File(it) }))
+    opensslPin.set(rootProject.layout.projectDirectory.file("scripts/iskra-x-openssl.properties"))
     kotlinOutput.set(layout.buildDirectory.dir("generated/foundation/kotlin"))
     jniOutput.set(layout.buildDirectory.dir("generated/foundation/jniLibs"))
 }
