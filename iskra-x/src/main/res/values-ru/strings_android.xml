@@ -128,4 +128,7 @@
     <string name="iskra_x_vault_count">Показано %1$d из %2$d доступных сообщений.</string>
     <string name="iskra_x_vault_missing">Недоступные части архива (%1$d).</string>
     <string name="iskra_x_vault_truncated">Сообщение показано частично.</string>
+    <string name="iskra_x_group_search">Поиск по сообщениям</string>
+    <string name="iskra_x_group_search_empty">Сообщения не найдены</string>
+    <string name="iskra_x_group_search_refused">Не удалось выполнить поиск на этом устройстве.</string>
 </resources>

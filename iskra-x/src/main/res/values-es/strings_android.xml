@@ -128,4 +128,7 @@
     <string name="iskra_x_vault_count">Se muestran %1$d de %2$d mensajes disponibles.</string>
     <string name="iskra_x_vault_missing">Partes del archivo no disponibles (%1$d).</string>
     <string name="iskra_x_vault_truncated">Solo se muestra parte de este mensaje.</string>
+    <string name="iskra_x_group_search">Buscar mensajes</string>
+    <string name="iskra_x_group_search_empty">No se encontraron mensajes</string>
+    <string name="iskra_x_group_search_refused">No se pudo buscar en este dispositivo.</string>
 </resources>

@@ -62,6 +62,8 @@ class NativeGroups(context: Context) {
 
     suspend fun rooms(account: GroupAccount): List<GroupRoom> = withWorkspace(account, ::rooms)
 
+    suspend fun roomList(account: GroupAccount): GroupRoomList = withWorkspace(account, ::roomList)
+
     suspend fun relays(account: GroupAccount): List<GroupRelay> = withWorkspace(account) { workspace ->
         readRelays(workspace.call(JSONObject().put("command", "delivery_settings")))
     }
@@ -176,11 +178,15 @@ class NativeGroups(context: Context) {
         return GroupRoom(digest(value.getString("id")), value.getString("name"), status, epoch)
     }
 
-    internal fun rooms(workspace: GroupWorkspaceSession): List<GroupRoom> {
+    internal fun rooms(workspace: GroupWorkspaceSession): List<GroupRoom> = roomList(workspace).rooms
+
+    internal fun roomList(workspace: GroupWorkspaceSession): GroupRoomList {
         val data = workspace.call(JSONObject().put("command", "list"))
-        val capabilities = data.getJSONArray("capabilities")
-        if ((0 until capabilities.length()).none { capabilities.getString(it) == "native_groups" }) throw GroupRefused()
-        return data.getJSONArray("rooms").objects(::room)
+        val capabilities = data.getJSONArray("capabilities").let { array ->
+            List(array.length(), array::getString)
+        }
+        if ("native_groups" !in capabilities) throw GroupRefused()
+        return GroupRoomList(data.getJSONArray("rooms").objects(::room), "group_search" in capabilities)
     }
 
     private fun timeline(workspace: GroupWorkspaceSession, id: String, data: JSONObject): GroupTimeline {

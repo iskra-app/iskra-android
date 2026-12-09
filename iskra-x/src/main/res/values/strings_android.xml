@@ -128,4 +128,7 @@
     <string name="iskra_x_vault_count">Showing %1$d of %2$d available messages.</string>
     <string name="iskra_x_vault_missing">%1$d archive parts are unavailable.</string>
     <string name="iskra_x_vault_truncated">Only part of this message is shown.</string>
+    <string name="iskra_x_group_search">Search messages</string>
+    <string name="iskra_x_group_search_empty">No matching messages</string>
+    <string name="iskra_x_group_search_refused">Could not search on this device.</string>
 </resources>

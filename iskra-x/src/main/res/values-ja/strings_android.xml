@@ -128,4 +128,7 @@
     <string name="iskra_x_vault_count">利用可能な %2$d 件のうち %1$d 件を表示しています。</string>
     <string name="iskra_x_vault_missing">アーカイブの %1$d 部分を利用できません。</string>
     <string name="iskra_x_vault_truncated">このメッセージは一部だけ表示されています。</string>
+    <string name="iskra_x_group_search">メッセージを検索</string>
+    <string name="iskra_x_group_search_empty">一致するメッセージがありません</string>
+    <string name="iskra_x_group_search_refused">このデバイスで検索できませんでした。</string>
 </resources>

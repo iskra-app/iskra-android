@@ -56,7 +56,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     val scope = rememberCoroutineScope()
     var account by remember { mutableStateOf<GroupAccount?>(null) }
     var rooms by remember { mutableStateOf(emptyList<GroupRoom>()) }
+    var canSearch by remember { mutableStateOf(false) }
     var timeline by remember { mutableStateOf<GroupTimeline?>(null) }
+    var searchAnchor by remember { mutableStateOf<String?>(null) }
     var roomName by remember { mutableStateOf("") }
     var draft by remember { mutableStateOf("") }
     var nonce by remember { mutableStateOf<String?>(null) }
@@ -64,6 +66,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     var syncingStatus by remember { mutableStateOf<GroupSyncStatus?>(null) }
     var showRelays by remember { mutableStateOf(false) }
     var showInvitations by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
     var exchangingFile by remember { mutableStateOf(false) }
     var managingRoom by remember { mutableStateOf<GroupRoom?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -72,6 +75,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
         draft = ""
         nonce = null
         timeline = null
+        searchAnchor = null
         syncingStatus = null
     }
 
@@ -112,7 +116,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             val selected = groups.activeAccount()
             if (selected == null) error = R.string.iskra_x_group_active_required
             else {
-                rooms = groups.rooms(selected)
+                val list = groups.roomList(selected)
+                rooms = list.rooms
+                canSearch = list.canSearch
                 account = selected
             }
         }
@@ -120,6 +126,14 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
 
     val active = account
     val conversation = timeline
+    if (showSearch && active != null) {
+        GroupSearchScreen(groups, active, onScopeChanged = onExit, onBack = { showSearch = false }, onOpen = { result, message ->
+            searchAnchor = message
+            timeline = result
+            showSearch = false
+        })
+        return
+    }
     if (showRelays && active != null) {
         RelaySettingsScreen(groups, active, onScopeChanged = onExit) { showRelays = false }
         return
@@ -161,6 +175,11 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             if (conversation == null) {
                 active?.let { selected ->
                     Text(selected.name, style = MaterialTheme.typography.labelLarge)
+                    if (canSearch) {
+                        SecondaryActionButton({ showSearch = true }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_group_search))
+                        }
+                    }
                     if (rooms.isEmpty()) Text(stringResource(R.string.iskra_x_groups_empty))
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
                         items(rooms, key = GroupRoom::id) { room ->
@@ -191,7 +210,11 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             } else if (active != null) {
                 val scroll = rememberLazyListState()
                 LaunchedEffect(conversation.room.id, conversation.lines.lastOrNull()?.id) {
-                    if (conversation.lines.isNotEmpty()) scroll.scrollToItem(conversation.lines.lastIndex)
+                    val target = conversation.lines.indexOfFirst { it.id == searchAnchor }
+                    searchAnchor = null
+                    if (conversation.lines.isNotEmpty()) {
+                        scroll.scrollToItem(if (target >= 0) target else conversation.lines.lastIndex)
+                    }
                 }
                 LazyColumn(Modifier.weight(1f), state = scroll, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
                     items(conversation.lines, key = GroupLine::id) { GroupMessage(it) }
