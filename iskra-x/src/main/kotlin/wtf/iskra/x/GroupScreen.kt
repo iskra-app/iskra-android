@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -170,7 +171,12 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
         return
     }
     if (showRelays && active != null) {
-        RelaySettingsScreen(groups, active, onScopeChanged = onExit) { showRelays = false }
+        key(active.root, active.device) {
+            RelaySettingsScreen(groups, active, onOrganizationChanged = { organization = it }, onScopeChanged = onExit) {
+                showRelays = false
+                if (organization == null) run { refreshOrganization(active) }
+            }
+        }
         return
     }
     if (showInvitations && active != null) {

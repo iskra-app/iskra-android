@@ -141,4 +141,8 @@
     <string name="iskra_x_organization_archived">Archivierte Chats</string>
     <string name="iskra_x_organization_empty">Keine archivierten Chats</string>
     <string name="iskra_x_organization_menu">Chat-Verwaltung</string>
+    <string name="iskra_x_settings_sync">Einstellungen synchronisieren</string>
+    <string name="iskra_x_settings_sync_complete">Austausch mit dem Relay abgeschlossen</string>
+    <string name="iskra_x_settings_sync_counts">%1$d veröffentlicht · %2$d empfangen</string>
+    <string name="iskra_x_settings_sync_refused">Die Einstellungen konnten nicht synchronisiert werden.</string>
 </resources>

@@ -32,12 +32,18 @@ import wtf.iskra.design.PrimaryActionButton
 import wtf.iskra.design.SecondaryActionButton
 import wtf.iskra.design.Theme
 import wtf.iskra.x.account.GroupAccount
+import wtf.iskra.x.account.GroupOrganization
 import wtf.iskra.x.account.GroupRelay
 import wtf.iskra.x.account.GroupScopeChanged
+import wtf.iskra.x.account.GroupSettingsSync
+import wtf.iskra.x.account.GroupSyncStatus
 import wtf.iskra.x.account.NativeGroups
+import wtf.iskra.x.account.canSyncOrganization
+import wtf.iskra.x.account.synchronizeOrganization
 
 @Composable
-internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, onScopeChanged: () -> Unit, onBack: () -> Unit) {
+internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, onOrganizationChanged: (GroupOrganization?) -> Unit,
+    onScopeChanged: () -> Unit, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var routes by remember { mutableStateOf(emptyList<GroupRelay>()) }
     var editing by remember { mutableStateOf<Int?>(null) }
@@ -46,13 +52,16 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
     var certificate by remember { mutableStateOf("") }
     var fingerprint by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var rejected by remember { mutableStateOf(false) }
+    var rejected by remember { mutableStateOf<Int?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var canSync by remember { mutableStateOf(false) }
+    var settingsSync by remember { mutableStateOf<GroupSettingsSync?>(null) }
 
-    fun run(action: suspend () -> Unit) {
+    fun run(failure: Int = R.string.iskra_x_relay_refused, action: suspend () -> Unit) {
         if (busy) return
         busy = true
-        rejected = false
+        rejected = null
+        settingsSync = null
         scope.launch {
             try {
                 action()
@@ -61,7 +70,7 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
             } catch (_: GroupScopeChanged) {
                 onScopeChanged()
             } catch (_: Exception) {
-                rejected = true
+                rejected = failure
             } finally {
                 busy = false
             }
@@ -74,14 +83,15 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
         socket = route?.socket.orEmpty()
         certificate = ""
         fingerprint = ""
-        rejected = false
+        rejected = null
+        settingsSync = null
     }
 
     fun back() {
         if (busy || editing == null) onBack()
         else {
             editing = null
-            rejected = false
+            rejected = null
         }
     }
 
@@ -90,6 +100,10 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
         run {
             routes = groups.relays(account)
             loaded = true
+            canSync = try { groups.canSyncOrganization(account) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (changed: GroupScopeChanged) { throw changed }
+            catch (_: Exception) { false }
         }
     }
 
@@ -100,7 +114,7 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
         ) {
             Text(stringResource(R.string.iskra_x_relays), style = MaterialTheme.typography.headlineMedium)
             if (busy) CircularProgressIndicator()
-            if (rejected) Text(stringResource(R.string.iskra_x_relay_refused), color = MaterialTheme.colorScheme.error)
+            rejected?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             val slot = editing
             if (slot != null) {
                 Text(stringResource(R.string.iskra_x_relay_check_pin))
@@ -135,6 +149,25 @@ internal fun RelaySettingsScreen(groups: NativeGroups, account: GroupAccount, on
                     }
                     route?.let {
                         SelectionContainer { Text(it.fingerprint, style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+                if (canSync) {
+                    SecondaryActionButton({ run(R.string.iskra_x_settings_sync_refused) {
+                        onOrganizationChanged(null)
+                        val result = groups.synchronizeOrganization(account)
+                        onOrganizationChanged(result.organization)
+                        settingsSync = result
+                    } }, Modifier.fillMaxWidth(), !busy) {
+                        Text(stringResource(R.string.iskra_x_settings_sync))
+                    }
+                    settingsSync?.let { report ->
+                        Text(stringResource(when (report.status) {
+                            GroupSyncStatus.Synchronized -> R.string.iskra_x_settings_sync_complete
+                            GroupSyncStatus.WaitingForRelay -> R.string.iskra_x_sync_waiting_relay
+                            GroupSyncStatus.WaitingForContact -> R.string.iskra_x_sync_waiting_contact
+                            GroupSyncStatus.RouteRequired -> R.string.iskra_x_sync_route_required
+                        }))
+                        Text(stringResource(R.string.iskra_x_settings_sync_counts, report.published, report.received))
                     }
                 }
             }

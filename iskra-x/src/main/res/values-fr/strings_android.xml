@@ -141,4 +141,8 @@
     <string name="iskra_x_organization_archived">Discussions archivées</string>
     <string name="iskra_x_organization_empty">Aucune discussion archivée</string>
     <string name="iskra_x_organization_menu">Organiser les discussions</string>
+    <string name="iskra_x_settings_sync">Synchroniser les réglages</string>
+    <string name="iskra_x_settings_sync_complete">Échange avec le relais terminé</string>
+    <string name="iskra_x_settings_sync_counts">%1$d publiés · %2$d reçus</string>
+    <string name="iskra_x_settings_sync_refused">Impossible de synchroniser les réglages.</string>
 </resources>

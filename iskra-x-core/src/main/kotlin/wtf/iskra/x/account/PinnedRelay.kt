@@ -44,11 +44,13 @@ internal fun readRelays(settings: JSONObject): List<GroupRelay> {
 }
 
 internal fun parseGroupSync(timeline: GroupTimeline, report: JSONObject): GroupSync {
-    val wireStatus = report.getString("status")
-    val status = GroupSyncStatus.entries.singleOrNull { it.wireValue == wireStatus } ?: throw GroupRefused()
+    val status = groupSyncStatus(report.getString("status"))
     val published = report.getInt("published")
     val received = report.getInt("received")
     val queued = report.getInt("queued")
     if (published < 0 || received < 0 || queued < 0) throw GroupRefused()
     return GroupSync(timeline, status, published, received, queued)
 }
+
+internal fun groupSyncStatus(value: String): GroupSyncStatus =
+    GroupSyncStatus.entries.singleOrNull { it.wireValue == value } ?: throw GroupRefused()

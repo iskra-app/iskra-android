@@ -141,4 +141,8 @@
     <string name="iskra_x_organization_archived">Архив чатов</string>
     <string name="iskra_x_organization_empty">В архиве пока нет чатов</string>
     <string name="iskra_x_organization_menu">Настройки списка чатов</string>
+    <string name="iskra_x_settings_sync">Синхронизировать настройки</string>
+    <string name="iskra_x_settings_sync_complete">Обмен с ретранслятором завершён</string>
+    <string name="iskra_x_settings_sync_counts">Опубликовано %1$d · получено %2$d</string>
+    <string name="iskra_x_settings_sync_refused">Не удалось синхронизировать настройки.</string>
 </resources>
