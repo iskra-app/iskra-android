@@ -32,6 +32,7 @@ class GroupAdmissionTest {
             override fun getNoBackupFilesDir(): File = files
         }
         val groups = NativeGroups(context)
+        val management = GroupManagement(context, groups)
         if (phase == "seed") {
             assertNull(groups.activeAccount())
             seed(context, files, role)
@@ -43,9 +44,10 @@ class GroupAdmissionTest {
         val public = File(files, "public")
         val roomFile = File(files, "room.txt")
 
-        suspend fun setRoute() {
+        suspend fun setRoute(withholdAck: Boolean = false) {
             val settings = relay()
-            groups.setRelay(local, 1, settings.getString("relay"), settings.getString("address"),
+            val url = settings.getString("relay").let { if (withholdAck) it.trimEnd('/') + "/without-ack" else it }
+            groups.setRelay(local, 1, url, settings.getString("address"),
                 settings.getString("ca_der"), settings.getString("fingerprint"))
         }
 
@@ -67,16 +69,43 @@ class GroupAdmissionTest {
                 writeCard(public, prepared.card)
                 assertEquals(prepared, NativeGroups(context).invitationSettings(local).request)
             }
-            "invite" -> {
+            "invite", "hold_invite" -> {
                 check(role == "owner")
-                setRoute()
+                val hold = phase == "hold_invite"
+                setRoute(hold)
                 val guest = verifyPeer()
                 val room = groups.create(local, "Android admission room")
-                writeCard(public, groups.describeGroup(local, room.id, witness()))
-                val sent = groups.inviteGroupContact(local, room.id, guest)
-                assertEquals(GroupSyncStatus.Synchronized, sent.status)
-                assertEquals(1, sent.published)
+                writeCard(public, management.describe(local, room.id, witness()))
+                val sent = management.invite(local, room.id, guest)
+                if (hold) {
+                    assertEquals(GroupSyncStatus.WaitingForRelay, sent.report.status)
+                    assertEquals(0, sent.report.published)
+                    val pending = checkNotNull(sent.roster.pending)
+                    assertEquals(guest.device, pending.device)
+                    assertEquals(guest.fingerprint, pending.fingerprint)
+                    assertEquals(room.epoch, pending.initialEpoch)
+                    val rosterMember = sent.roster.membership.members.single { it.device == guest.device }
+                    assertTrue(runCatching { management.remove(local, room.id, rosterMember) }.exceptionOrNull() is GroupRefused)
+                } else {
+                    assertEquals(GroupSyncStatus.Synchronized, sent.report.status)
+                    assertEquals(1, sent.report.published)
+                    assertNull(sent.roster.pending)
+                }
                 roomFile.writeText(room.id)
+            }
+            "retry_invite" -> {
+                check(role == "owner")
+                val room = roomFile.readText()
+                val reopened = management.roster(local, room)
+                val pending = checkNotNull(reopened.pending)
+                assertEquals(GroupOwnerChange.Invite, pending.change)
+                assertEquals(pending.device, reopened.membership.members.single { !it.local }.device)
+                setRoute()
+                val result = management.retry(local, room)
+                assertEquals(GroupSyncStatus.Synchronized, result.report.status)
+                assertEquals(1, result.report.published)
+                assertNull(result.roster.pending)
+                assertNull(GroupManagement(context, groups).roster(local, room).pending)
             }
             "accept" -> {
                 check(role == "guest")
@@ -115,6 +144,38 @@ class GroupAdmissionTest {
                 assertEquals(sender.root, row.senderId)
                 assertFalse(row.outgoing)
             }
+            "guest_manage_denied" -> {
+                check(role == "guest")
+                val room = roomFile.readText()
+                val roster = management.roster(local, room)
+                assertFalse(roster.membership.owner)
+                assertTrue(roster.candidates.isEmpty())
+                val owner = roster.membership.members.single { it.owner }
+                val verified = groups.invitationSettings(local).contacts.single()
+                assertTrue(runCatching { management.describe(local, room, witness()) }.exceptionOrNull() is GroupRefused)
+                assertTrue(runCatching { management.invite(local, room, verified) }.exceptionOrNull() is GroupRefused)
+                assertTrue(runCatching { management.remove(local, room, owner) }.exceptionOrNull() is GroupRefused)
+            }
+            "remove" -> {
+                check(role == "owner")
+                val room = roomFile.readText()
+                val before = management.roster(local, room)
+                val guest = before.membership.members.single { !it.local }
+                val removed = management.remove(local, room, guest)
+                assertEquals(GroupSyncStatus.Synchronized, removed.report.status)
+                assertEquals(before.room.epoch + 1, removed.roster.room.epoch)
+                assertEquals(local.device, removed.roster.membership.members.single().device)
+                assertNull(removed.roster.pending)
+                groups.send(local, room, AFTER_REMOVAL, groups.newNonce())
+                assertEquals(1, groups.synchronize(local, room).published)
+            }
+            "after_removal" -> {
+                check(role == "guest")
+                val result = groups.synchronize(local, roomFile.readText())
+                assertEquals(GroupSyncStatus.Synchronized, result.status)
+                assertEquals(0, result.received)
+                assertFalse(result.timeline.lines.any { it.text == AFTER_REMOVAL })
+            }
             else -> error("Unknown admission phase")
         }
     }
@@ -148,5 +209,6 @@ class GroupAdmissionTest {
     private companion object {
         const val OWNER_TEXT = "Android verified owner delivery"
         const val GUEST_TEXT = "Android verified guest delivery"
+        const val AFTER_REMOVAL = "Android private text after removal"
     }
 }

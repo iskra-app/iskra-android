@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">Abra y verifique la tarjeta del dispositivo que le invitó.</string>
     <string name="iskra_x_invitation_from">Invitación de %1$s</string>
     <string name="iskra_x_invitation_accept">Aceptar invitación</string>
+    <string name="iskra_x_group_members">Dispositivos del grupo</string>
+    <string name="iskra_x_owner_confirm_invite">¿Invitar a este dispositivo al grupo?</string>
+    <string name="iskra_x_owner_confirm_remove">¿Quitar este dispositivo del grupo?</string>
+    <string name="iskra_x_owner_send">Enviar invitación</string>
+    <string name="iskra_x_owner_remove">Quitar dispositivo</string>
+    <string name="iskra_x_owner_cancel">Cancelar</string>
+    <string name="iskra_x_owner_failed">No se pudo completar el cambio en el grupo</string>
+    <string name="iskra_x_owner_updated">Se han actualizado los miembros del grupo</string>
+    <string name="iskra_x_owner_local">Este dispositivo</string>
+    <string name="iskra_x_owner_role">Propietario del grupo</string>
+    <string name="iskra_x_owner_invite_pending">La publicación de la invitación aún no se ha confirmado</string>
+    <string name="iskra_x_owner_remove_pending">La publicación de la eliminación aún no se ha confirmado</string>
+    <string name="iskra_x_owner_retry">Reintentar publicación</string>
+    <string name="iskra_x_owner_prepare_card">Crear tarjeta de sala con la configuración del testigo</string>
+    <string name="iskra_x_owner_share_pin">Comparta la tarjeta con la persona invitada y envíe esta huella por separado.</string>
+    <string name="iskra_x_owner_export_card">Guardar tarjeta de sala</string>
+    <string name="iskra_x_owner_invite_device">Invitar al dispositivo %1$s</string>
+    <string name="iskra_x_owner_back">Volver al chat</string>
 </resources>

@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">招待を送った端末のカードを開いて確認してください。</string>
     <string name="iskra_x_invitation_from">%1$s からの招待</string>
     <string name="iskra_x_invitation_accept">招待を受ける</string>
+    <string name="iskra_x_group_members">グループの端末</string>
+    <string name="iskra_x_owner_confirm_invite">この端末をグループに招待しますか？</string>
+    <string name="iskra_x_owner_confirm_remove">この端末をグループから削除しますか？</string>
+    <string name="iskra_x_owner_send">招待を送信</string>
+    <string name="iskra_x_owner_remove">端末を削除</string>
+    <string name="iskra_x_owner_cancel">キャンセル</string>
+    <string name="iskra_x_owner_failed">グループの変更を完了できませんでした</string>
+    <string name="iskra_x_owner_updated">グループのメンバーが更新されました</string>
+    <string name="iskra_x_owner_local">この端末</string>
+    <string name="iskra_x_owner_role">グループの所有者</string>
+    <string name="iskra_x_owner_invite_pending">招待の公開はまだ確認されていません</string>
+    <string name="iskra_x_owner_remove_pending">削除の公開はまだ確認されていません</string>
+    <string name="iskra_x_owner_retry">公開を再試行</string>
+    <string name="iskra_x_owner_prepare_card">証人の設定からルームカードを作成</string>
+    <string name="iskra_x_owner_share_pin">招待する相手にカードを共有し、フィンガープリントは別の経路で送ってください。</string>
+    <string name="iskra_x_owner_export_card">ルームカードを保存</string>
+    <string name="iskra_x_owner_invite_device">端末 %1$s を招待</string>
+    <string name="iskra_x_owner_back">チャットに戻る</string>
 </resources>

@@ -13,15 +13,10 @@ import wtf.iskra.x.foundation.AccountSession
 import wtf.iskra.x.foundation.GroupWorkspaceSession
 
 internal class NativeGroupStorage(context: Context) {
-    private val directory = File(context.noBackupFilesDir, "iskra-x-native-groups")
+    val directory = File(context.noBackupFilesDir, "iskra-x-native-groups")
 
     fun open(account: AccountSession, scope: GroupAccount): GroupWorkspaceSession {
-        check(directory.isDirectory || directory.mkdirs())
-        val key = synchronized(initializationLock) {
-            RandomAccessFile(File(directory, "initialize"), "rw").use { file ->
-                file.channel.lock().use { derive(scope) }
-            }
-        }
+        val key = scopedKey(scope, DOMAIN)
         return try {
             val database = File(directory, "${scope.root}-${scope.device}.sqlite3")
             account.openGroupWorkspace(database.absolutePath, key)
@@ -30,7 +25,16 @@ internal class NativeGroupStorage(context: Context) {
         }
     }
 
-    private fun derive(scope: GroupAccount): ByteArray {
+    fun scopedKey(scope: GroupAccount, domain: ByteArray): ByteArray {
+        check(directory.isDirectory || directory.mkdirs())
+        return synchronized(initializationLock) {
+            RandomAccessFile(File(directory, "initialize"), "rw").use { file ->
+                file.channel.lock().use { derive(scope, domain) }
+            }
+        }
+    }
+
+    private fun derive(scope: GroupAccount, domain: ByteArray): ByteArray {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val master = store.getKey(KEY_ALIAS, null)?.let { it as SecretKey } ?: run {
             check(directory.listFiles()?.none { it.name.endsWith(".sqlite3") } == true) { "Missing group storage key" }
@@ -41,7 +45,7 @@ internal class NativeGroupStorage(context: Context) {
         }
         // RFC 5869 HKDF-Expand with a random 256-bit PRK held by Android Keystore.
         val expand = Mac.getInstance("HmacSHA256").apply { init(master) }
-        expand.update(DOMAIN)
+        expand.update(domain)
         expand.update(scope.root.decodeDigest())
         expand.update(scope.device.decodeDigest())
         expand.update(1.toByte())

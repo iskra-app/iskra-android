@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">打开并验证发出邀请的设备的卡片。</string>
     <string name="iskra_x_invitation_from">来自 %1$s 的邀请</string>
     <string name="iskra_x_invitation_accept">接受邀请</string>
+    <string name="iskra_x_group_members">群组设备</string>
+    <string name="iskra_x_owner_confirm_invite">将此设备邀请到群组？</string>
+    <string name="iskra_x_owner_confirm_remove">将此设备移出群组？</string>
+    <string name="iskra_x_owner_send">发送邀请</string>
+    <string name="iskra_x_owner_remove">移除设备</string>
+    <string name="iskra_x_owner_cancel">取消</string>
+    <string name="iskra_x_owner_failed">无法完成群组变更</string>
+    <string name="iskra_x_owner_updated">群组成员已更新</string>
+    <string name="iskra_x_owner_local">此设备</string>
+    <string name="iskra_x_owner_role">群主</string>
+    <string name="iskra_x_owner_invite_pending">邀请发布尚未确认</string>
+    <string name="iskra_x_owner_remove_pending">移除发布尚未确认</string>
+    <string name="iskra_x_owner_retry">重新发布</string>
+    <string name="iskra_x_owner_prepare_card">使用见证方设置创建房间卡片</string>
+    <string name="iskra_x_owner_share_pin">与受邀者分享卡片，并通过独立渠道告知此指纹。</string>
+    <string name="iskra_x_owner_export_card">保存房间卡片</string>
+    <string name="iskra_x_owner_invite_device">邀请设备 %1$s</string>
+    <string name="iskra_x_owner_back">返回聊天</string>
 </resources>

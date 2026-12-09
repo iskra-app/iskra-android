@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">Откройте и подтвердите карточку устройства, которое вас пригласило.</string>
     <string name="iskra_x_invitation_from">Приглашение от %1$s</string>
     <string name="iskra_x_invitation_accept">Принять приглашение</string>
+    <string name="iskra_x_group_members">Устройства в группе</string>
+    <string name="iskra_x_owner_confirm_invite">Пригласить это устройство в группу?</string>
+    <string name="iskra_x_owner_confirm_remove">Убрать это устройство из группы?</string>
+    <string name="iskra_x_owner_send">Отправить приглашение</string>
+    <string name="iskra_x_owner_remove">Убрать устройство</string>
+    <string name="iskra_x_owner_cancel">Отмена</string>
+    <string name="iskra_x_owner_failed">Не удалось завершить изменение группы</string>
+    <string name="iskra_x_owner_updated">Состав группы обновлён</string>
+    <string name="iskra_x_owner_local">Это устройство</string>
+    <string name="iskra_x_owner_role">Владелец группы</string>
+    <string name="iskra_x_owner_invite_pending">Публикация приглашения ещё не подтверждена</string>
+    <string name="iskra_x_owner_remove_pending">Публикация удаления ещё не подтверждена</string>
+    <string name="iskra_x_owner_retry">Повторить отправку</string>
+    <string name="iskra_x_owner_prepare_card">Создать карточку комнаты из настроек свидетеля</string>
+    <string name="iskra_x_owner_share_pin">Передайте карточку приглашённому и отдельно сообщите этот отпечаток.</string>
+    <string name="iskra_x_owner_export_card">Сохранить карточку комнаты</string>
+    <string name="iskra_x_owner_invite_device">Пригласить устройство %1$s</string>
+    <string name="iskra_x_owner_back">Вернуться в чат</string>
 </resources>

@@ -17,7 +17,7 @@ data class GroupAccount internal constructor(val root: String, val device: Strin
 enum class GroupRoomStatus { Active, Removed, Conflict }
 enum class GroupDelivery { Queued, Published, Read, Failed }
 
-data class GroupRoom(val id: String, val name: String, val status: GroupRoomStatus)
+data class GroupRoom(val id: String, val name: String, val status: GroupRoomStatus, val epoch: Long)
 data class GroupLine(
     val id: String,
     val text: String?,
@@ -166,10 +166,12 @@ class NativeGroups(context: Context) {
             "conflict" -> GroupRoomStatus.Conflict
             else -> throw GroupRefused()
         }
-        return GroupRoom(digest(value.getString("id")), value.getString("name"), status)
+        val epoch = value.getLong("epoch")
+        if (epoch < 0) throw GroupRefused()
+        return GroupRoom(digest(value.getString("id")), value.getString("name"), status, epoch)
     }
 
-    private fun rooms(workspace: GroupWorkspaceSession): List<GroupRoom> {
+    internal fun rooms(workspace: GroupWorkspaceSession): List<GroupRoom> {
         val data = workspace.call(JSONObject().put("command", "list"))
         val capabilities = data.getJSONArray("capabilities")
         if ((0 until capabilities.length()).none { capabilities.getString(it) == "native_groups" }) throw GroupRefused()

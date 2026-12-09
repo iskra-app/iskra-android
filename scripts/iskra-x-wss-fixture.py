@@ -16,7 +16,8 @@ from pathlib import Path
 HOST = 'relay-fixture.invalid'
 MAX_FRAME = 128 * 1024
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
-PLAINTEXT = ('Synthetic Android pinned relay text', 'Android verified guest delivery', 'Android verified owner delivery')
+PLAINTEXT = ('Synthetic Android pinned relay text', 'Android verified guest delivery', 'Android verified owner delivery',
+             'Android private text after removal')
 
 
 class Relay(http.server.BaseHTTPRequestHandler):
@@ -58,7 +59,7 @@ class Relay(http.server.BaseHTTPRequestHandler):
         self.close_connection = True
         self.connection.settimeout(4)
         key = self.headers.get('Sec-WebSocket-Key')
-        if self.server.witness is not None or self.path != '/' or self.headers.get('Upgrade', '').lower() != 'websocket' or not key:
+        if self.server.witness is not None or self.path not in ('/', '/without-ack') or self.headers.get('Upgrade', '').lower() != 'websocket' or not key:
             self.send_error(400)
             return
         proof = hashlib.sha1((key + GUID).encode('ascii')).digest()
@@ -82,6 +83,9 @@ class Relay(http.server.BaseHTTPRequestHandler):
                     if 1_000 <= event['kind'] < 10_000:
                         with self.server.history_lock:
                             self.server.history[event['id']] = event
+                    if self.path == '/without-ack':
+                        print(f"ACK WITHHELD {event['id']}", flush=True)
+                        return
                     self.write_text(['OK', event['id'], True, ''])
                 elif message[0] == 'REQ':
                     print('REQ', flush=True)

@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">Ouvrez et vérifiez la carte de l’appareil qui vous a invité.</string>
     <string name="iskra_x_invitation_from">Invitation de %1$s</string>
     <string name="iskra_x_invitation_accept">Accepter l’invitation</string>
+    <string name="iskra_x_group_members">Appareils du groupe</string>
+    <string name="iskra_x_owner_confirm_invite">Inviter cet appareil dans le groupe ?</string>
+    <string name="iskra_x_owner_confirm_remove">Retirer cet appareil du groupe ?</string>
+    <string name="iskra_x_owner_send">Envoyer l’invitation</string>
+    <string name="iskra_x_owner_remove">Retirer l’appareil</string>
+    <string name="iskra_x_owner_cancel">Annuler</string>
+    <string name="iskra_x_owner_failed">Impossible de terminer la modification du groupe</string>
+    <string name="iskra_x_owner_updated">Membres du groupe mis à jour</string>
+    <string name="iskra_x_owner_local">Cet appareil</string>
+    <string name="iskra_x_owner_role">Propriétaire du groupe</string>
+    <string name="iskra_x_owner_invite_pending">La publication de l’invitation reste à confirmer</string>
+    <string name="iskra_x_owner_remove_pending">La publication du retrait reste à confirmer</string>
+    <string name="iskra_x_owner_retry">Relancer la publication</string>
+    <string name="iskra_x_owner_prepare_card">Créer une carte de salon à partir des paramètres du témoin</string>
+    <string name="iskra_x_owner_share_pin">Partagez la carte avec la personne invitée et transmettez cette empreinte séparément.</string>
+    <string name="iskra_x_owner_export_card">Enregistrer la carte du salon</string>
+    <string name="iskra_x_owner_invite_device">Inviter l’appareil %1$s</string>
+    <string name="iskra_x_owner_back">Revenir à la discussion</string>
 </resources>

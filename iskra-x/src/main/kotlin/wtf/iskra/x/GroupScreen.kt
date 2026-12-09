@@ -65,6 +65,7 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
     var showRelays by remember { mutableStateOf(false) }
     var showInvitations by remember { mutableStateOf(false) }
     var exchangingFile by remember { mutableStateOf(false) }
+    var managingRoom by remember { mutableStateOf<GroupRoom?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     fun clearTimeline() {
@@ -134,6 +135,21 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
             })
         return
     }
+    val managed = managingRoom
+    if (managed != null && active != null) {
+        GroupOwnerScreen(groups, active, managed, onScopeChanged = onExit,
+            onPicker = { picking ->
+                exchangingFile = picking
+                if (picking) clearTimeline()
+            }, onBack = {
+                managingRoom = null
+                run {
+                    rooms = groups.rooms(active)
+                    timeline = groups.timeline(active, managed.id)
+                }
+            })
+        return
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.safeDrawingPadding().imePadding().padding(Theme.Spacing.generous),
@@ -198,6 +214,9 @@ internal fun GroupScreen(groups: NativeGroups, onExit: () -> Unit) {
                             }
                         }, Modifier.fillMaxWidth(), !busy) {
                             Text(stringResource(R.string.iskra_x_sync))
+                        }
+                        SecondaryActionButton({ managingRoom = conversation.room }, Modifier.fillMaxWidth(), !busy) {
+                            Text(stringResource(R.string.iskra_x_group_members))
                         }
                         PillField(draft, { value -> if (value != draft && value.length <= 16_384) {
                             draft = value

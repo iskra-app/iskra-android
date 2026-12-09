@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">Open and verify the card of the device that invited you.</string>
     <string name="iskra_x_invitation_from">Invitation from %1$s</string>
     <string name="iskra_x_invitation_accept">Accept invitation</string>
+    <string name="iskra_x_group_members">Group devices</string>
+    <string name="iskra_x_owner_confirm_invite">Invite this device to the group?</string>
+    <string name="iskra_x_owner_confirm_remove">Remove this device from the group?</string>
+    <string name="iskra_x_owner_send">Send invitation</string>
+    <string name="iskra_x_owner_remove">Remove device</string>
+    <string name="iskra_x_owner_cancel">Cancel</string>
+    <string name="iskra_x_owner_failed">The group change could not be completed</string>
+    <string name="iskra_x_owner_updated">Group membership updated</string>
+    <string name="iskra_x_owner_local">This device</string>
+    <string name="iskra_x_owner_role">Group owner</string>
+    <string name="iskra_x_owner_invite_pending">Invitation publication is still unconfirmed</string>
+    <string name="iskra_x_owner_remove_pending">Removal publication is still unconfirmed</string>
+    <string name="iskra_x_owner_retry">Retry publication</string>
+    <string name="iskra_x_owner_prepare_card">Create a room card from witness settings</string>
+    <string name="iskra_x_owner_share_pin">Share the card with the invited person and send this fingerprint separately.</string>
+    <string name="iskra_x_owner_export_card">Save room card</string>
+    <string name="iskra_x_owner_invite_device">Invite device %1$s</string>
+    <string name="iskra_x_owner_back">Back to chat</string>
 </resources>

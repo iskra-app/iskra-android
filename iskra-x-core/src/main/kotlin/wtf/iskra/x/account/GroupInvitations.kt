@@ -16,7 +16,7 @@ private const val WITNESS_LIMIT = 32 * 1024
 
 suspend fun NativeGroups.invitationSettings(account: GroupAccount): GroupInvitationSettings = withWorkspace(account) { workspace ->
     val settings = workspace.call(command("delivery_settings"))
-    GroupInvitationSettings(settings.optJSONObject("invite")?.let(::invitationRequest), settings.getJSONArray("contacts").objects(::contact))
+    GroupInvitationSettings(settings.optJSONObject("invite")?.let(::invitationRequest), groupContacts(settings))
 }
 
 suspend fun NativeGroups.prepareGroupInvitation(account: GroupAccount, witness: String): GroupInvitationRequest =
@@ -46,6 +46,8 @@ suspend fun NativeGroups.trustGroupContact(account: GroupAccount, descriptor: St
 
 suspend fun NativeGroups.inviteGroupContact(account: GroupAccount, roomId: String, recipient: GroupContact): GroupSync =
     withWorkspace(account) { workspace ->
+        if (!groupMembership(workspace, account, roomId).owner) throw GroupRefused()
+        if (recipient !in groupContacts(workspace.call(command("delivery_settings")))) throw GroupRefused()
         val request = command("invite_contact").put("room", digest(roomId))
             .put("account", digest(recipient.root)).put("device", digest(recipient.device))
         val result = workspace.call(request)
@@ -97,7 +99,9 @@ private fun checkedJson(text: String, limit: Int): String {
 private fun contact(data: JSONObject): GroupContact = GroupContact(digest(data.getString("account")),
     digest(data.getString("device")), digest(data.getString("fingerprint")))
 
-private fun card(data: JSONObject): GroupContactCard = GroupContactCard(checkedJson(data.getString("descriptor"), CARD_LIMIT),
+internal fun groupContacts(settings: JSONObject): List<GroupContact> = settings.getJSONArray("contacts").objects(::contact)
+
+internal fun card(data: JSONObject): GroupContactCard = GroupContactCard(checkedJson(data.getString("descriptor"), CARD_LIMIT),
     digest(data.getString("fingerprint")))
 
 private fun invitationRequest(data: JSONObject): GroupInvitationRequest = GroupInvitationRequest(digest(data.getString("id")), card(data))

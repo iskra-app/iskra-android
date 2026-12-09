@@ -80,4 +80,22 @@
     <string name="iskra_x_invitation_needs_contact">Öffnen und prüfen Sie die Karte des Geräts, das Sie eingeladen hat.</string>
     <string name="iskra_x_invitation_from">Einladung von %1$s</string>
     <string name="iskra_x_invitation_accept">Einladung annehmen</string>
+    <string name="iskra_x_group_members">Geräte in der Gruppe</string>
+    <string name="iskra_x_owner_confirm_invite">Dieses Gerät in die Gruppe einladen?</string>
+    <string name="iskra_x_owner_confirm_remove">Dieses Gerät aus der Gruppe entfernen?</string>
+    <string name="iskra_x_owner_send">Einladung senden</string>
+    <string name="iskra_x_owner_remove">Gerät entfernen</string>
+    <string name="iskra_x_owner_cancel">Abbrechen</string>
+    <string name="iskra_x_owner_failed">Die Gruppenänderung konnte nicht abgeschlossen werden</string>
+    <string name="iskra_x_owner_updated">Gruppenzusammensetzung aktualisiert</string>
+    <string name="iskra_x_owner_local">Dieses Gerät</string>
+    <string name="iskra_x_owner_role">Gruppeneigentümer</string>
+    <string name="iskra_x_owner_invite_pending">Die Veröffentlichung der Einladung ist noch unbestätigt</string>
+    <string name="iskra_x_owner_remove_pending">Die Veröffentlichung der Entfernung ist noch unbestätigt</string>
+    <string name="iskra_x_owner_retry">Veröffentlichung erneut versuchen</string>
+    <string name="iskra_x_owner_prepare_card">Raumkarte aus Zeugeneinstellungen erstellen</string>
+    <string name="iskra_x_owner_share_pin">Teilen Sie die Karte mit der eingeladenen Person und übermitteln Sie den Fingerabdruck separat.</string>
+    <string name="iskra_x_owner_export_card">Raumkarte speichern</string>
+    <string name="iskra_x_owner_invite_device">Gerät %1$s einladen</string>
+    <string name="iskra_x_owner_back">Zurück zum Chat</string>
 </resources>

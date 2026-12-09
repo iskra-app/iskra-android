@@ -146,17 +146,12 @@ internal fun GroupAdmissionScreen(
                     Text(stringResource(R.string.iskra_x_invitation_import_contact))
                 }
                 peer?.let { (contact, descriptor) ->
-                    SelectionContainer { Text(stringResource(R.string.iskra_x_invitation_device, contact.device), style = MaterialTheme.typography.labelSmall) }
-                    SelectionContainer { Text(contact.fingerprint, style = MaterialTheme.typography.labelSmall) }
-                    EntryField(confirmation, { if (it.length <= 96) confirmation = it },
-                        stringResource(R.string.iskra_x_invitation_confirm_pin), enabled = !busy,
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
-                    PrimaryActionButton({ run {
+                    ContactFingerprintConfirmation(contact, confirmation, { confirmation = it }, busy) { run {
                         groups.trustGroupContact(account, descriptor, confirmation)
                         settings = groups.invitationSettings(account)
                         confirmation = ""
                         pendingContact = null
-                    } }, Modifier.fillMaxWidth(), !busy && confirmation.isNotBlank()) { Text(stringResource(R.string.iskra_x_invitation_trust)) }
+                    } }
                 }
                 if (local != null) {
                     SecondaryActionButton({ run {
@@ -183,5 +178,16 @@ internal fun GroupAdmissionScreen(
             }
             SecondaryActionButton(onBack, Modifier.fillMaxWidth()) { Text(stringResource(R.string.iskra_x_groups)) }
         }
+    }
+}
+
+@Composable
+internal fun ContactFingerprintConfirmation(contact: GroupContact, pin: String, onPin: (String) -> Unit, busy: Boolean, confirm: () -> Unit) {
+    SelectionContainer { Text(stringResource(R.string.iskra_x_invitation_device, contact.device), style = MaterialTheme.typography.labelSmall) }
+    SelectionContainer { Text(contact.fingerprint, style = MaterialTheme.typography.labelSmall) }
+    EntryField(pin, { if (it.length <= 96) onPin(it) }, stringResource(R.string.iskra_x_invitation_confirm_pin), enabled = !busy,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
+    PrimaryActionButton(confirm, Modifier.fillMaxWidth(), !busy && pin.isNotBlank()) {
+        Text(stringResource(R.string.iskra_x_invitation_trust))
     }
 }
