@@ -41,6 +41,7 @@ class GroupAdmissionTest {
         val local = checkNotNull(groups.activeAccount())
         val witness = { File(files, "witness.json").readText() }
         val relay = { JSONObject(File(files, "relay.json").readText()) }
+        val applePeer = arguments.getString("iskraXApplePeer") == "true"
         val public = File(files, "public")
         val roomFile = File(files, "room.txt")
 
@@ -49,6 +50,12 @@ class GroupAdmissionTest {
             val url = settings.getString("relay").let { if (withholdAck) it.trimEnd('/') + "/without-ack" else it }
             groups.setRelay(local, 1, url, settings.getString("address"),
                 settings.getString("ca_der"), settings.getString("fingerprint"))
+            if (applePeer) {
+                check(role == "guest" && !withholdAck)
+                val backup = JSONObject(File(files, "backup-relay.json").readText())
+                groups.setRelay(local, 2, backup.getString("relay"), backup.getString("address"),
+                    backup.getString("ca_der"), backup.getString("fingerprint"))
+            }
         }
 
         suspend fun verifyPeer(label: String = "peer"): GroupContact {
@@ -183,18 +190,30 @@ class GroupAdmissionTest {
                     assertFalse(received.outgoing)
                 }
             }
-            "send" -> {
+            "send", "queue", "deliver_queued" -> {
                 val room = roomFile.readText()
                 val text = if (role == "owner") OWNER_TEXT else GUEST_TEXT
-                val queued = groups.send(local, room, text, groups.newNonce()).lines.last { it.text == text }
+                val timeline = if (phase == "deliver_queued") groups.timeline(local, room)
+                    else groups.send(local, room, text, groups.newNonce())
+                val queued = timeline.lines.single { it.text == text }
                 assertEquals(GroupDelivery.Queued, queued.delivery)
-                val sent = groups.synchronize(local, room)
-                assertEquals(1, sent.published)
-                assertEquals(GroupDelivery.Published, sent.timeline.lines.single { it.id == queued.id }.delivery)
+                val staged = File(files, "queued-id.txt")
+                if (phase == "queue") {
+                    staged.writeText(queued.id)
+                } else {
+                    if (phase == "deliver_queued") assertEquals(staged.readText(), queued.id)
+                    val sent = groups.synchronize(local, room)
+                    assertEquals(1, sent.published)
+                    assertEquals(GroupDelivery.Published, sent.timeline.lines.single { it.id == queued.id }.delivery)
+                }
             }
             "receive", "reopen" -> {
                 val room = roomFile.readText()
-                val expected = if (role == "guest") OWNER_TEXT else GUEST_TEXT
+                val expected = when {
+                    applePeer -> APPLE_TEXT
+                    role == "guest" -> OWNER_TEXT
+                    else -> GUEST_TEXT
+                }
                 val sender = groups.previewGroupContact(local, File(files, "peer-card.json").readText())
                 assertTrue(sender in groups.invitationSettings(local).contacts)
                 val timeline = if (phase == "receive") groups.synchronize(local, room).also {
@@ -270,6 +289,7 @@ class GroupAdmissionTest {
 
     private companion object {
         const val OWNER_TEXT = "Android verified owner delivery"
+        const val APPLE_TEXT = "Synthetic Apple to Android delivery"
         const val GUEST_TEXT = "Android verified guest delivery"
         const val AFTER_REMOVAL = "Android private text after removal"
     }
