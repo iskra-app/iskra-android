@@ -196,7 +196,7 @@ private fun SignedIn(session: UserSession, model: RootModel, browser: WebAuthent
     // «Новый чат» поверх списка: открывает комнату и закрывается сам.
     var creating by rememberSaveable(session.sessionId) { mutableStateOf(false) }
     val settings = model.settings
-    val creatures by (settings?.creatures ?: kotlinx.coroutines.flow.MutableStateFlow(false)).collectAsStateWithLifecycle()
+    val creatures by (settings?.creatures ?: kotlinx.coroutines.flow.MutableStateFlow(FaceMode().creatures)).collectAsStateWithLifecycle()
     val forced by (settings?.forceCreatures ?: kotlinx.coroutines.flow.MutableStateFlow(false)).collectAsStateWithLifecycle()
     val roomId = openRoom
     // «О чате» открытой комнаты — поверх её переписки, «назад» возвращает в неё.

@@ -318,9 +318,10 @@ class AppSettings(context: Context) : UpdateStore {
         const val UPDATE_LAST_CHECK = "update.lastCheck"
         const val UPDATE_CACHED = "update.cached"
         const val UPDATE_DISMISSED = "update.dismissed"
-        const val CREATURES = "beta.blobatar"
+        // Старые установки один раз начинают со смешанного режима.
+        const val CREATURES = "beta.blobatar.v2"
         const val CREATURES_BY_DEFAULT = true
-        const val FORCE_CREATURES = "beta.blobatar.force"
+        const val FORCE_CREATURES = "beta.blobatar.force.v2"
 
         // Ключи — те же, что у iOS (`MediaSettings.*Key`).
         const val MEDIA_STRIPS = "media.stripsMetadata"
