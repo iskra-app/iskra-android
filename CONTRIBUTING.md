@@ -27,7 +27,7 @@ sentence about the stores. A pull request with commits that are not signed off i
 
 ## Before you open a pull request
 
-- **Read [`CLAUDE.md`](CLAUDE.md)** — the working guide: how the modules depend on each other and
+- **Read [`AGENTS.md`](AGENTS.md)** — the working guide: how the modules depend on each other and
   the invariants that fail quietly and far from their cause. The full brief is
   [`docs/PROMPT.md`](docs/PROMPT.md).
 - **`./gradlew check` passes**, and anything that touches a screen has been looked at on a phone.

@@ -28,7 +28,7 @@
 - [x] Adaptive icon из знака Искры (с монохромным слоем)
 - [x] CI: `check` + релизная сборка + размер APK + выравнивание на 16 KB; синхронизация
       идемпотентна (при токене на iOS-репозиторий); gitleaks
-- [x] Лицензия (GPL-3.0 + разрешение по разделу 7, как у iOS), `README`, `CLAUDE.md`,
+- [x] Лицензия (GPL-3.0 + разрешение по разделу 7, как у iOS), `README`, `AGENTS.md`,
       `CONTRIBUTING`, `SECURITY`, `docs/PROMPT.md`
 - [x] Тест «SDK линкуется и отвечает» (`SdkLinkageTest`) пройден на эмуляторе Android 17 с 16 KB
       страницами (`google_apis_ps16k`): `.so` SDK грузится, коммит тот же, что у iOS

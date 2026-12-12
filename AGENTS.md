@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Операционная сводка для работы в этом репозитории. Искра для Android — нативный Matrix-клиент на
 Kotlin и Jetpack Compose; весь протокол Matrix и вся его криптография — `matrix-rust-sdk` через

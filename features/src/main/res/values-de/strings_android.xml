@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Строки, нужные только Android (CLAUDE.md). -->
+<!-- Строки, нужные только Android (AGENTS.md). -->
 <resources>
     <string name="recovery_elsewhere_title">Ihr Konto hat schon eine Sicherung</string>
     <string name="recovery_elsewhere_has_devices">Ein anderes Gerät hat sie angelegt, und es gibt keinen Code dafür – deshalb kann dieses Gerät Ihre früheren Nachrichten noch nicht öffnen. Bestätigen Sie dieses Gerät von einem Telefon oder Computer, auf dem Sie schon angemeldet sind, und wir geben Ihnen einen Wiederherstellungscode.</string>
