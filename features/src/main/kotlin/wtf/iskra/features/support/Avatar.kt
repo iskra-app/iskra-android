@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -42,6 +43,7 @@ import java.text.BreakIterator
 val LocalMediaLoader = compositionLocalOf<MediaLoader?> { null }
 
 /** Кто читает: его лицо стоит в кластере группы рядом с остальными. */
+val LocalOwnAvatarUrl = compositionLocalOf<String?> { null }
 val LocalOwnUserId = compositionLocalOf { "" }
 
 /** Настройки приложения — для того, что экран читает и пишет по ходу (недавние реакции). */
@@ -137,42 +139,37 @@ fun RoomAvatar(
     faces: List<RoomFace> = emptyList(),
 ) {
     val me = LocalOwnUserId.current
-    val mode = LocalFaceMode.current
-    if ((url == null || mode.forced) && mode.creatures && faces.isNotEmpty() && me.isNotEmpty()) {
-        // До двух других и сам читающий: группа — это люди, с которыми говоришь *ты*.
-        val cluster = faces.filter { it.id != me }.take(2) + RoomFace(me, me)
-        FaceCluster(cluster, size, modifier)
+    if (url == null && faces.isNotEmpty()) {
+        val cluster = if (me.isEmpty()) faces.take(5) else
+            faces.filter { it.id != me }.take(4) + RoomFace(me, me, LocalOwnAvatarUrl.current)
+        CompositionLocalProvider(LocalFaceMode provides FaceMode()) { FaceCluster(cluster, size, modifier) }
+    } else if (faces.isNotEmpty()) {
+        CompositionLocalProvider(LocalFaceMode provides FaceMode()) { Avatar(name, url, size, modifier, shape, seed) }
     } else {
         Avatar(name, url, size, modifier, shape, seed)
     }
 }
 
-/**
- * Двое-трое из группы, внахлёст, как в iMessage: в 28 точках лица не разглядеть, а круги сосчитать
- * может каждый. Двое — по диагонали, трое — треугольником с одним сверху.
- */
+private val clusterPlaces = listOf(
+    listOf(0.5f to 0.5f),
+    listOf(0.34f to 0.39f, 0.66f to 0.61f),
+    listOf(0.5f to 0.31f, 0.31f to 0.62f, 0.69f to 0.62f),
+    listOf(0.32f to 0.32f, 0.68f to 0.32f, 0.32f to 0.68f, 0.68f to 0.68f),
+    listOf(0.35f to 0.28f, 0.65f to 0.28f, 0.24f to 0.55f, 0.76f to 0.55f, 0.5f to 0.71f),
+)
+private val clusterSizes = listOf(0.65f, 0.55f, 0.49f, 0.44f, 0.38f)
+
 @Composable
 private fun FaceCluster(faces: List<RoomFace>, size: Dp, modifier: Modifier) {
-    val places = if (faces.size == 2) TWO else THREE
-    Box(modifier.size(size)) {
-        faces.zip(places).forEach { (face, place) ->
-            val isCreature = face.avatarUrl == null || LocalFaceMode.current.forced
-            // Существу — слот попросторнее: его тело — около трёх четвертей своего квадрата.
-            val inner = size * place.third * (if (isCreature) CREATURE_SLOT else 1f)
-            Avatar(
-                name = face.name,
-                url = face.avatarUrl,
-                size = inner,
-                seed = face.id,
-                modifier = Modifier.offset(x = size * place.first - inner / 2, y = size * place.second - inner / 2),
-            )
+    val gray = if (wtf.iskra.design.LocalAccent.current.isDark) 0.23f else 0.87f
+    val inner = size * clusterSizes[faces.size - 1]
+    Box(modifier.size(size).clip(CircleShape).background(androidx.compose.ui.graphics.Color(gray, gray, gray))) {
+        faces.zip(clusterPlaces[faces.size - 1]).forEach { (face, place) ->
+            Avatar(face.name, face.avatarUrl, inner, seed = face.id,
+                modifier = Modifier.offset(x = size * place.first - inner / 2, y = size * place.second - inner / 2))
         }
     }
 }
-
-private val TWO = listOf(Triple(0.31f, 0.33f, 0.72f), Triple(0.69f, 0.67f, 0.72f))
-private val THREE = listOf(Triple(0.5f, 0.26f, 0.64f), Triple(0.26f, 0.73f, 0.64f), Triple(0.74f, 0.73f, 0.64f))
-private const val CREATURE_SLOT = 1.12f
 
 /** Буквы — четыре десятых круга. */
 @Composable

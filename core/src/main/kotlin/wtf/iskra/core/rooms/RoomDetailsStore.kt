@@ -189,6 +189,7 @@ class RoomDetailsStore internal constructor(
     /** Явным вызовом с экрана, а не побочным эффектом: комнату, которую не открыть, видно сразу. */
     suspend fun load() {
         val info = runCatching { withTimeLimit(LIMIT) { room.roomInfo() } }.getOrNull()
+        val cached = info?.cachedGroupFaces(room, ownUserId).orEmpty()
         if (stopped) {
             info?.destroy()
             return
@@ -200,6 +201,7 @@ class RoomDetailsStore internal constructor(
             mutableState.update { it.copy(isLoadingMembers = false, failure = RoomDetailsFailure.LOAD) }
             return
         }
+        cachedFaces = cached
         adopt(info)
 
         infoHandle = room.subscribeToRoomInfoUpdates(object : RoomInfoListener {
@@ -648,6 +650,8 @@ class RoomDetailsStore internal constructor(
         room.close()
     }
 
+    private var cachedFaces = emptyList<RoomFace>()
+
     private fun adopt(info: RoomInfo) {
         val server = info.serverTitle(ownUserId, strings)
         val kind = info.kind
@@ -678,7 +682,7 @@ class RoomDetailsStore internal constructor(
                 topic = info.topic?.takeIf { topic -> topic.isNotBlank() },
                 avatarUrl = info.pictureUrl(ownUserId),
                 avatarSeed = info.avatarSeed(ownUserId),
-                faces = if (kind == RoomKind.GROUP) info.faces(ownUserId) else emptyList(),
+                faces = if (kind == RoomKind.GROUP) info.faces(ownUserId, cachedFaces) else emptyList(),
                 kind = kind,
                 privacy = PrivacyStatus.of(info.encryptionState),
                 memberCount = info.joinedMembersCount.toInt(),

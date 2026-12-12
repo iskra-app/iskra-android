@@ -759,7 +759,7 @@ class RoomListStore(
     // MARK: Пересборка
 
     /** Что SDK сказал об одной комнате — всё, что нужно строке и чего у стора ещё нет. */
-    private class Answer(val info: RoomInfo, val latest: LatestEventValue, val draft: Result<String?>?)
+    private class Answer(val info: RoomInfo, val latest: LatestEventValue, val draft: Result<String?>?, val cachedFaces: List<RoomFace>)
 
     /**
      * [changed] — комнаты, о которых спросить SDK снова; остальные берут строку из кэша. Null — всех.
@@ -834,7 +834,7 @@ class RoomListStore(
                             } else {
                                 null
                             }
-                            entry.id to Answer(info, latest, draft)
+                            entry.id to Answer(info, latest, draft, info.cachedGroupFaces(entry.room, ownUserId))
                         }
                     } catch (error: Exception) {
                         if (error is CancellationException) throw error
@@ -861,6 +861,7 @@ class RoomListStore(
         }
         return RoomSummary.of(
             info = answer.info,
+            cachedFaces = answer.cachedFaces,
             ownUserId = ownUserId,
             last = last,
             isMuted = roomId in mutedRoomIds,

@@ -124,6 +124,7 @@ fun IskraRoot(
                 is RootModel.Phase.SignedIn -> CompositionLocalProvider(
                     LocalMediaLoader provides current.session.media,
                     LocalOwnUserId provides current.session.userId,
+                    wtf.iskra.features.support.LocalOwnAvatarUrl provides current.session.profile.collectAsStateWithLifecycle().value.avatarUrl,
                     LocalAppSettings provides model.settings,
                 ) {
                     SignedIn(current.session, model, browser, appVersion)

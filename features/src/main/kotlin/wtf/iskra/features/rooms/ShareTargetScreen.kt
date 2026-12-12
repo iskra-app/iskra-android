@@ -43,7 +43,7 @@ internal fun ShareTargetScreen(rooms: List<RoomSummary>, onPick: (String) -> Uni
                 items(shown, key = { it.id }) { room ->
                     ListItem(
                         headlineContent = { Text(room.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingContent = { RoomAvatar(room.name, room.avatarUrl, Theme.Size.avatar, seed = room.avatarSeed) },
+                        leadingContent = { RoomAvatar(room.name, room.avatarUrl, Theme.Size.avatar, seed = room.avatarSeed, faces = room.faces) },
                         modifier = Modifier.clickable { onPick(room.id) },
                     )
                 }

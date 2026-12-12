@@ -34,6 +34,7 @@ import wtf.iskra.core.rooms.PrivacyStatus
 import wtf.iskra.core.rooms.RoomFace
 import wtf.iskra.core.rooms.RoomKind
 import wtf.iskra.core.rooms.avatarSeed
+import wtf.iskra.core.rooms.cachedGroupFaces
 import wtf.iskra.core.rooms.faces
 import wtf.iskra.core.rooms.kind
 import wtf.iskra.core.rooms.of
@@ -303,7 +304,11 @@ class TimelineStore internal constructor(
         val mine = generation
 
         runCatching { withTimeLimit(SDK_LIMIT) { room.roomInfo() } }.getOrNull()?.let { info ->
-            if (mine == generation) adopt(info) else info.destroy()
+            val cached = info.cachedGroupFaces(room, ownUserId)
+            if (mine == generation) {
+                cachedFaces = cached
+                adopt(info)
+            } else info.destroy()
         }
         if (mine != generation) return
 
@@ -379,6 +384,8 @@ class TimelineStore internal constructor(
         mutableState.update { it.copy(hasLoaded = true) }
     }
 
+    private var cachedFaces = emptyList<RoomFace>()
+
     private fun adopt(info: RoomInfo) {
         val levels = info.powerLevels
         val people = info.joinedMembersCount.toLong() + info.invitedMembersCount.toLong()
@@ -391,7 +398,7 @@ class TimelineStore internal constructor(
                     name = info.title(ownUserId, strings, localNames?.name(roomId)),
                     avatarUrl = info.pictureUrl(ownUserId),
                     avatarSeed = info.avatarSeed(ownUserId),
-                    faces = if (info.kind == RoomKind.GROUP) info.faces(ownUserId) else emptyList(),
+                    faces = if (info.kind == RoomKind.GROUP) info.faces(ownUserId, cachedFaces) else emptyList(),
                     kind = info.kind,
                     isOneToOne = oneToOne,
                     counterpartId = counterpartId,

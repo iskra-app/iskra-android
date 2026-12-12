@@ -3,6 +3,8 @@ package wtf.iskra.core.rooms
 import wtf.iskra.core.R
 import wtf.iskra.core.support.Strings
 import org.matrix.rustcomponents.sdk.Membership
+import org.matrix.rustcomponents.sdk.Room
+import org.matrix.rustcomponents.sdk.MembershipState
 import org.matrix.rustcomponents.sdk.RoomHero
 import org.matrix.rustcomponents.sdk.RoomInfo
 import org.matrix.rustcomponents.sdk.RoomNotificationMode
@@ -81,14 +83,14 @@ internal fun RoomInfo.pictureUrl(besides: String?): String? {
  * Люди, которыми сервер описывает комнату, без самого пользователя. Трое: четвёртый в круге — пятно;
  * в порядке сервера: кластер, который перемешивается между синками, выглядит как сбой.
  */
-internal fun RoomInfo.faces(besides: String?): List<RoomFace> =
+internal fun RoomInfo.faces(besides: String?, cached: List<RoomFace> = emptyList()): List<RoomFace> =
     heroes.asSequence()
         .filter { it.userId != besides }
         .take(MAX_FACES)
         .map { RoomFace(id = it.userId, name = it.displayName ?: it.userId, avatarUrl = it.avatarUrl) }
-        .toList()
+        .toList().ifEmpty { cached }.ifEmpty { besides?.takeIf(String::isNotEmpty)?.let { listOf(RoomFace(it, it)) }.orEmpty() }
 
-private const val MAX_FACES = 3
+private const val MAX_FACES = 4
 
 /**
  * Из чего растёт сгенерированное лицо. В личном чате — из ID собеседника: то же существо, что у
@@ -122,6 +124,7 @@ internal fun RoomSummary.Companion.of(
     draft: String?,
     strings: Strings,
     localName: String? = null,
+    cachedFaces: List<RoomFace> = emptyList(),
 ): RoomSummary? {
     val membership = RoomMembership.of(info.membership) ?: return null
     val kind = info.kind
@@ -131,7 +134,7 @@ internal fun RoomSummary.Companion.of(
         avatarUrl = info.pictureUrl(ownUserId),
         avatarSeed = info.avatarSeed(ownUserId),
         // Кластер собирает только группа: у личного чата — картинка собеседника, у пространства — полка комнат.
-        faces = if (kind == RoomKind.GROUP) info.faces(ownUserId) else emptyList(),
+        faces = if (kind == RoomKind.GROUP) info.faces(ownUserId, cachedFaces) else emptyList(),
         kind = kind,
         privacy = PrivacyStatus.of(info.encryptionState),
         // `numUnread*`, а не `notificationCount`/`highlightCount`: под sliding sync сервер вторую пару
@@ -158,3 +161,29 @@ internal fun RoomSummary.Companion.of(
 }
 
 private fun ULong.toCount(): Int = if (this > Int.MAX_VALUE.toULong()) Int.MAX_VALUE else toInt()
+
+/** Named rooms may have no sync heroes. Use the joined profiles already in the SDK store. */
+internal suspend fun RoomInfo.cachedGroupFaces(room: Room, ownId: String?): List<RoomFace> {
+    if (kind != RoomKind.GROUP || avatarUrl != null || heroes.isNotEmpty()) return emptyList()
+    val members = try {
+        room.membersNoSync()
+    } catch (error: Exception) {
+        if (error is kotlinx.coroutines.CancellationException) throw error
+        return emptyList()
+    }
+    return try {
+        buildList {
+            while (size < MAX_FACES) {
+                val chunk = members.nextChunk(16u) ?: break
+                if (chunk.isEmpty()) break
+                for (member in chunk) {
+                    if (member.membership !is MembershipState.Join || member.isServiceMember || member.userId == ownId) continue
+                    add(RoomFace(member.userId, member.displayName ?: member.userId, member.avatarUrl))
+                    if (size == MAX_FACES) break
+                }
+            }
+        }
+    } finally {
+        members.destroy()
+    }
+}
