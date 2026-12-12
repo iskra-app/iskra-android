@@ -8,40 +8,54 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.translate
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint
+import android.graphics.Path
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import wtf.iskra.design.LocalAccent
 
-/**
- * Рисует существо, которым выходит сид. Один `Canvas` и горстка залитых путей — без декодирования
- * картинок и без сети: достаточно дёшево для каждой строки прокручиваемого списка.
- *
- * [seed] — идентификатор, а не имя (см. [Blobatar]).
- */
 @Composable
-fun BlobatarFace(seed: String, modifier: Modifier = Modifier, backdrop: Blobatar.Backdrop = Blobatar.Backdrop.NONE) {
+fun BlobatarFace(seed: String, modifier: Modifier = Modifier, backdrop: Blobatar.Backdrop = Blobatar.Backdrop.CIRCLE) {
     val drawing = remember(seed, backdrop) { BlobatarCache.drawing(seed, backdrop) }
+    val dark = LocalAccent.current.isDark
     Canvas(modifier) {
-        val side = minOf(size.width, size.height)
-        // Квадрат 100×100 растянут чуть больше места и сдвинут на половину прироста: существо растёт
-        // из своей середины, а не из левого верхнего угла. Сами метки не меняются — меняется размер.
-        val grown = side * drawing.magnification.toFloat()
-        translate((size.width - grown) / 2, (size.height - grown) / 2) {
-            for ((path, mark) in drawing.paths(grown / 100f)) drawPath(path, mark.color)
-        }
+        drawIntoCanvas { drawing.draw(it.nativeCanvas, size.width, size.height, dark) }
     }
 }
 
-/** Существо и размер, в котором его рисовать, — вместе, потому что второе мерится по первому. */
-internal class BlobatarDrawing(val figure: Blobatar.Figure, val magnification: Double) {
-    private var scale = Float.NaN
-    private var cached: List<Pair<androidx.compose.ui.graphics.Path, Blobatar.Mark>> = emptyList()
+/** Cached geometry in the generator's 100 × 100 coordinates. */
+internal class BlobatarDrawing(figure: Blobatar.Figure) {
+    private val plate = figure.backdrop?.path(1f)?.asAndroidPath()
+    private val head = BlobatarPalette.color(figure.palette.head)
+    private val silhouette = Path().apply {
+        val marks = figure.marks.drop(if (plate == null) 0 else 1)
+        val eyeCount = figure.layout.eyes.size
+        for (mark in marks.dropLast(eyeCount)) op(mark.path(1f).asAndroidPath(), Path.Op.UNION)
+        for (eye in marks.takeLast(eyeCount)) op(eye.path(1f).asAndroidPath(), Path.Op.DIFFERENCE)
+    }
 
-    /** Пути под один масштаб; список при прокрутке рисует одну и ту же строку много кадров подряд. */
-    fun paths(scale: Float): List<Pair<androidx.compose.ui.graphics.Path, Blobatar.Mark>> {
-        if (scale != this.scale) {
-            cached = figure.marks.map { it.path(scale) to it }
-            this.scale = scale
+    fun draw(canvas: AndroidCanvas, width: Float, height: Float, dark: Boolean) {
+        val side = minOf(width, height)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        canvas.save()
+        canvas.translate((width - side) / 2, (height - side) / 2)
+        canvas.scale(side / 100, side / 100)
+        if (plate != null) {
+            val weight = if (dark) 0.31f else 0.24f
+            val offset = if (dark) 0f else 1f - weight
+            paint.color = head.copy(red = head.red * weight + offset, green = head.green * weight + offset,
+                blue = head.blue * weight + offset).toArgb()
+            canvas.drawPath(plate, paint)
+            canvas.clipPath(plate)
         }
-        return cached
+        canvas.translate(-5f, -5f)
+        canvas.scale(1.1f, 1.1f)
+        paint.color = head.toArgb()
+        canvas.drawPath(silhouette, paint)
+        canvas.restore()
     }
 }
 
@@ -50,11 +64,6 @@ internal class BlobatarDrawing(val figure: Blobatar.Figure, val magnification: D
  * сорок строк за кадр. Ограничен: долгий сеанс видит много отправителей, а это удобство, не склад.
  */
 internal object BlobatarCache {
-    /**
-     * Насколько существу можно вырасти в отведённом месте: шестая часть сверху ставит его рядом с
-     * фотографией, не делая самым громким в списке лиц. Потолок, а не множитель.
-     */
-    const val FILL = 1.16
     private const val LIMIT = 512
 
     private val drawings = object : LinkedHashMap<String, BlobatarDrawing>(LIMIT, 0.75f, true) {
@@ -64,7 +73,6 @@ internal object BlobatarCache {
     @Synchronized
     fun drawing(seed: String, backdrop: Blobatar.Backdrop): BlobatarDrawing = drawings.getOrPut("$backdrop\u0000$seed") {
         val figure = Blobatar.figure(seed, Blobatar.Options(backdrop = backdrop))
-        // Подложка сама заполняет квадрат — существо на ней расти не должно.
-        BlobatarDrawing(figure, if (backdrop == Blobatar.Backdrop.NONE) figure.magnification(FILL) else 1.0)
+        BlobatarDrawing(figure)
     }
 }

@@ -200,7 +200,7 @@ internal class PushPresenter(
     private fun face(avatar: ByteArray?, seed: String): IconCompat? {
         val overrides = settings.creatures.value && settings.forceCreatures.value
         val photo = avatar?.takeUnless { overrides }?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size) }.getOrNull() }
-        val bitmap: Bitmap = photo ?: if (settings.creatures.value) BlobatarBitmap.render(seed, FACE_SIZE) else return null
+        val bitmap: Bitmap = photo ?: if (settings.creatures.value) BlobatarBitmap.render(context, seed, FACE_SIZE) else return null
         return IconCompat.createWithBitmap(bitmap)
     }
 

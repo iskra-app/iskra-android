@@ -509,30 +509,10 @@ object Theme {
          */
         val overhang = 20.dp
 
-        /** Больше всего эмодзи наклоняется в любую сторону, в градусах. */
-        const val MAX_TILT = 14
-
         /** С какого масштаба реакция появляется и до какого уходит: почти из ничего. */
         const val SCALE_FROM = 0.01f
 
-        /**
-         * Насколько этот эмодзи наклонён на этом сообщении. Выглядит случайным и не меняется от
-         * перерисовки к перерисовке, иначе эмодзи дёргался бы на каждой. Числа те же, что на iOS.
-         */
-        fun tilt(seed: String): Float {
-            val steps = MAX_TILT * 2 + 1
-            return ((stableHash(seed) % steps.toULong()).toInt() - MAX_TILT).toFloat()
-        }
 
-        /** FNV-1a по байтам строки: `hashCode` String зависел бы от реализации, а не от договора с iOS. */
-        private fun stableHash(seed: String): ULong {
-            var hash = 0xcbf29ce484222325uL
-            for (byte in seed.encodeToByteArray()) {
-                hash = hash xor byte.toUByte().toULong()
-                hash *= 0x00000100000001b3uL
-            }
-            return hash
-        }
     }
 
     /**

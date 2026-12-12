@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -72,7 +71,6 @@ internal fun BubbleReactions(message: Message, onReact: ((String) -> Unit)?, mod
                 }
                 ReactionCircle(
                     reaction,
-                    tilt = Theme.Reaction.tilt(message.id + reaction.key),
                     messageId = message.id,
                     canReact = message.canReact,
                     leaving = leaving,
@@ -101,12 +99,11 @@ internal fun reactionsInPlace(shown: List<MessageReaction>, current: List<Messag
     return result
 }
 
-/** Один эмодзи в кружке, наклонённый. Число делает кружок капсулой: ему надо где-то стоять. */
+/** Один эмодзи в кружке. Число делает кружок капсулой: ему надо где-то стоять. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ReactionCircle(
     reaction: MessageReaction,
-    tilt: Float,
     messageId: String,
     canReact: Boolean,
     leaving: Boolean,
@@ -145,7 +142,7 @@ private fun ReactionCircle(
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.tight, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(reaction.key, style = MaterialTheme.typography.labelLarge, color = ink, modifier = Modifier.rotate(tilt))
+        Text(reaction.key, style = MaterialTheme.typography.labelLarge, color = ink)
         if (reaction.count > 1) {
             Text(reaction.count.toString(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = ink)
         }

@@ -30,7 +30,7 @@ class WidgetPublisher(private val context: Context) {
                     null
                 }
             }
-            chat to WidgetChats.circle(photo ?: BlobatarBitmap.render(room.avatarSeed, FACE), FACE)
+            chat to WidgetChats.circle(photo ?: BlobatarBitmap.render(context, room.avatarSeed, FACE), FACE)
         }
         store.save(accountId, chats, faces, print)
         redraw()

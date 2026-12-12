@@ -327,12 +327,18 @@ private fun Main(
         { Link(Icons.Outlined.Palette, R.string.settings_appearance) { onNavigate(SettingsPage.APPEARANCE) } },
         *languageRow(),
         { Link(Icons.Outlined.EmojiEmotions, R.string.settings_reactions) { onNavigate(SettingsPage.REACTIONS) } },
+    )
+    Group(
         { Link(Icons.Outlined.Forum, R.string.settings_chats) { onNavigate(SettingsPage.CHATS) } },
         { Link(Icons.Outlined.Folder, R.string.folders_title) { onNavigate(SettingsPage.FOLDERS) } },
         { Link(Icons.Outlined.Notifications, R.string.settings_notifications) { onNavigate(SettingsPage.NOTIFICATIONS) } },
+    )
+    Group(
         { Link(Icons.Outlined.Shield, R.string.settings_security) { onNavigate(SettingsPage.SECURITY) } },
         { Link(Icons.Outlined.PhotoLibrary, R.string.settings_media) { onNavigate(SettingsPage.MEDIA) } },
         { Link(Icons.Outlined.Storage, R.string.settings_storage) { onNavigate(SettingsPage.STORAGE) } },
+    )
+    Group(
         { Link(Icons.Outlined.Info, R.string.settings_about) { onNavigate(SettingsPage.ABOUT) } },
     )
     Group({

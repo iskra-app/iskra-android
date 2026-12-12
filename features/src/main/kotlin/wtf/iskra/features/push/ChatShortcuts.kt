@@ -86,7 +86,7 @@ class ChatShortcuts(private val context: Context) {
                     null
                 }
             }
-            val face: Bitmap = photo ?: BlobatarBitmap.render(room.avatarSeed, FACE_SIZE)
+            val face: Bitmap = photo ?: BlobatarBitmap.render(context, room.avatarSeed, FACE_SIZE)
             val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent())
                 .setAction(Intent.ACTION_VIEW)
                 .putExtra(PushIntents.EXTRA_ROOM, room.id)
