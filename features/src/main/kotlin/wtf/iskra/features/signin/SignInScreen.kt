@@ -93,7 +93,7 @@ fun SignInScreen(model: SignInModel<*>, connection: ConnectionHooks? = null) {
             }
         }
         if (state.step == Step.Welcome && connection != null) {
-            ConnectionOptions(connection, state.server, Modifier.align(Alignment.TopEnd).padding(Theme.Spacing.close))
+            ConnectionOptions(connection, state.server, Modifier.align(Alignment.TopEnd))
         }
     }
 }
@@ -287,7 +287,7 @@ private fun SignInIcon() {
 internal fun ConnectionOptions(connection: ConnectionHooks, homeserver: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     val enabled by connection.settings.enabled.collectAsStateWithLifecycle()
-    IconButton(onClick = { open = true }, modifier = modifier) {
+    IconButton(onClick = { open = true }, modifier = modifier.padding(Theme.Spacing.generous)) {
         Icon(
             Icons.Outlined.Hub,
             contentDescription = stringResource(R.string.settings_connection),
@@ -299,7 +299,8 @@ internal fun ConnectionOptions(connection: ConnectionHooks, homeserver: String, 
             onDismissRequest = { open = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.roomy)) {
+            val inset = Theme.Spacing.roomy
+            Box(Modifier.fillMaxWidth().padding(start = inset, top = inset, end = inset)) {
                 Text(
                     stringResource(R.string.settings_connection),
                     modifier = Modifier.align(Alignment.CenterStart),

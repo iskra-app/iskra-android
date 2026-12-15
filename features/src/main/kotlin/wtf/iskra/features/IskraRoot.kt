@@ -118,7 +118,7 @@ fun IskraRoot(
                     }
                     remember(model) { model.connection() }?.let {
                         wtf.iskra.features.signin.ConnectionOptions(
-                            it, "", Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(Theme.Spacing.close),
+                            it, "", Modifier.align(Alignment.TopEnd).safeDrawingPadding(),
                         )
                     }
                 }
