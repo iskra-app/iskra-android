@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Sources/IskraFeatures/Resources/ru.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Sources/IskraFeatures/Resources/ru.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="account_settings">Настройки</string>
@@ -35,6 +35,7 @@
     <string name="room_no_room_selected_title">Выберите чат</string>
     <string name="problem_ok">Понятно</string>
     <string name="room_send">Отправить</string>
+    <string name="room_save_edit">Сохранить</string>
     <string name="room_send_failed_title">Сообщение не отправлено</string>
     <string name="room_list_empty_message">Когда вам напишут, разговор появится здесь.</string>
     <string name="room_list_empty_title">Чатов пока нет</string>
@@ -85,6 +86,9 @@
     <string name="settings_media">Фото и видео</string>
     <string name="media_title">Фото и видео</string>
     <string name="media_strip_metadata">Отправлять без метаданных</string>
+    <string name="media_strip_metadata_help_on">Фото и видео уходят без места съёмки, модели камеры и даты.</string>
+    <string name="media_strip_metadata_help_off">Осторожно: вместе с фото и видео уйдут место съёмки, модель камеры и дата.</string>
+    <string name="media_compress_help">Файлы меньше: уходят быстрее и тратят меньше трафика, но деталей чуть меньше.</string>
     <string name="media_compress">Сжимать фото и видео</string>
     <string name="media_compression">Степень сжатия</string>
     <string name="media_compression_strong">Сильное (540p)</string>
@@ -134,10 +138,11 @@
     <string name="connection_sees">Что видит мост</string>
     <string name="connection_sees_body">Только к какому серверу вы подключаетесь, когда и сколько байт. Соединение с сервером шифрует само приложение, поэтому ваш токен, комнаты и сообщения мосту не видны, даже в незашифрованных чатах. Ваш IP видят relay, а не мост.</string>
     <string name="settings_lock">Код-пароль</string>
-    <string name="settings_lock_enable">Запрашивать Face ID или код</string>
+    <string name="settings_lock_enable">Запрашивать код устройства</string>
     <string name="settings_lock_timeout">Запрашивать</string>
     <string name="settings_lock_explanation">Приложение попросит Face ID, Touch ID или код устройства при возвращении.</string>
     <string name="settings_lock_unavailable">Сначала настройте код-пароль на устройстве.</string>
+    <string name="settings_offline_footer">Без сети это не поменять: приложение не дозвонится до сервера.</string>
     <string name="settings_lock_timeout_immediately">Сразу</string>
     <string name="settings_lock_timeout_after_minute">Через минуту</string>
     <string name="settings_lock_timeout_after_five_minutes">Через 5 минут</string>
@@ -203,8 +208,6 @@
     <string name="sign_in_problem_storage_unavailable">Iskra не смогла подготовить защищённое хранилище на этом устройстве, поэтому безопасно войти не получится.</string>
     <string name="sign_in_problem_unreachable">Не удалось связаться с этим адресом. Проверьте соединение и попробуйте снова.</string>
     <string name="sign_in_problem_bridge_unavailable">Мост не включился, а напрямую Iskra не пойдёт, пока мост включён. Проверьте адрес моста и relay в настройках соединения.</string>
-    <string name="sign_in_bridge_offer">Если напрямую соединиться не получается, попробуйте через мост.</string>
-    <string name="sign_in_try_through_bridge">Включить мост и попробовать снова</string>
     <string name="sign_in_problem_unsupported_method">Этот сервис использует способ входа, который Iskra пока не поддерживает.</string>
     <string name="session_offline_title">Нет соединения</string>
     <string name="session_offline_message">Ваши переписки на этом устройстве. Сейчас не получается связаться с сервером, проверьте сеть.</string>
@@ -220,15 +223,33 @@
     <string name="sign_in_username">Имя пользователя</string>
     <string name="sign_in_where_is_account">Где ваш аккаунт?</string>
     <string name="sign_in_where_is_account_help">Введите адрес сервера, на котором у вас аккаунт или где вы хотите его создать.</string>
+    <string name="sign_in_address_help">Введите адрес сервера или ваш Matrix ID, например @anna:example.org.</string>
+    <string name="sign_in_where_to_register">Где создать аккаунт?</string>
+    <string name="sign_in_registration_help">Введите адрес сервера или выберите его из списка.</string>
+    <string name="sign_in_server_address">Адрес сервера</string>
+    <string name="sign_in_register_on">Новый аккаунт на %s</string>
+    <string name="sign_in_registration_code">Код приглашения</string>
+    <string name="sign_in_problem_name_taken">Это имя уже занято. Выберите другое.</string>
+    <string name="sign_in_problem_registration_rejected">Сервер отклонил регистрацию. Проверьте имя и пароль.</string>
+    <string name="sign_in_problem_code_required">Для регистрации нужен код приглашения. Его можно получить у администратора сервера.</string>
+    <string name="sign_in_problem_invalid_code">Код приглашения не подошёл. Проверьте его и попробуйте снова.</string>
+    <string name="sign_in_problem_registration_closed">На этом сервере регистрация закрыта. Выберите другой сервер.</string>
+    <string name="sign_in_problem_registration_check">Iskra пока не поддерживает проверку, которую требует сервер. Попробуйте зарегистрироваться на его сайте или выберите другой сервер.</string>
+    <string name="sign_in_problem_account_created">Аккаунт создан. Не удалось войти автоматически. Войдите с новым паролем.</string>
+    <string name="sign_in_problem_registration_incomplete">Регистрация не завершилась. Попробуйте ещё раз.</string>
+    <string name="sign_in_problem_browser_needs_direct">Сервер открывает страницу в браузере. Чтобы продолжить, вернитесь на первый экран и выключите мост в меню справа вверху.</string>
     <string name="room_attach_photo">Фото или видео</string>
     <string name="room_attach_file">Файл</string>
+    <string name="room_attach_back">Назад</string>
+    <string name="room_attach_all_photos">Все фото</string>
+    <string name="room_attach_add_photos">Добавить (%d)</string>
     <string name="room_paste_image">Вставить фото или видео</string>
     <string name="room_attached_photo">Фото к сообщению</string>
     <string name="room_attached_video">Видео к сообщению</string>
     <string name="room_remove_attachment">Убрать из сообщения</string>
     <string name="room_drop_to_attach">Отпустите, чтобы прикрепить</string>
     <string name="video_note_title">Видеосообщение</string>
-    <string name="video_note_hold_to_record">Держите, чтобы записать, отпустите — отправится. До минуты.</string>
+    <string name="video_note_hold_to_record">Держите, чтобы записать, отпустите, чтобы отправить. До минуты.</string>
     <string name="video_note_sending">Отправляем…</string>
     <string name="video_note_needs_camera">Для этого Iskra нужен доступ к камере и микрофону.</string>
     <string name="video_note_no_camera">На этом устройстве нет камеры.</string>
@@ -305,6 +326,7 @@
     <string name="message_report_submit">Отправить</string>
     <string name="message_report_cancel">Отмена</string>
     <string name="message_media_close">Закрыть</string>
+    <string name="message_media_controls">Показать или скрыть кнопки</string>
     <string name="message_media_load_failed">Видео не загрузилось</string>
     <string name="video_note_flip_camera">Перевернуть камеру</string>
     <string name="message_edited">изменено</string>
@@ -354,7 +376,6 @@
     <string name="stickers_remove">Убрать из моих стикеров</string>
     <string name="location_title">Геопозиция</string>
     <string name="location_send">Отправить</string>
-    <string name="location_cancel">Отмена</string>
     <string name="location_my_location">Я здесь</string>
     <string name="location_attach">Геопозиция</string>
     <string name="message_spoken_sent_location">геопозиция</string>
@@ -363,7 +384,7 @@
     <string name="poll_ended">Опрос завершён</string>
     <string name="poll_multiple">можно выбрать несколько</string>
     <string name="poll_no_votes">Пока никто не голосовал</string>
-    <string name="poll_hidden_until_end">результаты — после завершения</string>
+    <string name="poll_hidden_until_end">результаты появятся после завершения</string>
     <string name="poll_end">Завершить опрос</string>
     <string name="poll_end_confirm_title">Завершить опрос?</string>
     <string name="poll_end_confirm_message">Голосовать больше будет нельзя, а результаты увидят все.</string>
@@ -380,13 +401,12 @@
     <string name="poll_anonymous">Результаты после завершения</string>
     <string name="poll_anonymous_footer">Пока опрос идёт, никто не видит, как голосуют другие. Завершить его можете только вы.</string>
     <string name="poll_send">Отправить</string>
-    <string name="poll_cancel">Отмена</string>
     <string name="poll_chosen">ваш ответ</string>
     <string name="message_spoken_sent_poll">опрос «%s»</string>
     <string name="room_manage_name_placeholder">Название чата</string>
     <string name="room_manage_topic_placeholder">О чём этот чат</string>
     <string name="room_manage_open_to_anyone">Открытый чат</string>
-    <string name="room_manage_open_to_anyone_help">Войти сможет любой, кто найдёт чат. Иначе — только по приглашению.</string>
+    <string name="room_manage_open_to_anyone_help">Войти сможет любой, кто найдёт чат. Иначе только по приглашению.</string>
     <string name="room_manage_invite">Пригласить</string>
     <string name="room_invite_invite_count">Пригласить (%d)</string>
     <string name="room_invite_chosen">Выбранные</string>
@@ -429,7 +449,7 @@
     <string name="room_manage_cancel">Отмена</string>
     <string name="problem_title">Не получилось</string>
     <string name="room_list_new_create">Создать</string>
-    <string name="room_list_new_open_means_unencrypted">Открытую комнату читает каждый, кто в неё зашёл, поэтому шифрования в ней нет. В закрытой — есть.</string>
+    <string name="room_list_new_open_means_unencrypted">Открытую комнату читает каждый, кто в неё зашёл, поэтому шифрования в ней нет. А в закрытой оно есть.</string>
     <string name="room_list_new_search_prompt">Поиск по пользователям</string>
     <string name="room_list_new_create_room">Создать комнату</string>
     <string name="room_list_new_public_rooms">Публичные комнаты</string>
@@ -446,7 +466,7 @@
     <string name="room_list_new_retry">Ещё раз</string>
     <string name="room_list_new_join">Войти</string>
     <string name="room_list_new_address_placeholder">#комната:сервер</string>
-    <string name="room_list_new_address_help">Адрес комнаты выглядит как #название:сервер. Подойдёт и её ID — он начинается с «!».</string>
+    <string name="room_list_new_address_help">Адрес комнаты выглядит как #название:сервер. Подойдёт и её ID: он начинается с «!».</string>
     <string name="room_list_swipe_mark_read">Прочитано</string>
     <string name="room_list_swipe_mark_unread">Непрочитано</string>
     <string name="room_list_swipe_pin">Закрепить</string>
@@ -472,13 +492,14 @@
     <string name="room_manage_alerts_mentions">Только упоминания</string>
     <string name="room_manage_alerts_muted">Выключены</string>
     <string name="account_name_placeholder">Ваше имя</string>
+    <string name="account_save">Сохранить</string>
     <string name="account_edit">Изменить</string>
     <string name="account_edit_title">Ваш профиль</string>
     <string name="account_name_header">Имя</string>
     <string name="account_edit_offline">Без сети профиль не поменять: приложение не дозвонится до сервера.</string>
     <string name="account_name_change_notice">Когда вы смените имя, об этом узнают все собеседники: в каждом общем чате появится сообщение.</string>
-    <string name="account_username_header">Имя пользователя</string>
-    <string name="account_username_fixed">Имя пользователя выбирается один раз, при регистрации. Сменить его нельзя ни здесь, ни где-либо ещё.</string>
+    <string name="account_username_header">Matrix ID</string>
+    <string name="account_username_fixed">Matrix ID выбирается один раз, при регистрации. Сменить его нельзя ни здесь, ни где-либо ещё.</string>
     <string name="picture_edit">Изменить фото</string>
     <string name="picture_change">Изменить</string>
     <string name="picture_remove">Удалить</string>
@@ -516,12 +537,15 @@
     <string name="encryption_copy_key">Скопировать код</string>
     <string name="encryption_key_copied">Скопировано</string>
     <string name="encryption_saved">Код сохранён</string>
-    <string name="encryption_device_unverified">Новое устройство</string>
+    <string name="encryption_device_unverified">Устройство не подтверждено</string>
     <string name="room_unread_messages">Непрочитанные сообщения</string>
     <string name="room_list_invite_from">%s приглашает вас</string>
     <string name="room_list_invite_unattributed">Вас приглашают в чат</string>
     <string name="room_list_invite_accept">Войти</string>
     <string name="room_list_invite_decline">Отклонить</string>
+    <string name="room_list_invite_confirm_title">Вступить в чат?</string>
+    <string name="room_list_invite_confirm_from">Приглашение от %s. Участники чата увидят ваш Matrix ID.</string>
+    <string name="room_list_invite_confirm_unknown">Неизвестно, кто вас пригласил. Участники чата увидят ваш Matrix ID.</string>
     <string name="room_typing">печатает…</string>
     <string name="room_typing_by">%s печатает…</string>
     <string name="room_scroll_to_bottom">Вниз, к последнему сообщению</string>
@@ -542,7 +566,7 @@
     <string name="verification_title">Подтверждение</string>
     <string name="verification_why">Пока устройство не подтверждено, аккаунт не знает, что это правда вы, и старая переписка сюда не приедет. Подтвердить можно с телефона или компьютера, где вы уже вошли.</string>
     <string name="verification_waiting_title">Загляните на другое устройство</string>
-    <string name="verification_waiting_message">Приложение на другом устройстве должно быть открыто прямо сейчас — иначе запрос до него не дойдёт.</string>
+    <string name="verification_waiting_message">Приложение на другом устройстве должно быть открыто прямо сейчас, иначе запрос до него не дойдёт.</string>
     <string name="verification_asked_message">Это устройство только что вошло в ваш аккаунт и просит его подтвердить. Если входили вы, согласитесь и сверьте эмодзи. Если нет, откажите: значит, ваш пароль знает кто-то ещё.</string>
     <string name="verification_unnamed_device">Устройство без имени</string>
     <string name="verification_mine">Это я</string>
@@ -555,7 +579,7 @@
     <string name="verification_done_title">Устройство подтверждено</string>
     <string name="verification_done_message">Теперь аккаунт доверяет этому устройству. Старая переписка появится здесь сама.</string>
     <string name="verification_declined_title">Подтверждение отменено</string>
-    <string name="verification_declined_message">Если эмодзи правда не совпали, не доверяйте этому подключению и попробуйте ещё раз. Возможно, вы просто открыли подтверждение дважды.</string>
+    <string name="verification_declined_message">Если эмодзи правда не совпали, не доверяйте этому подключению и попробуйте ещё раз. Возможно, вы открыли подтверждение дважды.</string>
     <string name="verification_refused_title">Вы отказали</string>
     <string name="verification_refused_message">Устройство не получило доступа к переписке. Но если входили не вы, значит, ваш пароль знает кто-то ещё, и менять его нужно прямо сейчас.</string>
     <string name="verification_refused_end_session">Завершить этот сеанс</string>
@@ -569,7 +593,7 @@
     <string name="recovery_new_title">Создать новый код?</string>
     <string name="recovery_new_message">Прежний код перестанет работать сразу же, и вернуть его будет нельзя. Если он у вас где-то записан, эта запись станет бесполезной.</string>
     <string name="recovery_new_confirm">Создать новый код</string>
-    <string name="recovery_new_keep_old">Позже — я поищу старый</string>
+    <string name="recovery_new_keep_old">Позже, найду старый</string>
     <string name="recovery_approve_title">Одобрили сброс?</string>
     <string name="recovery_approve_message">Сброс нужно подтвердить на странице сервера. Если вы это сделали, продолжайте: старая переписка будет потеряна навсегда. Если передумали, ничего не произойдёт.</string>
     <string name="recovery_approve_confirm">Стереть старую переписку навсегда</string>
@@ -651,18 +675,19 @@
     <string name="notifications_system_off">Система не пропускает уведомления</string>
     <string name="notifications_system_unknown">Разрешение ещё не спрашивали</string>
     <string name="notifications_open_system">Открыть настройки</string>
+    <string name="notifications_allow">Разрешить уведомления</string>
     <string name="notifications_system_footer">Пока система не пропускает уведомления, ни одно правило ниже не сработает.</string>
     <string name="notifications_failed">Не удалось прочитать настройки уведомлений. Похоже, сервер не отвечает. Попробуйте позже.</string>
     <string name="onboarding_slide_iskra_title">Iskra</string>
-    <string name="onboarding_slide_iskra_body">Переписка, которая принадлежит только вам</string>
+    <string name="onboarding_slide_iskra_body">Клиент Matrix для iPhone, iPad и Mac</string>
     <string name="onboarding_slide_encryption_title">Сквозное шифрование по умолчанию</string>
-    <string name="onboarding_slide_encryption_body">Никто, кроме вас и собеседника, переписку не прочитает. Даже ЦРУ</string>
+    <string name="onboarding_slide_encryption_body">Прочитать переписку можете только вы и собеседник. Даже ЦРУ не сможет</string>
     <string name="onboarding_slide_decentralised_title">Децентрализация</string>
     <string name="onboarding_slide_decentralised_body">Iskra работает на открытом протоколе Matrix, который развивает сообщество</string>
-    <string name="onboarding_slide_apple_way_title">Apple way</string>
-    <string name="onboarding_slide_apple_way_body">Нативное приложение на Swift для всех платформ сразу: летает и не жрёт батарею</string>
+    <string name="onboarding_slide_apple_way_title">Родное для Apple</string>
+    <string name="onboarding_slide_apple_way_body">Нативное приложение на Swift для iPhone, iPad и Mac. Выглядит и ведёт себя как любое другое приложение системы</string>
     <string name="onboarding_slide_freedom_title">Свобода выбора</string>
-    <string name="onboarding_slide_freedom_body">Хотите — берите готовый сервер, хотите — поднимите свой. Никто не запирает вас в одной экосистеме</string>
+    <string name="onboarding_slide_freedom_body">Можно взять готовый сервер, а можно поднять свой. Никто не запирает вас в одной экосистеме</string>
     <string name="onboarding_slide_anonymous_title">Анонимно</string>
     <string name="onboarding_slide_anonymous_body">Аккаунт не привязан ни к телефону, ни к почте: только имя пользователя и пароль</string>
     <string name="onboarding_start">Начать</string>
@@ -670,7 +695,7 @@
     <string name="onboarding_continue">Продолжить</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="room_identity_changed_title">%s: новые ключи шифрования</string>
-    <string name="room_identity_changed_body">Сообщения этому человеку теперь шифруются новыми ключами. Обычно так бывает после входа на новом телефоне. Если вы этого не ждали — уточните лично.</string>
+    <string name="room_identity_changed_body">Сообщения этому человеку теперь шифруются новыми ключами. Обычно так бывает после входа на новом телефоне. Если вы этого не ждали, уточните лично.</string>
     <string name="room_identity_understood">Понятно</string>
     <string name="room_identity_violation_title">%s: ключи не совпадают с проверенными</string>
     <string name="room_identity_violation_body">Вы проверяли этого собеседника, но с тех пор ключи сменились. Пока не убедитесь, что это тот же человек, не пишите ничего важного.</string>
@@ -717,9 +742,9 @@
     <string name="chats_share_account">Аккаунт</string>
     <string name="chats_share_active">Активный</string>
     <string name="chats_share_all">Все</string>
-    <string name="chats_share_help">Чьи чаты показывать, когда делитесь чем-то из другого приложения. «Активный» — тот, что сейчас открыт в Искре.</string>
+    <string name="chats_share_help">Чьи чаты показывать, когда делитесь чем-то из другого приложения. «Активный» — тот, что сейчас открыт в Iskra.</string>
     <string name="chats_widget_section">Виджет «Избранные чаты»</string>
-    <string name="chats_widget_help">Чьи чаты показывать в виджете, если в нём самом ничего не выбрано. «Активный» — тот, что сейчас открыт в Искре.</string>
+    <string name="chats_widget_help">Чьи чаты показывать в виджете, если в нём самом ничего не выбрано. «Активный» — тот, что сейчас открыт в Iskra.</string>
     <string name="privacy_title">Конфиденциальность</string>
     <string name="privacy_hide_presence">Скрывать время захода</string>
     <string name="privacy_hide_presence_help">Другие не увидят, когда вы были в сети, и вы не увидите, когда были они.</string>
@@ -732,7 +757,7 @@
     <string name="media_auto_download_never">Никогда</string>
     <string name="media_auto_download_always_help">Фото, видео и кружочки в чатах загружаются сами, как только появляются на экране.</string>
     <string name="media_auto_download_wifi_help">В мобильной сети и в режиме экономии трафика фото и видео сами не загружаются: вместо них размытый силуэт и кнопка загрузки.</string>
-    <string name="media_auto_download_never_help">Фото и видео загружаются, только когда нажмёте на кнопку загрузки или откроете их. Аватарки и стикеры — всегда.</string>
+    <string name="media_auto_download_never_help">Фото и видео загружаются, только когда нажмёте на кнопку загрузки или откроете их. Аватарки и стикеры загружаются всегда.</string>
     <string name="devices_application">Приложение</string>
     <string name="devices_last_seen">Последняя активность</string>
     <string name="devices_ip_address">IP-адрес</string>
@@ -766,7 +791,7 @@
     <string name="profile_blocked_notice">Вы заблокировали этого пользователя. Его новые сообщения сюда не приходят.</string>
     <string name="accounts_sign_out">Выйти</string>
     <string name="accounts_sign_out_title">Выйти из %s?</string>
-    <string name="accounts_sign_out_message">Чаты этого аккаунта удалятся с устройства. Чтобы снова читать зашифрованные сообщения, понадобится ключ восстановления или другое ваше устройство.</string>
+    <string name="accounts_sign_out_message">Чаты этого аккаунта удалятся с устройства. Чтобы снова читать зашифрованные сообщения, понадобится код восстановления или другое ваше устройство.</string>
     <string name="stickers_subscribe">Добавить себе</string>
     <string name="stickers_settings_sheet_section">Отображение стикеров</string>
     <string name="stickers_settings_built_in">Искорки</string>
@@ -839,7 +864,7 @@
     <string name="room_access_banned_footer">Они не могут войти в чат, даже по приглашению.</string>
     <string name="room_access_unban">Разблокировать</string>
     <string name="room_access_unban_question">Разблокировать %s?</string>
-    <string name="room_access_unban_help">Человек снова сможет войти. Сам в чате он не появится — его нужно пригласить или дать ссылку.</string>
+    <string name="room_access_unban_help">Человек снова сможет войти. Сам в чате он не появится: его нужно пригласить или дать ссылку.</string>
     <string name="message_menu_select">Выбрать</string>
     <string name="message_selection_count">Выбрано: %d</string>
     <string name="message_selection_cancel">Отмена</string>
@@ -876,7 +901,7 @@
     <string name="folders_delete_help">Чаты останутся на месте, пропадёт только вкладка.</string>
     <string name="folders_add_to_folder">В папку</string>
     <string name="folders_membership_title">Папки</string>
-    <string name="folders_membership_footer">С галочкой чат будет в папке, даже если не подходит под её правила. Без галочки — не попадёт в неё никогда.</string>
+    <string name="folders_membership_footer">С галочкой чат будет в папке, даже если не подходит под её правила. Без галочки не попадёт в неё никогда.</string>
     <string name="folders_empty_title">В папке пока пусто</string>
     <string name="folders_empty_message">Сюда попадут чаты, которые подходят под её правила.</string>
     <string name="chats_names_account">Аккаунт в уведомлениях</string>
@@ -890,6 +915,7 @@
     <string name="beta_homeserver_help">Адрес, с которым на самом деле разговаривает приложение после поиска по имени аккаунта. Он может отличаться от введённого при входе. Мост его не меняет, он только везёт соединение.</string>
     <string name="beta_shows_all_events">Все события в чате</string>
     <string name="beta_shows_all_events_help">В чате появятся и те события, которые приложение обычно не показывает: права, правила входа, звонки, смена аватарки и всё, что не удалось разобрать. Каждое показано серой строкой с типом и отправителем.</string>
+    <string name="beta_rounded_font">Закруглённый шрифт</string>
     <string name="beta_view_source">Просмотреть JSON</string>
     <string name="beta_no_source">У этого сообщения пока нет события на сервере.</string>
     <string name="beta_demo_sign_in">Демо-вход</string>
@@ -908,7 +934,7 @@
     <string name="message_transcript_show">Расшифровать</string>
     <string name="message_transcript_hide">Скрыть текст</string>
     <string name="message_transcript_not_allowed">Нет доступа к распознаванию речи. Его можно дать в Настройках.</string>
-    <string name="message_transcript_unavailable">Для вашего языка на этом устройстве нет распознавания без интернета, а отправлять голос на сервер Искра не станет.</string>
+    <string name="message_transcript_unavailable">Для вашего языка на этом устройстве нет распознавания без интернета, а отправлять голос на сервер Iskra не станет.</string>
     <string name="message_transcript_nothing_heard">Слов не разобрать.</string>
     <string name="message_transcript_failed">Не получилось расшифровать. Попробуйте ещё раз.</string>
     <string name="chats_threads">Показывать треды</string>
@@ -926,7 +952,7 @@
     <string name="photo_editor_crop">Обрезать</string>
     <string name="photo_editor_rotate">Повернуть</string>
     <string name="photo_editor_text_prompt">Напишите что-нибудь</string>
-    <string name="photo_editor_failed">Не получилось сохранить изменения — фото осталось как было</string>
+    <string name="photo_editor_failed">Не получилось сохранить изменения. Фото осталось как было</string>
     <string name="photo_editor_ok">Понятно</string>
     <string name="photo_editor_white">Белый</string>
     <string name="photo_editor_black">Чёрный</string>
@@ -938,6 +964,7 @@
     <string name="avatar_crop_zoom">Масштаб</string>
     <string name="avatar_crop_cancel">Отмена</string>
     <string name="avatar_crop_done">Готово</string>
+    <string name="devices_list_load_failed">Не получилось загрузить список устройств.</string>
     <plurals name="room_list_reactions">
         <item quantity="one">%d новая реакция</item>
         <item quantity="few">%d новые реакции</item>

@@ -105,14 +105,21 @@ fun IskraRoot(
                         if (current.endedRemotely) {
                             Notice(R.string.session_ended_title, R.string.session_ended_message)
                         }
-                        SignInScreen(signIn)
+                        SignInScreen(signIn, remember(model) { model.connection() })
                     }
                 }
 
-                RootModel.Phase.Offline -> Centered {
-                    Notice(R.string.session_offline_title, R.string.session_offline_message)
-                    PrimaryActionButton(onClick = model::retry, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.session_try_again))
+                RootModel.Phase.Offline -> Box(Modifier.fillMaxSize()) {
+                    Centered {
+                        Notice(R.string.session_offline_title, R.string.session_offline_message)
+                        PrimaryActionButton(onClick = model::retry, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.session_try_again))
+                        }
+                    }
+                    remember(model) { model.connection() }?.let {
+                        wtf.iskra.features.signin.ConnectionOptions(
+                            it, "", Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(Theme.Spacing.close),
+                        )
                     }
                 }
 
@@ -180,7 +187,7 @@ private fun SignedIn(session: UserSession, model: RootModel, browser: WebAuthent
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize()) {
-                    SignInScreen(adding)
+                    SignInScreen(adding, remember(model) { model.connection() })
                     TextButton(
                         onClick = model::cancelAdding,
                         modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(Theme.Spacing.close),

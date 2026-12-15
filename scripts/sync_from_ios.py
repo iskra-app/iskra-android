@@ -304,6 +304,10 @@ def sync_strings(iskra: Repo, rev: str) -> None:
             # На iOS ключ из .stringsdict главнее того же ключа в .strings: строка там — запасная
             # для систем без плюралей. Здесь она не нужна.
             strings = {k: v for k, v in strings.items() if k not in plurals}
+            # В Swift у Core и Features свои таблицы. В Android сохраняем и короткую
+            # подсказку экрана устройств, и подробную ошибку запроса из Core.
+            if module == "features" and "devices.loadFailed" in strings:
+                strings["devices.listLoadFailed"] = strings.pop("devices.loadFailed")
             names = [android_key(k) for k in [*strings, *plurals]]
             duplicates = {n for n in names if names.count(n) > 1}
             if duplicates:

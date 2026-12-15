@@ -34,7 +34,7 @@ class SignInMockServer(val configuration: Configuration = Configuration()) {
         val offersLegacySso: Boolean = false,
         /** OIDC через `/auth_metadata`, как у Matrix Authentication Service. */
         val offersOAuth: Boolean = true,
-        /** Объявляет ли OIDC `prompt=create`. Имеет смысл только с [offersOAuth]. */
+        /** Доступна ли регистрация через OIDC или /register. */
         val offersRegistration: Boolean = true,
         /** Добавляется к каждому ответу — чтобы на спиннер можно было посмотреть. */
         val latencyMillis: Long = 0,
@@ -143,6 +143,7 @@ class SignInMockServer(val configuration: Configuration = Configuration()) {
                 ),
             )
             method == "GET" && path.isLogin() -> loginFlows()
+            method == "POST" && path == "/_matrix/client/v3/register" -> register(request.body)
             method == "POST" && path.isLogin() -> login(request.body)
             method == "GET" && (path == "/_matrix/client/v3/login/sso/redirect" || path == "/_matrix/client/r0/login/sso/redirect") ->
                 if (configuration.offersLegacySso) page(Page.LEGACY_SSO, query) else UNRECOGNIZED
@@ -324,6 +325,23 @@ class SignInMockServer(val configuration: Configuration = Configuration()) {
             flows += json("type" to "m.login.token")
         }
         return ok(json("flows" to flows))
+    }
+
+    private fun register(raw: ByteArray): HttpResponse {
+        if (configuration.offersOAuth || !configuration.offersRegistration || !configuration.offersPassword) return FORBIDDEN
+        val fields = JsonValues.decodeObject(raw.decodeToString())
+        val name = fields["username"].str() ?: return BAD_JSON
+        val password = fields["password"].str() ?: return BAD_JSON
+        if (fields["inhibit_login"] != true) return BAD_JSON
+        val auth = fields["auth"].obj()
+        if (auth?.get("type").str() != "m.login.dummy" || auth?.get("session").str() != "signup") {
+            return ok(json("session" to "signup", "flows" to listOf(json("stages" to listOf("m.login.dummy")))), 401)
+        }
+        synchronized(lock) {
+            if (name in accountsByName) return error(400, "M_USER_IN_USE", "Taken")
+            accountsByName[name] = password
+        }
+        return ok(json("user_id" to userId(name)))
     }
 
     private fun login(raw: ByteArray): HttpResponse {

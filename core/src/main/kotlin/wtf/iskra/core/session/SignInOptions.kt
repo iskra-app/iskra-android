@@ -1,10 +1,22 @@
 package wtf.iskra.core.session
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+
+internal fun legacyPasswordAllowed(response: String): Boolean {
+    val flows = Json.parseToJsonElement(response).jsonObject.getValue("flows").jsonArray.map { it.jsonObject }
+    return flows.any { it["type"] == JsonPrimitive("m.login.password") } && flows.none {
+        it["type"] == JsonPrimitive("m.login.sso") && it["oauth_aware_preferred"] == JsonPrimitive(true)
+    }
+}
+
 /**
  * Как сервер готов пустить человека. Порт `SignInOptions` из `AuthenticationService.swift`.
  *
  * У Matrix три ответа на этот вопрос, и человеку не нужно знать, какой достался: оба вида SSO для
- * него выглядят одинаково — «Продолжить в браузере», — а пароль — это форма.
+ * него выглядят одинаково — «Войти». Для пароля есть отдельная форма.
  */
 data class SignInOptions(
     /** OAuth 2.0 / OIDC, как у Matrix Authentication Service. */
@@ -14,12 +26,13 @@ data class SignInOptions(
     val supportsPassword: Boolean,
     /**
      * Даст ли сервер завести аккаунт. Ответ сервера, а не догадка: OIDC перечисляет prompts, и
-     * `create` значит именно это. Без OIDC — никак: в FFI нет ни `register`, ни UIA, и кнопки нет.
+     * `create` открывает страницу регистрации в браузере. Без OIDC ответ даст только /register.
      */
     val supportsRegistration: Boolean,
     /** Адрес, который на самом деле нашёлся: «example.com» может стать «https://matrix.example.com». */
     val resolvedHomeserverUrl: String,
 ) {
+    val canTryPasswordRegistration: Boolean get() = !supportsOAuth && supportsPassword
     val canUseSingleSignOn: Boolean get() = supportsOAuth || supportsLegacySso
 }
 
@@ -42,6 +55,8 @@ sealed class AuthenticationError(cause: Throwable? = null) : Exception(cause) {
      * и показывать ему экран входа нельзя.
      */
     class NetworkUnavailable : AuthenticationError()
+
+    class BrowserRequiresDirect : AuthenticationError()
 
     /** Сервер не предлагает ни одного способа войти, который мы умеем. */
     class NoSupportedSignInMethod : AuthenticationError()

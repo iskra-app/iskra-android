@@ -59,4 +59,6 @@
     <string name="location_open_in_maps">In Karten öffnen</string>
     <string name="map_attribution">Kartendaten © OpenStreetMap-Mitwirkende, Kacheln von OpenFreeMap</string>
     <string name="sign_in_server_address_placeholder">Serveradresse</string>
+    <string name="location_cancel">Abbrechen</string>
+    <string name="poll_cancel">Abbrechen</string>
 </resources>

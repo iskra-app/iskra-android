@@ -32,6 +32,12 @@ kotlin {
     jvmToolchain(21)
 }
 
+// До входа экран соединения разбирает адрес моста тем же кодом, что и транспорт.
+tasks.withType<Test>().configureEach {
+    dependsOn(":tunnel:generateTunnelBindings")
+    systemProperty("jna.library.path", rootProject.layout.projectDirectory.dir("tunnel/build/generated/rust/host").asFile.path)
+}
+
 dependencies {
     // Единственное место, где модель и дизайн встречаются.
     implementation(project(":core"))
@@ -71,6 +77,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.jna)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)

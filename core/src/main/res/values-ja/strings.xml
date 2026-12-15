@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Core/Sources/IskraCore/Resources/ja.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Core/Sources/IskraCore/Resources/ja.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="device_generic">Iskra</string>
@@ -77,6 +77,7 @@
     <string name="account_new_key_failed">新しいコードを作成できませんでした。以前のコードは引き続き使えます。</string>
     <string name="account_restore_failed">コードが合いませんでした。スペースも含めて、すべてコピーしたか確認してください。</string>
     <string name="account_stale_code_failed">コードの形式は正しいのですが、このアカウントには合いません。復元コードを作り直すと、以前のコードは二度と使えなくなります。</string>
+    <string name="account_browser_needs_direct">この操作にはブラウザの直接接続が必要です。続けるにはブリッジをオフにしてください。</string>
     <string name="account_start_over_failed">最初からやり直せませんでした。もう一度お試しください。今のところ何も変わっていません。</string>
     <string name="account_block_failed">ブロックできませんでした。もう一度お試しください。</string>
     <string name="account_unblock_failed">ブロックを解除できませんでした。もう一度お試しください。</string>

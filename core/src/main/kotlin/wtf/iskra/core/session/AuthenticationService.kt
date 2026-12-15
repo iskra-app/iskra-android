@@ -101,6 +101,10 @@ class AuthenticationService(
     private val mutex = Mutex()
 
     /** Клиент, с которым идёт вход. Отбрасывается, если попытку бросили. */
+    val requiresBridge: Boolean get() = tunnelSettings?.asksForBridge == true
+    private var pendingPasswordAllowed = false
+    private var pendingRegistrationServer: String? = null
+    private var pendingRoute: TunnelSettings.Snapshot? = null
     private var pendingClient: Client? = null
     private var pendingSessionId: String? = null
     private var pendingOAuth: OAuthAuthorizationData? = null
@@ -292,6 +296,7 @@ class AuthenticationService(
         }
         pendingSessionId = sessionId
 
+        val requestedRoute = tunnelSettings?.snapshot()
         val route = route(address)
         // Где стояла запись моста до этого поиска: отказ прошлой попытки — другой адрес, другой
         // список моста — не вешается на эту.
@@ -308,7 +313,11 @@ class AuthenticationService(
             throw refused() ?: AuthenticationError.HomeserverUnreachable()
         } catch (error: Exception) {
             Log.info(Log.Category.SESSION, "сервер не нашёлся: ${Log.describe(error)}")
-            throw refused() ?: AuthenticationError.HomeserverNotFound()
+            refused()?.let { throw it }
+            if (error is ClientBuildException.ServerUnreachable || error is ClientBuildException.WellKnownLookupFailed) {
+                throw AuthenticationError.HomeserverUnreachable()
+            }
+            throw AuthenticationError.HomeserverNotFound()
         }
 
         val details = try {
@@ -319,7 +328,7 @@ class AuthenticationService(
         }
 
         pendingClient = client
-        val options = details.use {
+        val advertised = details.use {
             SignInOptions(
                 supportsOAuth = it.supportsOauthLogin(),
                 supportsLegacySso = it.supportsSsoLogin(),
@@ -328,6 +337,26 @@ class AuthenticationService(
                 resolvedHomeserverUrl = it.url(),
             )
         }
+        // FFI omits the preference on m.login.sso. In bridge mode independently check what legacy
+        // login actually offers, including mixed OAuth/password deployments. The SDK keeps its proxy.
+        val verifyLegacy = (route.proxy != null && advertised.canUseSingleSignOn) ||
+            (advertised.supportsLegacySso && advertised.supportsPassword)
+        val options = if (verifyLegacy) {
+            val allowed = try {
+                withTimeLimit(LOOKUP_TIMEOUT) {
+                    val login = advertised.resolvedHomeserverUrl.trimEnd('/') + "/_matrix/client/v3/login"
+                    legacyPasswordAllowed(client.getUrl(login).decodeToString())
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            advertised.copy(supportsPassword = allowed)
+        } else advertised
+        pendingPasswordAllowed = options.supportsPassword
+        pendingRegistrationServer = options.resolvedHomeserverUrl.takeIf { options.canTryPasswordRegistration }
+        pendingRoute = requestedRoute
         if (!options.canUseSingleSignOn && !options.supportsPassword) throw AuthenticationError.NoSupportedSignInMethod()
         options
     }
@@ -335,6 +364,7 @@ class AuthenticationService(
     /** Куда отправить браузер для входа. OAuth, если сервер умеет, иначе старый SSO: для человека это одно действие. */
     override suspend fun singleSignOnUrl(): String = mutex.withLock {
         val client = pendingClient ?: throw AuthenticationError.NoSignInInProgress()
+        if (requiresBridge || pendingRoute != tunnelSettings?.snapshot()) throw AuthenticationError.BrowserRequiresDirect()
         val oauth = client.homeserverLoginDetails().use { it.supportsOauthLogin() }
         if (oauth) {
             oauthUrlLocked(client, prompt = null)
@@ -347,11 +377,11 @@ class AuthenticationService(
 
     /**
      * Куда отправить браузер, чтобы *завести* аккаунт: тот же путь, `prompt = create`. Обратная
-     * дорога та же, и [completeSingleSignOn] не нужно знать, что это было. Старого запасного пути нет
-     * и быть не может — регистрация по паролю требует UIA, которого нет в FFI.
+     * дорога та же, и [completeSingleSignOn] не нужно знать, что это было.
      */
     override suspend fun registrationUrl(): String = mutex.withLock {
         val client = pendingClient ?: throw AuthenticationError.NoSignInInProgress()
+        if (requiresBridge || pendingRoute != tunnelSettings?.snapshot()) throw AuthenticationError.BrowserRequiresDirect()
         oauthUrlLocked(client, OAuthPrompt.Create)
     }
 
@@ -365,6 +395,7 @@ class AuthenticationService(
     override suspend fun completeSingleSignOn(callbackUrl: String): UserSession = mutex.withLock {
         val client = pendingClient ?: throw AuthenticationError.NoSignInInProgress()
         val sessionId = pendingSessionId ?: throw AuthenticationError.NoSignInInProgress()
+        if (requiresBridge || pendingRoute != tunnelSettings?.snapshot()) throw AuthenticationError.BrowserRequiresDirect()
         try {
             val sso = pendingSso
             when {
@@ -380,12 +411,27 @@ class AuthenticationService(
         persistLocked(client, sessionId)
     }
 
+    override suspend fun registerWithPassword(username: String, password: String, code: String): String = mutex.withLock {
+        val server = pendingRegistrationServer ?: throw AuthenticationError.NoSignInInProgress()
+        if (pendingClient == null || (!server.startsWith("https://") && !TunnelSettings.isLoopback(server))) {
+            throw AuthenticationError.NoSignInInProgress()
+        }
+        PasswordRegistration.register(username, password, code) { body ->
+            if (pendingRoute != tunnelSettings?.snapshot() || (requiresBridge && tunnel == null)) {
+                throw AuthenticationError.NoSignInInProgress()
+            }
+            PasswordRegistration.post(homeserverHttp(server), server, body)
+        }
+    }
+
     /** Для серверов без SSO. */
     override suspend fun signIn(username: String, password: String): UserSession = mutex.withLock {
         val client = pendingClient ?: throw AuthenticationError.NoSignInInProgress()
         val sessionId = pendingSessionId ?: throw AuthenticationError.NoSignInInProgress()
+        if (!pendingPasswordAllowed) throw AuthenticationError.NoSupportedSignInMethod()
+        if (pendingRoute != tunnelSettings?.snapshot()) throw AuthenticationError.NoSignInInProgress()
         try {
-            client.login(username, password, deviceName, null)
+            withTimeLimit(LOOKUP_TIMEOUT) { client.login(username, password, deviceName, null) }
         } catch (error: Exception) {
             throw AuthenticationError.Sdk(error)
         }
@@ -403,6 +449,9 @@ class AuthenticationService(
     private fun abandonPendingLocked() {
         pendingSessionId?.let(::discardStore)
         pendingClient?.close()
+        pendingPasswordAllowed = false
+        pendingRegistrationServer = null
+        pendingRoute = null
         pendingClient = null
         pendingSessionId = null
         pendingOAuth = null
@@ -518,6 +567,9 @@ class AuthenticationService(
 
         sessionStore.register(session.toStored(sessionId))
         adoptClient(sessionId, client)
+        pendingPasswordAllowed = false
+        pendingRegistrationServer = null
+        pendingRoute = null
         pendingClient = null
         pendingSessionId = null
         pendingOAuth = null

@@ -49,8 +49,9 @@ class TunnelSettings internal constructor(private val preferences: SharedPrefere
     }
 
     fun setAddress(text: String) {
-        preferences.edit().putString(ADDRESS, text).apply()
-        mutableAddress.value = text
+        val safe = storableAddress(text)
+        preferences.edit().putString(ADDRESS, safe).apply()
+        mutableAddress.value = safe
     }
 
     fun setRelays(text: String) {
@@ -128,6 +129,13 @@ class TunnelSettings internal constructor(private val preferences: SharedPrefere
             "wss://nostr.bitcoiner.social",
             "wss://relay.primal.net",
         )
+
+        // Persist only public keys or a harmless invalid marker. A typo must still refuse a strict route.
+        internal fun storableAddress(text: String): String = when {
+            text.isBlank() -> ""
+            bridgeKeyOf(text) != null -> text.trim()
+            else -> "?"
+        }
 
         fun bridgeKeyOf(text: String): String? = (parseBridgeAddress(text) as? BridgeAddress.Key)?.publicKeyHex
 

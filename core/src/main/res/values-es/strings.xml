@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Core/Sources/IskraCore/Resources/es.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Core/Sources/IskraCore/Resources/es.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="device_generic">Iskra</string>
@@ -77,6 +77,7 @@
     <string name="account_new_key_failed">No se ha creado el código nuevo. El anterior sigue funcionando.</string>
     <string name="account_restore_failed">El código no es válido. Compruebe que lo ha copiado entero, con los espacios.</string>
     <string name="account_stale_code_failed">El código tiene el formato correcto, pero no corresponde a esta cuenta. Pasa cuando se ha creado un código de recuperación nuevo: el anterior deja de funcionar para siempre.</string>
+    <string name="account_browser_needs_direct">Esta operación requiere una conexión directa del navegador. Desactiva el puente para continuar.</string>
     <string name="account_start_over_failed">No se ha podido empezar de nuevo. Inténtelo otra vez: por ahora todo sigue como estaba.</string>
     <string name="account_block_failed">No se ha podido bloquear. Inténtelo de nuevo.</string>
     <string name="account_unblock_failed">No se ha podido desbloquear. Inténtelo de nuevo.</string>

@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.net.URI
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import wtf.iskra.core.transport.BridgeCheck
@@ -71,10 +73,15 @@ class ConnectionHooks(
  * есть — их не «упрощать» (docs/PROMPT.md, 9.8).
  */
 @Composable
-internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
+internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String, beforeSignIn: Boolean = false) {
+    var testServer by rememberSaveable(homeserver) {
+        mutableStateOf(homeserver.takeUnless { it.isBlank() || TunnelSettings.isLoopback(it) } ?: "matrix.org")
+    }
+    val target = if (beforeSignIn) bridgeCheckUrl(testServer) else homeserver
     val settings = hooks.settings
     val enabled by settings.enabled.collectAsStateWithLifecycle()
-    val address by settings.address.collectAsStateWithLifecycle()
+    var address by remember(settings) { mutableStateOf(settings.address.value) }
+    var secretRejected by remember(settings) { mutableStateOf(false) }
     val relays by settings.relaysText.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -83,11 +90,11 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
     val deviceKey = remember { hooks.deviceKey() }
     var copied by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
-    var outcome by remember { mutableStateOf<BridgeCheck.Outcome?>(null) }
+    var outcome by remember(address, relays, target) { mutableStateOf<BridgeCheck.Outcome?>(null) }
 
     // С чем был построен сеанс, когда экран открылся. Разница на выходе — просьба пересобрать сеанс.
     var appeared by remember { mutableStateOf(settings.snapshot()) }
-    val pending = remember(enabled, address, relays, appeared) { settings.snapshot() != appeared }
+    val pending = remember(enabled, address, secretRejected, relays, appeared) { settings.snapshot() != appeared }
     val apply = {
         appeared = settings.snapshot()
         settings.announceChange()
@@ -98,7 +105,8 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
     }
 
     // Relay'и подключаются и отваливаются сами, и мост отвечает не сразу: статус спрашивается снова, пока экран открыт.
-    LaunchedEffect(hooks) {
+    LaunchedEffect(hooks, beforeSignIn) {
+        if (beforeSignIn) return@LaunchedEffect
         while (true) {
             status = hooks.status()
             delay(STATUS_REFRESH_MILLIS)
@@ -113,7 +121,11 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
     Column(Modifier.padding(horizontal = Theme.Spacing.roomy), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
         OutlinedTextField(
             value = address,
-            onValueChange = settings::setAddress,
+            onValueChange = { typed ->
+                settings.setAddress(typed)
+                secretRejected = TunnelSettings.addressProblem(typed) == TunnelSettings.AddressProblem.LOOKS_LIKE_A_SECRET_KEY
+                address = if (secretRejected) "" else typed
+            },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.connection_address_prompt)) },
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
@@ -121,7 +133,7 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
             maxLines = 3,
         )
         // Пустое поле — не ошибка: с него начинают все.
-        val complaint = when (TunnelSettings.addressProblem(address)) {
+        val complaint = if (secretRejected) R.string.connection_address_secret else when (TunnelSettings.addressProblem(address)) {
             TunnelSettings.AddressProblem.LOOKS_LIKE_A_SECRET_KEY -> R.string.connection_address_secret
             TunnelSettings.AddressProblem.NOT_A_KEY -> R.string.connection_address_bad
             null -> null
@@ -134,7 +146,11 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
             )
         }
         if (address.trim() != TunnelSettings.DEFAULT_ADDRESS) {
-            TextButton(onClick = { settings.setAddress(TunnelSettings.DEFAULT_ADDRESS) }) {
+            TextButton(onClick = {
+                address = TunnelSettings.DEFAULT_ADDRESS
+                secretRejected = false
+                settings.setAddress(address)
+            }) {
                 Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = null)
                 Text(stringResource(R.string.connection_default_bridge), modifier = Modifier.padding(start = Theme.Spacing.close))
             }
@@ -178,10 +194,21 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
         }
     }
 
-    SectionTitle(R.string.connection_status)
+    if (!beforeSignIn) SectionTitle(R.string.connection_status)
     Column(Modifier.padding(horizontal = Theme.Spacing.roomy), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.close)) {
-        Text(status.words().resolve(), style = MaterialTheme.typography.bodyLarge)
-        if (pending) {
+        if (beforeSignIn) {
+            OutlinedTextField(
+                value = testServer,
+                onValueChange = { testServer = it },
+                modifier = Modifier.fillMaxWidth().padding(top = Theme.Spacing.normal),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                singleLine = true,
+                label = { Text(stringResource(R.string.sign_in_server_address)) },
+            )
+        } else {
+            Text(status.words().resolve(), style = MaterialTheme.typography.bodyLarge)
+        }
+        if (!beforeSignIn && pending) {
             Footnote(R.string.connection_pending)
             SecondaryActionButton(onClick = apply, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.connection_apply_now))
@@ -191,14 +218,15 @@ internal fun ConnectionPage(hooks: ConnectionHooks, homeserver: String) {
         SecondaryActionButton(
             onClick = {
                 val key = bridgeKey ?: return@SecondaryActionButton
+                val server = target ?: return@SecondaryActionButton
                 checking = true
                 outcome = null
                 scope.launch {
-                    outcome = hooks.check(key, TunnelSettings.parseRelays(relays).ifEmpty { TunnelSettings.DEFAULT_RELAYS }, homeserver)
+                    outcome = hooks.check(key, settings.relays, server)
                     checking = false
                 }
             },
-            enabled = !checking && bridgeKey != null,
+            enabled = !checking && target != null && bridgeKey != null && settings.relays.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(if (checking) R.string.connection_checking else R.string.connection_check))
@@ -239,3 +267,13 @@ private fun BridgeCheck.Outcome.words(): Words = when (this) {
 
 private const val STATUS_REFRESH_MILLIS = 2_000L
 private const val COPIED_MILLIS = 2_000L
+
+/** A test goes through CONNECT to an HTTPS homeserver, independently of the sign-in form. */
+internal fun bridgeCheckUrl(input: String): String? {
+    val url = TunnelSettings.upstreamUrl(input) ?: return null
+    val uri = runCatching { URI(url) }.getOrNull() ?: return null
+    return url.takeIf {
+        uri.scheme.equals("https", ignoreCase = true) && uri.host != null && uri.userInfo == null &&
+            uri.query == null && uri.fragment == null && !TunnelSettings.isLoopback(it)
+    }
+}

@@ -265,7 +265,7 @@ class RootModel(
 
     /** Модель входа для ещё одного аккаунта: тот же экран, что при первом входе. */
     fun addAccountModel(browser: WebAuthentication): SignInModel<UserSession> =
-        SignInModel(authentication, browser, scope, onSignedIn = ::added, address = address, bridge = tunnel)
+        SignInModel(authentication, browser, scope, onSignedIn = ::added, address = address, requiresBridge = { tunnel?.asksForBridge == true })
 
     /** Вошли ещё в один. Он — на экран; тот, что был, закрыт и остаётся вошедшим, в одно касание. */
     private fun added(session: UserSession) {
@@ -294,7 +294,7 @@ class RootModel(
 
     /** Модель экрана входа: живёт столько, сколько фаза «никого нет». */
     fun signInModel(browser: WebAuthentication): SignInModel<UserSession> =
-        SignInModel(authentication, browser, scope, onSignedIn = { signedIn(it, settingUp = true) }, address = address, bridge = tunnel)
+        SignInModel(authentication, browser, scope, onSignedIn = { signedIn(it, settingUp = true) }, address = address, requiresBridge = { tunnel?.asksForBridge == true })
 
     /** На экране ли приложение. Вне экрана синхронизация спит — сообщения приносят пуши (этап 7). */
     private var isForeground = true

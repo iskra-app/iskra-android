@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Sources/IskraFeatures/Resources/fr.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Sources/IskraFeatures/Resources/fr.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="account_settings">Réglages</string>
@@ -35,6 +35,7 @@
     <string name="room_no_room_selected_title">Choisissez une discussion</string>
     <string name="problem_ok">Compris</string>
     <string name="room_send">Envoyer</string>
+    <string name="room_save_edit">Enregistrer</string>
     <string name="room_send_failed_title">Message non envoyé</string>
     <string name="room_list_empty_message">Quand quelqu’un vous écrira, la conversation apparaîtra ici.</string>
     <string name="room_list_empty_title">Pas encore de discussions</string>
@@ -85,6 +86,9 @@
     <string name="settings_media">Photos et vidéos</string>
     <string name="media_title">Photos et vidéos</string>
     <string name="media_strip_metadata">Envoyer sans métadonnées</string>
+    <string name="media_strip_metadata_help_on">Les photos et vidéos partent sans le lieu, le modèle d’appareil ni la date.</string>
+    <string name="media_strip_metadata_help_off">Attention : les photos et vidéos emporteront le lieu, le modèle d’appareil et la date.</string>
+    <string name="media_compress_help">Des fichiers plus légers partent plus vite et consomment moins de données, avec un peu moins de détails.</string>
     <string name="media_compress">Compresser les photos et vidéos</string>
     <string name="media_compression">Compression</string>
     <string name="media_compression_strong">Forte (540p)</string>
@@ -134,10 +138,11 @@
     <string name="connection_sees">Ce que voit le pont</string>
     <string name="connection_sees_body">Seulement à quel serveur vous vous connectez, quand, et combien d’octets. L’application chiffre elle-même la connexion au serveur : votre jeton, vos salons et vos messages restent invisibles pour le pont, même dans les discussions non chiffrées. Votre adresse IP est vue par les relais, pas par le pont.</string>
     <string name="settings_lock">Verrouillage de l’app</string>
-    <string name="settings_lock_enable">Exiger Face ID ou le code</string>
+    <string name="settings_lock_enable">Exiger le code de l’appareil</string>
     <string name="settings_lock_timeout">Demander</string>
     <string name="settings_lock_explanation">L’app demandera Face ID, Touch ID ou le code de l’appareil à votre retour.</string>
     <string name="settings_lock_unavailable">Configurez d’abord un code sur l’appareil.</string>
+    <string name="settings_offline_footer">Sans réseau, ce réglage ne peut pas être modifié : l’app ne joint pas le serveur.</string>
     <string name="settings_lock_timeout_immediately">Immédiatement</string>
     <string name="settings_lock_timeout_after_minute">Après 1 minute</string>
     <string name="settings_lock_timeout_after_five_minutes">Après 5 minutes</string>
@@ -203,8 +208,6 @@
     <string name="sign_in_problem_storage_unavailable">Iskra n’a pas pu préparer de stockage sécurisé sur cet appareil et ne peut donc pas vous connecter en toute sécurité.</string>
     <string name="sign_in_problem_unreachable">Impossible de joindre cette adresse. Vérifiez la connexion et réessayez.</string>
     <string name="sign_in_problem_bridge_unavailable">Le pont n’a pas démarré, et Iskra ne passera pas en direct tant que le pont est activé. Vérifiez l’adresse du pont et les relais dans les réglages de connexion.</string>
-    <string name="sign_in_bridge_offer">Si la connexion directe ne fonctionne pas, essayez de passer par un pont.</string>
-    <string name="sign_in_try_through_bridge">Activer le pont et réessayer</string>
     <string name="sign_in_problem_unsupported_method">Ce service utilise un mode de connexion qu’Iskra ne prend pas encore en charge.</string>
     <string name="session_offline_title">Pas de connexion</string>
     <string name="session_offline_message">Vos conversations sont sur cet appareil. Le serveur est injoignable pour l’instant, vérifiez votre réseau.</string>
@@ -220,8 +223,26 @@
     <string name="sign_in_username">Nom d’utilisateur</string>
     <string name="sign_in_where_is_account">Où est votre compte ?</string>
     <string name="sign_in_where_is_account_help">Saisissez l’adresse du serveur où se trouve votre compte, ou celui où vous souhaitez en créer un.</string>
+    <string name="sign_in_address_help">Saisissez l’adresse de votre serveur ou votre identifiant Matrix, par exemple @anna:example.org.</string>
+    <string name="sign_in_where_to_register">Où souhaitez-vous créer votre compte ?</string>
+    <string name="sign_in_registration_help">Saisissez l’adresse d’un serveur ou choisissez-en un dans la liste.</string>
+    <string name="sign_in_server_address">Adresse du serveur</string>
+    <string name="sign_in_register_on">Nouveau compte sur %s</string>
+    <string name="sign_in_registration_code">Code d’invitation</string>
+    <string name="sign_in_problem_name_taken">Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.</string>
+    <string name="sign_in_problem_registration_rejected">Le serveur a refusé l’inscription. Vérifiez votre nom d’utilisateur et votre mot de passe.</string>
+    <string name="sign_in_problem_code_required">Un code d’invitation est nécessaire pour vous inscrire. Demandez-le à l’administrateur du serveur.</string>
+    <string name="sign_in_problem_invalid_code">Le code d’invitation a été refusé. Vérifiez-le et réessayez.</string>
+    <string name="sign_in_problem_registration_closed">Les inscriptions sont fermées sur ce serveur. Choisissez un autre serveur.</string>
+    <string name="sign_in_problem_registration_check">Iskra ne prend pas encore en charge la vérification requise. Essayez de vous inscrire sur le site du serveur ou choisissez un autre serveur.</string>
+    <string name="sign_in_problem_account_created">Votre compte a été créé. La connexion automatique a échoué. Connectez-vous avec votre nouveau mot de passe.</string>
+    <string name="sign_in_problem_registration_incomplete">L’inscription n’a pas abouti. Réessayez.</string>
+    <string name="sign_in_problem_browser_needs_direct">Le serveur ouvre une page dans le navigateur. Pour continuer, revenez au premier écran et désactivez le pont dans le menu en haut à droite.</string>
     <string name="room_attach_photo">Photo ou vidéo</string>
     <string name="room_attach_file">Fichier</string>
+    <string name="room_attach_back">Retour</string>
+    <string name="room_attach_all_photos">Toutes les photos</string>
+    <string name="room_attach_add_photos">Ajouter (%d)</string>
     <string name="room_paste_image">Coller une photo ou une vidéo</string>
     <string name="room_attached_photo">Photo pour le message</string>
     <string name="room_attached_video">Vidéo pour le message</string>
@@ -305,6 +326,7 @@
     <string name="message_report_submit">Envoyer</string>
     <string name="message_report_cancel">Annuler</string>
     <string name="message_media_close">Fermer</string>
+    <string name="message_media_controls">Afficher ou masquer les commandes</string>
     <string name="message_media_load_failed">La vidéo ne s’est pas chargée</string>
     <string name="video_note_flip_camera">Retourner la caméra</string>
     <string name="message_edited">modifié</string>
@@ -354,7 +376,6 @@
     <string name="stickers_remove">Retirer de mes autocollants</string>
     <string name="location_title">Position</string>
     <string name="location_send">Envoyer</string>
-    <string name="location_cancel">Annuler</string>
     <string name="location_my_location">Ma position</string>
     <string name="location_attach">Position</string>
     <string name="message_spoken_sent_location">une position</string>
@@ -380,7 +401,6 @@
     <string name="poll_anonymous">Résultats seulement à la fin</string>
     <string name="poll_anonymous_footer">Tant que le sondage est ouvert, personne ne voit ce que les autres ont voté. Vous seul pouvez le clore.</string>
     <string name="poll_send">Envoyer</string>
-    <string name="poll_cancel">Annuler</string>
     <string name="poll_chosen">votre réponse</string>
     <string name="message_spoken_sent_poll">un sondage : %s</string>
     <string name="room_manage_name_placeholder">Nom de la discussion</string>
@@ -446,7 +466,7 @@
     <string name="room_list_new_retry">Réessayer</string>
     <string name="room_list_new_join">Rejoindre</string>
     <string name="room_list_new_address_placeholder">#salon:serveur</string>
-    <string name="room_list_new_address_help">Une adresse de salon ressemble à #nom:serveur. Son identifiant convient aussi — il commence par « ! ».</string>
+    <string name="room_list_new_address_help">Une adresse de salon ressemble à #nom:serveur. Son identifiant convient aussi : il commence par « ! ».</string>
     <string name="room_list_swipe_mark_read">Lu</string>
     <string name="room_list_swipe_mark_unread">Non lu</string>
     <string name="room_list_swipe_pin">Épingler</string>
@@ -472,13 +492,14 @@
     <string name="room_manage_alerts_mentions">Mentions uniquement</string>
     <string name="room_manage_alerts_muted">Désactivées</string>
     <string name="account_name_placeholder">Votre nom</string>
+    <string name="account_save">Enregistrer</string>
     <string name="account_edit">Modifier</string>
     <string name="account_edit_title">Votre profil</string>
     <string name="account_name_header">Nom</string>
     <string name="account_edit_offline">Sans réseau, votre profil ne peut pas être modifié : l’app ne joint pas le serveur.</string>
     <string name="account_name_change_notice">Si vous changez de nom, toutes les personnes avec qui vous discutez le sauront : une note apparaît dans chaque discussion commune.</string>
-    <string name="account_username_header">Nom d’utilisateur</string>
-    <string name="account_username_fixed">Le nom d’utilisateur se choisit une seule fois, à la création du compte. Il ne peut pas être changé, ni ici ni ailleurs.</string>
+    <string name="account_username_header">Matrix ID</string>
+    <string name="account_username_fixed">Le Matrix ID se choisit une seule fois, à la création du compte. Il ne peut pas être changé, ni ici ni ailleurs.</string>
     <string name="picture_edit">Changer la photo</string>
     <string name="picture_change">Changer</string>
     <string name="picture_remove">Supprimer</string>
@@ -516,12 +537,15 @@
     <string name="encryption_copy_key">Copier le code</string>
     <string name="encryption_key_copied">Copié</string>
     <string name="encryption_saved">J’ai enregistré le code</string>
-    <string name="encryption_device_unverified">Nouvel appareil</string>
+    <string name="encryption_device_unverified">Appareil non confirmé</string>
     <string name="room_unread_messages">Messages non lus</string>
     <string name="room_list_invite_from">%s vous invite</string>
     <string name="room_list_invite_unattributed">Vous avez été invité</string>
     <string name="room_list_invite_accept">Rejoindre</string>
     <string name="room_list_invite_decline">Refuser</string>
+    <string name="room_list_invite_confirm_title">Rejoindre cette discussion ?</string>
+    <string name="room_list_invite_confirm_from">Invitation de %s. Les membres de la discussion verront votre identifiant Matrix.</string>
+    <string name="room_list_invite_confirm_unknown">On ne sait pas qui vous a invité. Les membres de la discussion verront votre identifiant Matrix.</string>
     <string name="room_typing">écrit…</string>
     <string name="room_typing_by">%s écrit…</string>
     <string name="room_scroll_to_bottom">Aller au dernier message</string>
@@ -555,7 +579,7 @@
     <string name="verification_done_title">Cet appareil est confirmé</string>
     <string name="verification_done_message">Votre compte fait désormais confiance à cet appareil. Vos anciennes conversations apparaîtront ici d’elles-mêmes.</string>
     <string name="verification_declined_title">Confirmation interrompue</string>
-    <string name="verification_declined_message">Si les emoji ne correspondaient vraiment pas, ne faites pas confiance à cette connexion et réessayez. Il se peut aussi que vous ayez simplement lancé la confirmation deux fois.</string>
+    <string name="verification_declined_message">Si les emoji ne correspondaient vraiment pas, ne faites pas confiance à cette connexion et réessayez. Il se peut aussi que vous ayez lancé la confirmation deux fois.</string>
     <string name="verification_refused_title">Vous avez refusé</string>
     <string name="verification_refused_message">Cet appareil n’a reçu aucun accès à vos conversations. Mais si cette connexion n’était pas la vôtre, quelqu’un d’autre connaît votre mot de passe, et il faut le changer tout de suite.</string>
     <string name="verification_refused_end_session">Fermer cette session</string>
@@ -651,16 +675,17 @@
     <string name="notifications_system_off">Le système bloque les notifications</string>
     <string name="notifications_system_unknown">L’autorisation n’a pas encore été demandée</string>
     <string name="notifications_open_system">Ouvrir les Réglages</string>
+    <string name="notifications_allow">Autoriser les notifications</string>
     <string name="notifications_system_footer">Tant que le système bloque les notifications, aucune des règles ci-dessous ne s’applique.</string>
     <string name="notifications_failed">Impossible de lire les réglages de notification. Le serveur ne répond pas : réessayez plus tard.</string>
     <string name="onboarding_slide_iskra_title">Iskra</string>
-    <string name="onboarding_slide_iskra_body">Des conversations qui n’appartiennent qu’à vous</string>
+    <string name="onboarding_slide_iskra_body">Un client Matrix pour iPhone, iPad et Mac</string>
     <string name="onboarding_slide_encryption_title">Chiffré de bout en bout par défaut</string>
-    <string name="onboarding_slide_encryption_body">Personne d’autre que vous et votre interlocuteur ne peut le lire. Pas même la CIA</string>
+    <string name="onboarding_slide_encryption_body">Seuls vous et votre interlocuteur pouvez lire la conversation. Pas même la CIA</string>
     <string name="onboarding_slide_decentralised_title">Décentralisé</string>
     <string name="onboarding_slide_decentralised_body">Iskra repose sur Matrix, un protocole ouvert développé par la communauté</string>
-    <string name="onboarding_slide_apple_way_title">Apple way</string>
-    <string name="onboarding_slide_apple_way_body">Une app native en Swift pour toutes les plateformes à la fois : elle file et épargne votre batterie</string>
+    <string name="onboarding_slide_apple_way_title">Pensée pour Apple</string>
+    <string name="onboarding_slide_apple_way_body">Une app native en Swift pour iPhone, iPad et Mac. Elle ressemble à n’importe quelle autre app du système et se comporte comme elle</string>
     <string name="onboarding_slide_freedom_title">À vous de choisir</string>
     <string name="onboarding_slide_freedom_body">Prenez un serveur qui existe déjà ou montez le vôtre. Personne ne vous enferme dans un écosystème</string>
     <string name="onboarding_slide_anonymous_title">Anonyme</string>
@@ -766,7 +791,7 @@
     <string name="profile_blocked_notice">Vous avez bloqué cet utilisateur. Ses nouveaux messages ne vous parviennent pas.</string>
     <string name="accounts_sign_out">Se déconnecter</string>
     <string name="accounts_sign_out_title">Se déconnecter de %s ?</string>
-    <string name="accounts_sign_out_message">Les discussions de ce compte seront supprimées de cet appareil. Pour relire les messages chiffrés, il vous faudra votre clé de récupération ou un autre de vos appareils.</string>
+    <string name="accounts_sign_out_message">Les discussions de ce compte seront supprimées de cet appareil. Pour relire les messages chiffrés, il vous faudra votre code de récupération ou un autre de vos appareils.</string>
     <string name="stickers_subscribe">Ajouter</string>
     <string name="stickers_settings_sheet_section">Affichage des stickers</string>
     <string name="stickers_settings_built_in">Étincelles</string>
@@ -890,6 +915,7 @@
     <string name="beta_homeserver_help">L’adresse à laquelle l’app parle vraiment, trouvée à partir du nom du compte et pas forcément celle saisie à la connexion. Un pont ne la change pas : il ne fait que porter la connexion.</string>
     <string name="beta_shows_all_events">Tous les événements du chat</string>
     <string name="beta_shows_all_events_help">Le chat affiche aussi les événements que l’app laisse d’habitude de côté (droits, règles d’accès, appels, changements de photo, tout ce qui n’a pas pu être lu), en ligne grise avec le type et l’expéditeur.</string>
+    <string name="beta_rounded_font">Police arrondie</string>
     <string name="beta_view_source">Voir le JSON</string>
     <string name="beta_no_source">Ce message n’a pas encore d’événement sur le serveur.</string>
     <string name="beta_demo_sign_in">Connexion de démonstration</string>
@@ -938,6 +964,7 @@
     <string name="avatar_crop_zoom">Zoom</string>
     <string name="avatar_crop_cancel">Annuler</string>
     <string name="avatar_crop_done">OK</string>
+    <string name="devices_list_load_failed">Impossible de charger la liste des appareils.</string>
     <plurals name="room_list_reactions">
         <item quantity="one">%d nouvelle réaction</item>
         <item quantity="many">%d nouvelles réactions</item>

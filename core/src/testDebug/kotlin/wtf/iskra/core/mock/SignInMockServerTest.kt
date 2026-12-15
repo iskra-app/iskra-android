@@ -6,6 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import wtf.iskra.core.session.HomeserverResponse
+import wtf.iskra.core.session.PasswordRegistration
 
 /**
  * Сервер входа сам по себе, без SDK: его маршруты отвечают то, что SDK потом прочтёт. Вход через
@@ -46,6 +48,20 @@ class SignInMockServerTest {
     fun aPasswordOnlyServerOffersNoOAuth() {
         val server = SignInMockServer(SignInMockServer.Configuration(offersOAuth = false, offersRegistration = false))
         assertEquals(404, call(server, "GET", "/_matrix/client/v1/auth_metadata").first)
+    }
+
+    @Test
+    fun registrationCreatesAnAccountForPasswordLogin() {
+        val server = SignInMockServer(SignInMockServer.Configuration(offersOAuth = false))
+        val id = runBlocking {
+            PasswordRegistration.register("anna", "test-password", "") { body ->
+                val request = HttpRequest("POST", "/_matrix/client/v3/register", emptyMap(), body.toByteArray())
+                val reply = server.handle(request)
+                HomeserverResponse(reply.status, reply.body.decodeToString())
+            }
+        }
+        assertEquals("@anna:iskra.test", id)
+        assertEquals(200, signIn(server, id, "test-password").first)
     }
 
     @Test

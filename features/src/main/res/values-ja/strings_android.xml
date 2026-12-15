@@ -59,4 +59,6 @@
     <string name="location_open_in_maps">地図アプリで開く</string>
     <string name="map_attribution">地図データ © OpenStreetMap contributors、タイル: OpenFreeMap</string>
     <string name="sign_in_server_address_placeholder">サーバーのアドレス</string>
+    <string name="location_cancel">キャンセル</string>
+    <string name="poll_cancel">キャンセル</string>
 </resources>

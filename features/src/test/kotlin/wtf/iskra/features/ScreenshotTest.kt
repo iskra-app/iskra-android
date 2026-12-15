@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -42,6 +44,9 @@ import wtf.iskra.features.rooms.RoomActions
 import wtf.iskra.features.rooms.RoomRow
 import wtf.iskra.features.signin.SignInModel
 import wtf.iskra.features.signin.SignInScreen
+import wtf.iskra.core.transport.TunnelSettings
+import wtf.iskra.core.transport.TunnelStatus
+import wtf.iskra.features.settings.ConnectionHooks
 import wtf.iskra.features.support.LocalOwnUserId
 import java.time.Instant
 import java.util.TimeZone
@@ -83,6 +88,7 @@ class ScreenshotTest {
     private class FakeFlow(private val options: SignInOptions) : SignInFlow<String> {
         override suspend fun startSignIn(address: String) = options
         override suspend fun singleSignOnUrl() = "https://auth.example.org/login"
+        override suspend fun registerWithPassword(username: String, password: String, code: String) = "@$username:example.org"
         override suspend fun registrationUrl() = "https://auth.example.org/register"
         override suspend fun completeSingleSignOn(callbackUrl: String) = "session"
         override suspend fun signIn(username: String, password: String): String = throw AuthenticationError.Sdk(RuntimeException())
@@ -96,21 +102,34 @@ class ScreenshotTest {
     @Composable
     private fun SignInPage(model: SignInModel<String>) {
         IskraTheme(appearance = AppearanceMode.LIGHT) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { SignInScreen(model) }
+            val context = LocalContext.current
+            val connection = remember(context) {
+                ConnectionHooks(TunnelSettings(context), { TunnelStatus.Off }, { null }) { _, _, _ -> error("unused") }
+            }
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { SignInScreen(model, connection) }
         }
     }
 
     @Test
-    fun signInAddress() = capture("signin_address") { SignInPage(signIn(OIDC)) }
+    fun signInDoor() = capture("signin_door") { SignInPage(signIn(OIDC)) }
 
     @Test
-    fun signInDoor() = capture("signin_door") {
-        SignInPage(
-            signIn(OIDC) {
-                setAddress("example.org")
-                findServer()
-            },
-        )
+    fun signInAddress() = capture("signin_address") {
+        SignInPage(signIn(OIDC) { begin(SignInModel.Intent.SIGN_IN) })
+    }
+
+    @Test
+    fun signInRegistration() = capture("signin_registration") {
+        SignInPage(signIn(OIDC) { begin(SignInModel.Intent.CREATE_ACCOUNT) })
+    }
+
+    @Test
+    fun signInMethods() = capture("signin_methods") {
+        SignInPage(signIn(OIDC.copy(supportsPassword = true)) {
+            begin(SignInModel.Intent.SIGN_IN)
+            setAddress("example.org")
+            findServer()
+        })
     }
 
     /** Сервер только с паролем: форма, и неверный пароль сказан словами под ней. */
@@ -119,11 +138,11 @@ class ScreenshotTest {
         SignInPage(
             signIn(PASSWORD_ONLY) {
                 setAddress("example.org")
-                findServer()
                 begin(SignInModel.Intent.SIGN_IN)
+                findServer()
                 setUsername("anya")
                 setPassword("secret")
-                signInWithPassword()
+                submitCredentials()
             },
         )
     }

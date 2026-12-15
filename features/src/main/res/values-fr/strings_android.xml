@@ -59,4 +59,6 @@
     <string name="location_open_in_maps">Ouvrir dans Plans</string>
     <string name="map_attribution">Données cartographiques © contributeurs OpenStreetMap, tuiles OpenFreeMap</string>
     <string name="sign_in_server_address_placeholder">Adresse du serveur</string>
+    <string name="location_cancel">Annuler</string>
+    <string name="poll_cancel">Annuler</string>
 </resources>

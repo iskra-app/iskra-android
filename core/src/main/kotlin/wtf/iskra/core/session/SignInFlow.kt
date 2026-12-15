@@ -8,6 +8,7 @@ interface SignInFlow<out S> {
     suspend fun startSignIn(address: String): SignInOptions
     suspend fun singleSignOnUrl(): String
     suspend fun registrationUrl(): String
+    suspend fun registerWithPassword(username: String, password: String, code: String): String
     suspend fun completeSingleSignOn(callbackUrl: String): S
     suspend fun signIn(username: String, password: String): S
     suspend fun cancelSignIn()

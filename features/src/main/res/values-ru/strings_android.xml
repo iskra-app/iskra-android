@@ -59,4 +59,6 @@
     <string name="location_open_in_maps">Открыть в картах</string>
     <string name="map_attribution">Данные карты © участники OpenStreetMap, тайлы OpenFreeMap</string>
     <string name="sign_in_server_address_placeholder">Адрес сервера</string>
+    <string name="location_cancel">Отмена</string>
+    <string name="poll_cancel">Отмена</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Core/Sources/IskraCore/Resources/zh-Hans.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Core/Sources/IskraCore/Resources/zh-Hans.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="device_generic">Iskra</string>
@@ -77,6 +77,7 @@
     <string name="account_new_key_failed">新代码没有创建成功。旧代码仍然有效。</string>
     <string name="account_restore_failed">代码不对。请检查是否完整复制，包括空格。</string>
     <string name="account_stale_code_failed">代码格式正确，但和这个账户对不上。重新生成恢复代码后，之前的代码就永久失效了。</string>
+    <string name="account_browser_needs_direct">此操作需要浏览器直接连接。要继续，请关闭网桥。</string>
     <string name="account_start_over_failed">没能重新开始。请再试一次，目前一切照旧。</string>
     <string name="account_block_failed">没能屏蔽。请再试一次。</string>
     <string name="account_unblock_failed">没能取消屏蔽。请再试一次。</string>

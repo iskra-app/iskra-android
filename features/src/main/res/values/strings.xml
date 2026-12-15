@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Sources/IskraFeatures/Resources/en.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Sources/IskraFeatures/Resources/en.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="account_settings">Settings</string>
@@ -35,6 +35,7 @@
     <string name="room_no_room_selected_title">Pick a chat</string>
     <string name="problem_ok">OK</string>
     <string name="room_send">Send</string>
+    <string name="room_save_edit">Save</string>
     <string name="room_send_failed_title">Message not sent</string>
     <string name="room_list_empty_message">When someone messages you, it’ll show up here.</string>
     <string name="room_list_empty_title">No chats yet</string>
@@ -85,6 +86,9 @@
     <string name="settings_media">Photos &amp; videos</string>
     <string name="media_title">Photos &amp; videos</string>
     <string name="media_strip_metadata">Send without metadata</string>
+    <string name="media_strip_metadata_help_on">Photos and videos leave without the place, camera model and date.</string>
+    <string name="media_strip_metadata_help_off">Careful: photos and videos will carry the place, camera model and date they were taken with.</string>
+    <string name="media_compress_help">Smaller files send faster and use less data, with a little less detail.</string>
     <string name="media_compress">Compress photos and videos</string>
     <string name="media_compression">Compression</string>
     <string name="media_compression_strong">Strong (540p)</string>
@@ -110,7 +114,7 @@
     <string name="connection_relays">Relays</string>
     <string name="connection_relays_prompt">wss://relay.snort.social, wss://nostr.wine</string>
     <string name="connection_relays_footer">This is where the app and the bridge find each other. A request goes out to all of them at once and the answer comes back from whichever was quickest, so one is too few. Leave it empty for the default three.</string>
-    <string name="connection_my_key">This device\'s key</string>
+    <string name="connection_my_key">This device’s key</string>
     <string name="connection_my_key_footer">If the bridge is a closed one, add this key to its ALLOWED_PUBKEYS — otherwise it will not hear you at all.</string>
     <string name="connection_copy">Copy</string>
     <string name="connection_copied">Copied</string>
@@ -134,17 +138,18 @@
     <string name="connection_sees">What the bridge sees</string>
     <string name="connection_sees_body">Only which server you connect to, when, and how many bytes. The app encrypts the connection to the server itself, so your token, your rooms and your messages are hidden from the bridge, even in unencrypted chats. Your IP address is seen by the relays, not the bridge.</string>
     <string name="settings_lock">App Lock</string>
-    <string name="settings_lock_enable">Require Face ID or passcode</string>
+    <string name="settings_lock_enable">Require device passcode</string>
     <string name="settings_lock_timeout">Ask</string>
     <string name="settings_lock_explanation">The app will ask for Face ID, Touch ID, or your device passcode when you come back.</string>
     <string name="settings_lock_unavailable">Set a device passcode first.</string>
+    <string name="settings_offline_footer">Without a network this can’t be changed: the app can’t reach the server.</string>
     <string name="settings_lock_timeout_immediately">Immediately</string>
     <string name="settings_lock_timeout_after_minute">After 1 minute</string>
     <string name="settings_lock_timeout_after_five_minutes">After 5 minutes</string>
     <string name="lock_title">Iskra is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_reason">Unlock Iskra</string>
-    <string name="settings_blocked">Blocked Users</string>
+    <string name="settings_blocked">Blocked users</string>
     <string name="settings_blocked_empty_title">Nobody is blocked</string>
     <string name="settings_blocked_empty_message">People you block show up here. You won’t see their messages.</string>
     <string name="settings_unblock">Unblock</string>
@@ -203,8 +208,6 @@
     <string name="sign_in_problem_storage_unavailable">Iskra couldn’t set up secure storage on this device, so it can’t sign you in safely.</string>
     <string name="sign_in_problem_unreachable">Something went wrong reaching that address. Check your connection and try again.</string>
     <string name="sign_in_problem_bridge_unavailable">The bridge didn’t come up, and Iskra won’t go direct while the bridge is on. Check the bridge address and relays in Connection settings.</string>
-    <string name="sign_in_bridge_offer">If a direct connection doesn’t work, try going through a bridge.</string>
-    <string name="sign_in_try_through_bridge">Turn on the bridge and try again</string>
     <string name="sign_in_problem_unsupported_method">That service uses a way of signing in that Iskra doesn’t support yet.</string>
     <string name="session_offline_title">No connection</string>
     <string name="session_offline_message">Your conversations are on this device. We can’t reach the server right now, so check your network.</string>
@@ -220,8 +223,26 @@
     <string name="sign_in_username">Username</string>
     <string name="sign_in_where_is_account">Where’s your account?</string>
     <string name="sign_in_where_is_account_help">Type the address of the server where your account is, or where you’d like to create one.</string>
+    <string name="sign_in_address_help">Enter your server address or Matrix ID, for example @anna:example.org.</string>
+    <string name="sign_in_where_to_register">Where would you like to create your account?</string>
+    <string name="sign_in_registration_help">Enter a server address or choose one from the list.</string>
+    <string name="sign_in_server_address">Server address</string>
+    <string name="sign_in_register_on">New account on %s</string>
+    <string name="sign_in_registration_code">Invitation code</string>
+    <string name="sign_in_problem_name_taken">That username is taken. Choose another one.</string>
+    <string name="sign_in_problem_registration_rejected">The server declined registration. Check your username and password.</string>
+    <string name="sign_in_problem_code_required">You need an invitation code to register. Ask the server administrator for one.</string>
+    <string name="sign_in_problem_invalid_code">The invitation code didn’t work. Check it and try again.</string>
+    <string name="sign_in_problem_registration_closed">Registration is closed on this server. Choose another server.</string>
+    <string name="sign_in_problem_registration_check">Iskra can’t complete the check this server requires yet. Try registering on its website or choose another server.</string>
+    <string name="sign_in_problem_account_created">Your account was created. Automatic sign-in failed. Sign in with your new password.</string>
+    <string name="sign_in_problem_registration_incomplete">Registration didn’t finish. Try again.</string>
+    <string name="sign_in_problem_browser_needs_direct">This server opens a page in your browser. To continue, go back to the first screen and turn off the bridge in the top-right menu.</string>
     <string name="room_attach_photo">Photo or video</string>
     <string name="room_attach_file">File</string>
+    <string name="room_attach_back">Back</string>
+    <string name="room_attach_all_photos">All Photos</string>
+    <string name="room_attach_add_photos">Add (%d)</string>
     <string name="room_paste_image">Paste photo or video</string>
     <string name="room_attached_photo">Photo for the message</string>
     <string name="room_attached_video">Video for the message</string>
@@ -305,6 +326,7 @@
     <string name="message_report_submit">Send</string>
     <string name="message_report_cancel">Cancel</string>
     <string name="message_media_close">Close</string>
+    <string name="message_media_controls">Show or hide controls</string>
     <string name="message_media_load_failed">The video would not load</string>
     <string name="video_note_flip_camera">Flip camera</string>
     <string name="message_edited">edited</string>
@@ -354,7 +376,6 @@
     <string name="stickers_remove">Remove from my stickers</string>
     <string name="location_title">Location</string>
     <string name="location_send">Send</string>
-    <string name="location_cancel">Cancel</string>
     <string name="location_my_location">My location</string>
     <string name="location_attach">Location</string>
     <string name="message_spoken_sent_location">a location</string>
@@ -380,7 +401,6 @@
     <string name="poll_anonymous">Results only when it ends</string>
     <string name="poll_anonymous_footer">While the poll is open, nobody sees how the others voted. Only you can end it.</string>
     <string name="poll_send">Send</string>
-    <string name="poll_cancel">Cancel</string>
     <string name="poll_chosen">your answer</string>
     <string name="message_spoken_sent_poll">a poll, %s</string>
     <string name="room_manage_name_placeholder">Chat name</string>
@@ -446,7 +466,7 @@
     <string name="room_list_new_retry">Try again</string>
     <string name="room_list_new_join">Join</string>
     <string name="room_list_new_address_placeholder">#room:server</string>
-    <string name="room_list_new_address_help">A room address looks like #name:server. Its ID works too — it starts with “!”.</string>
+    <string name="room_list_new_address_help">A room address looks like #name:server. Its ID works too: it starts with “!”.</string>
     <string name="room_list_swipe_mark_read">Read</string>
     <string name="room_list_swipe_mark_unread">Unread</string>
     <string name="room_list_swipe_pin">Pin</string>
@@ -472,13 +492,14 @@
     <string name="room_manage_alerts_mentions">Mentions only</string>
     <string name="room_manage_alerts_muted">Off</string>
     <string name="account_name_placeholder">Your name</string>
+    <string name="account_save">Save</string>
     <string name="account_edit">Edit</string>
     <string name="account_edit_title">Your profile</string>
     <string name="account_name_header">Name</string>
     <string name="account_edit_offline">Your profile can’t be changed offline, because the app can’t reach the server.</string>
     <string name="account_name_change_notice">Everyone you chat with will hear about a new name: a note appears in every chat you share.</string>
-    <string name="account_username_header">Username</string>
-    <string name="account_username_fixed">Your username is chosen once, when the account is created. It can’t be changed, here or anywhere else.</string>
+    <string name="account_username_header">Matrix ID</string>
+    <string name="account_username_fixed">Your Matrix ID is chosen once, when the account is created. It can’t be changed, here or anywhere else.</string>
     <string name="picture_edit">Change picture</string>
     <string name="picture_change">Change</string>
     <string name="picture_remove">Remove</string>
@@ -495,7 +516,7 @@
     <string name="room_tabs_video_notes">Video notes</string>
     <string name="room_tabs_files">Files</string>
     <string name="room_tabs_links">Links</string>
-    <string name="room_tabs_label">What\'s in here</string>
+    <string name="room_tabs_label">What’s in here</string>
     <string name="room_local_name_header">Name on this device</string>
     <string name="room_local_name_help">Only you see this name, and only on this device. The other person is never told, your other devices keep the name they already had, and signing out forgets it.</string>
     <string name="room_local_name_reset">Restore “%s”</string>
@@ -516,12 +537,15 @@
     <string name="encryption_copy_key">Copy the code</string>
     <string name="encryption_key_copied">Copied</string>
     <string name="encryption_saved">I’ve saved the code</string>
-    <string name="encryption_device_unverified">New device</string>
+    <string name="encryption_device_unverified">Device not verified</string>
     <string name="room_unread_messages">Unread messages</string>
     <string name="room_list_invite_from">%s invites you</string>
     <string name="room_list_invite_unattributed">You have been invited</string>
     <string name="room_list_invite_accept">Join</string>
     <string name="room_list_invite_decline">Decline</string>
+    <string name="room_list_invite_confirm_title">Join this chat?</string>
+    <string name="room_list_invite_confirm_from">Invitation from %s. People in the chat will see your Matrix ID.</string>
+    <string name="room_list_invite_confirm_unknown">It isn’t known who invited you. People in the chat will see your Matrix ID.</string>
     <string name="room_typing">typing…</string>
     <string name="room_typing_by">%s is typing…</string>
     <string name="room_scroll_to_bottom">Go to the latest message</string>
@@ -543,10 +567,10 @@
     <string name="verification_why">Until this device is verified, your account has no way to know it is really you, and your older conversations will not come through to it. You can verify it from a phone or computer where you are already signed in.</string>
     <string name="verification_waiting_title">Look at your other device</string>
     <string name="verification_waiting_message">The app on your other device has to be open right now, or the request will not reach it.</string>
-    <string name="verification_asked_message">This device has just signed in to your account and is asking you to verify it. If that was you, agree and then compare the emoji. If it wasn\'t, refuse: somebody else knows your password.</string>
+    <string name="verification_asked_message">This device has just signed in to your account and is asking you to verify it. If that was you, agree and then compare the emoji. If it wasn’t, refuse: somebody else knows your password.</string>
     <string name="verification_unnamed_device">An unnamed device</string>
-    <string name="verification_mine">It\'s me</string>
-    <string name="verification_not_mine">It isn\'t me</string>
+    <string name="verification_mine">It’s me</string>
+    <string name="verification_not_mine">It isn’t me</string>
     <string name="verification_negotiating_title">One moment</string>
     <string name="verification_negotiating_message">The two devices are working it out between them. The emoji are about to appear on both screens.</string>
     <string name="verification_compare">Your other device is showing the same seven emoji. Check that they match and that they are in the same order.</string>
@@ -555,11 +579,11 @@
     <string name="verification_done_title">This device is verified</string>
     <string name="verification_done_message">Your account trusts this device now. Your older conversations will appear here on their own.</string>
     <string name="verification_declined_title">Verification stopped</string>
-    <string name="verification_declined_message">If the emoji really did not match, do not trust this connection, and try again. It may also be that you simply started the verification twice.</string>
+    <string name="verification_declined_message">If the emoji really did not match, do not trust this connection, and try again. It may also be that you started the verification twice.</string>
     <string name="verification_refused_title">You said no</string>
-    <string name="verification_refused_message">That device was given no access to your conversations. But if the sign-in wasn\'t yours, then somebody else knows your password, and it needs changing right now.</string>
+    <string name="verification_refused_message">That device was given no access to your conversations. But if the sign-in wasn’t yours, then somebody else knows your password, and it needs changing right now.</string>
     <string name="verification_refused_end_session">End this session</string>
-    <string name="verification_failed_title">That didn\'t work</string>
+    <string name="verification_failed_title">That didn’t work</string>
     <string name="verification_failed_message">The verification did not finish. Try again.</string>
     <string name="verification_close">Close</string>
     <string name="verification_sign_in_title">Account sign-in</string>
@@ -569,7 +593,7 @@
     <string name="recovery_new_title">Create a new code?</string>
     <string name="recovery_new_message">The old code stops working immediately, and there is no getting it back. If you have it written down somewhere, that copy becomes useless.</string>
     <string name="recovery_new_confirm">Create a new code</string>
-    <string name="recovery_new_keep_old">Later — I’ll go and look for the old one</string>
+    <string name="recovery_new_keep_old">Later, I’ll look for the old one</string>
     <string name="recovery_approve_title">Did you approve it?</string>
     <string name="recovery_approve_message">The reset has to be approved on your server’s page. If you did that, carry on; your old messages are gone for good. If you changed your mind, nothing happens.</string>
     <string name="recovery_approve_confirm">Erase old messages for good</string>
@@ -651,16 +675,17 @@
     <string name="notifications_system_off">The system is blocking notifications</string>
     <string name="notifications_system_unknown">Permission hasn’t been asked for yet</string>
     <string name="notifications_open_system">Open Settings</string>
+    <string name="notifications_allow">Allow notifications</string>
     <string name="notifications_system_footer">While the system is blocking notifications, none of the rules below will fire.</string>
     <string name="notifications_failed">The notification settings couldn’t be read. The server isn’t answering, so try again later.</string>
     <string name="onboarding_slide_iskra_title">Iskra</string>
-    <string name="onboarding_slide_iskra_body">Conversations that belong to you and nobody else</string>
+    <string name="onboarding_slide_iskra_body">A Matrix client for iPhone, iPad and Mac</string>
     <string name="onboarding_slide_encryption_title">End-to-end encrypted by default</string>
-    <string name="onboarding_slide_encryption_body">Nobody but you and the person you are writing to can read it. Not even the CIA</string>
+    <string name="onboarding_slide_encryption_body">Only you and the person you are writing to can read the messages. Not even the CIA</string>
     <string name="onboarding_slide_decentralised_title">Decentralised</string>
     <string name="onboarding_slide_decentralised_body">Iskra runs on Matrix, an open protocol the community builds</string>
-    <string name="onboarding_slide_apple_way_title">Apple way</string>
-    <string name="onboarding_slide_apple_way_body">A native Swift app for every platform at once: it flies, and it leaves your battery alone</string>
+    <string name="onboarding_slide_apple_way_title">Made for Apple</string>
+    <string name="onboarding_slide_apple_way_body">A native Swift app for iPhone, iPad and Mac. It looks and behaves like any other app on the system</string>
     <string name="onboarding_slide_freedom_title">Your choice</string>
     <string name="onboarding_slide_freedom_body">Take a server that already exists, or run your own. Nobody locks you into one ecosystem</string>
     <string name="onboarding_slide_anonymous_title">Anonymous</string>
@@ -755,18 +780,18 @@
     <string name="sign_in_sign_in_to">Sign in to %s</string>
     <string name="sign_in_back">Back</string>
     <string name="sign_in_continue_in_browser">Continue in browser</string>
-    <string name="sign_in_browser_help">Your server\'s sign-in page opens, and everything there works as usual.</string>
+    <string name="sign_in_browser_help">Your server’s sign-in page opens, and everything there works as usual.</string>
     <string name="sign_in_password_help">The username and password of your account.</string>
-    <string name="sign_in_problem_no_registration">This server doesn\'t let you create an account from the app. Pick another server, or sign up on its website.</string>
+    <string name="sign_in_problem_no_registration">This server doesn’t let you create an account from the app. Pick another server, or sign up on its website.</string>
     <string name="profile_search">Search</string>
     <string name="profile_mute">Mute</string>
     <string name="profile_unmute">Unmute</string>
-    <string name="profile_block_user">Block User</string>
-    <string name="profile_unblock_user">Unblock User</string>
-    <string name="profile_blocked_notice">You blocked this user. Their new messages don\'t reach you.</string>
+    <string name="profile_block_user">Block user</string>
+    <string name="profile_unblock_user">Unblock user</string>
+    <string name="profile_blocked_notice">You blocked this user. Their new messages don’t reach you.</string>
     <string name="accounts_sign_out">Sign out</string>
     <string name="accounts_sign_out_title">Sign out of %s?</string>
-    <string name="accounts_sign_out_message">This account’s chats will be removed from this device. To read encrypted messages again, you’ll need your recovery key or another of your devices.</string>
+    <string name="accounts_sign_out_message">This account’s chats will be removed from this device. To read encrypted messages again, you’ll need your recovery code or another of your devices.</string>
     <string name="stickers_subscribe">Add to mine</string>
     <string name="stickers_settings_sheet_section">Sticker display</string>
     <string name="stickers_settings_built_in">Sparks</string>
@@ -839,7 +864,7 @@
     <string name="room_access_banned_footer">They can’t come into the chat, even if invited.</string>
     <string name="room_access_unban">Unblock</string>
     <string name="room_access_unban_question">Unblock %s?</string>
-    <string name="room_access_unban_help">They’ll be able to come in again. They won’t appear in the chat by themselves — invite them or send a link.</string>
+    <string name="room_access_unban_help">They’ll be able to come in again. They won’t appear in the chat by themselves: invite them or send a link.</string>
     <string name="message_menu_select">Select</string>
     <string name="message_selection_count">Selected: %d</string>
     <string name="message_selection_cancel">Cancel</string>
@@ -890,6 +915,7 @@
     <string name="beta_homeserver_help">The address the app really talks to, found from the account’s name. It is not necessarily what was typed at sign-in. A bridge doesn’t change it; it only carries the connection.</string>
     <string name="beta_shows_all_events">All events in chats</string>
     <string name="beta_shows_all_events_help">Chats also show the events the app normally leaves out (permissions, join rules, calls, picture changes, anything that failed to parse) as a grey line with the type and the sender.</string>
+    <string name="beta_rounded_font">Rounded font</string>
     <string name="beta_view_source">View JSON</string>
     <string name="beta_no_source">This message has no event on the server yet.</string>
     <string name="beta_demo_sign_in">Demo sign-in</string>
@@ -926,7 +952,7 @@
     <string name="photo_editor_crop">Crop</string>
     <string name="photo_editor_rotate">Rotate</string>
     <string name="photo_editor_text_prompt">Write something</string>
-    <string name="photo_editor_failed">Couldn’t save the changes — the photo is as it was</string>
+    <string name="photo_editor_failed">Couldn’t save the changes. The photo is as it was</string>
     <string name="photo_editor_ok">OK</string>
     <string name="photo_editor_white">White</string>
     <string name="photo_editor_black">Black</string>
@@ -938,6 +964,7 @@
     <string name="avatar_crop_zoom">Zoom</string>
     <string name="avatar_crop_cancel">Cancel</string>
     <string name="avatar_crop_done">Done</string>
+    <string name="devices_list_load_failed">Couldn’t load the list of devices.</string>
     <plurals name="room_list_reactions">
         <item quantity="one">%d new reaction</item>
         <item quantity="other">%d new reactions</item>

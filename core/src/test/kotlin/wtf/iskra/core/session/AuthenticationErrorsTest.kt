@@ -28,4 +28,13 @@ class AuthenticationErrorsTest {
         assertFalse(AuthenticationService.isDeadToken(ClientException.MatrixApi(ErrorKind.Forbidden, "M_FORBIDDEN", "x", null)))
         assertFalse(AuthenticationService.isDeadToken(ClientException.Generic("x", null)))
     }
+
+    @Test
+    fun oauthAwarePreferenceOnlyAppliesToSsoAndRequiresAnAdvertisedPassword() {
+        val password = """{"type":"m.login.password"}"""
+        val sso = """{"type":"m.login.sso","oauth_aware_preferred":true}"""
+        assertFalse(legacyPasswordAllowed("""{"flows":[$password,$sso]}"""))
+        assertTrue(legacyPasswordAllowed("""{"flows":[$password,{"type":"m.login.sso"}]}"""))
+        assertFalse(legacyPasswordAllowed("""{"flows":[$sso]}"""))
+    }
 }

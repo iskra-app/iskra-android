@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Sources/IskraFeatures/Resources/zh-Hans.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Sources/IskraFeatures/Resources/zh-Hans.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="account_settings">设置</string>
@@ -35,6 +35,7 @@
     <string name="room_no_room_selected_title">选择一个聊天</string>
     <string name="problem_ok">知道了</string>
     <string name="room_send">发送</string>
+    <string name="room_save_edit">保存</string>
     <string name="room_send_failed_title">消息未发送</string>
     <string name="room_list_empty_message">有人给您发消息时，对话会出现在这里。</string>
     <string name="room_list_empty_title">还没有聊天</string>
@@ -85,6 +86,9 @@
     <string name="settings_media">照片和视频</string>
     <string name="media_title">照片和视频</string>
     <string name="media_strip_metadata">发送时去除元数据</string>
+    <string name="media_strip_metadata_help_on">发送的照片和视频不带拍摄地点、相机型号和日期。</string>
+    <string name="media_strip_metadata_help_off">请注意：照片和视频会带上拍摄地点、相机型号和日期。</string>
+    <string name="media_compress_help">文件更小，发送更快，也更省流量，细节会略有减少。</string>
     <string name="media_compress">压缩照片和视频</string>
     <string name="media_compression">压缩程度</string>
     <string name="media_compression_strong">强 (540p)</string>
@@ -134,10 +138,11 @@
     <string name="connection_sees">网桥能看到什么</string>
     <string name="connection_sees_body">只有您连接到哪个服务器、何时以及多少字节。与服务器的连接由应用自己加密，因此您的令牌、房间和消息，即使在未加密的聊天中，网桥都看不到。您的 IP 地址由中继看到，而不是网桥。</string>
     <string name="settings_lock">应用锁</string>
-    <string name="settings_lock_enable">要求 Face ID 或密码</string>
+    <string name="settings_lock_enable">要求输入设备密码</string>
     <string name="settings_lock_timeout">何时要求</string>
     <string name="settings_lock_explanation">您回到应用时，它会要求 Face ID、Touch ID 或设备密码。</string>
     <string name="settings_lock_unavailable">请先设置设备密码。</string>
+    <string name="settings_offline_footer">没有网络时无法修改，应用联系不上服务器。</string>
     <string name="settings_lock_timeout_immediately">立即</string>
     <string name="settings_lock_timeout_after_minute">1 分钟后</string>
     <string name="settings_lock_timeout_after_five_minutes">5 分钟后</string>
@@ -203,8 +208,6 @@
     <string name="sign_in_problem_storage_unavailable">Iskra 无法在这台设备上准备安全存储，因此无法安全地登录。</string>
     <string name="sign_in_problem_unreachable">无法连接到这个地址。请检查网络后再试一次。</string>
     <string name="sign_in_problem_bridge_unavailable">网桥没有启动，而在网桥开启时，Iskra 不会直接连接。请在连接设置中检查网桥地址和中继。</string>
-    <string name="sign_in_bridge_offer">如果无法直接连接，请尝试通过网桥连接。</string>
-    <string name="sign_in_try_through_bridge">开启网桥并重试</string>
     <string name="sign_in_problem_unsupported_method">该服务使用的登录方式 Iskra 暂不支持。</string>
     <string name="session_offline_title">无连接</string>
     <string name="session_offline_message">您的对话在这台设备上。暂时连不上服务器，请检查网络。</string>
@@ -220,8 +223,26 @@
     <string name="sign_in_username">用户名</string>
     <string name="sign_in_where_is_account">您的账户在哪里？</string>
     <string name="sign_in_where_is_account_help">请输入您账户所在的服务器地址，或您想创建账户的服务器地址。</string>
+    <string name="sign_in_address_help">请输入服务器地址或您的 Matrix ID，例如 @anna:example.org。</string>
+    <string name="sign_in_where_to_register">您想在哪个服务器上创建账号？</string>
+    <string name="sign_in_registration_help">请输入服务器地址，或从列表中选择一个服务器。</string>
+    <string name="sign_in_server_address">服务器地址</string>
+    <string name="sign_in_register_on">在 %s 上创建账号</string>
+    <string name="sign_in_registration_code">邀请码</string>
+    <string name="sign_in_problem_name_taken">此用户名已被使用。请选择其他用户名。</string>
+    <string name="sign_in_problem_registration_rejected">服务器拒绝了注册请求。请检查您的用户名和密码。</string>
+    <string name="sign_in_problem_code_required">注册需要邀请码。请联系服务器管理员获取。</string>
+    <string name="sign_in_problem_invalid_code">邀请码无效。请检查后重试。</string>
+    <string name="sign_in_problem_registration_closed">此服务器已关闭注册。请选择其他服务器。</string>
+    <string name="sign_in_problem_registration_check">Iskra 暂不支持此服务器要求的验证方式。请尝试在服务器网站上注册，或选择其他服务器。</string>
+    <string name="sign_in_problem_account_created">账号已创建。自动登录失败，请使用新密码登录。</string>
+    <string name="sign_in_problem_registration_incomplete">注册未完成。请重试。</string>
+    <string name="sign_in_problem_browser_needs_direct">服务器会在浏览器中打开页面。要继续，请返回第一个界面，在右上角的菜单中关闭网桥。</string>
     <string name="room_attach_photo">照片或视频</string>
     <string name="room_attach_file">文件</string>
+    <string name="room_attach_back">返回</string>
+    <string name="room_attach_all_photos">所有照片</string>
+    <string name="room_attach_add_photos">添加(%d)</string>
     <string name="room_paste_image">粘贴照片或视频</string>
     <string name="room_attached_photo">随消息发送的照片</string>
     <string name="room_attached_video">随消息发送的视频</string>
@@ -305,6 +326,7 @@
     <string name="message_report_submit">发送</string>
     <string name="message_report_cancel">取消</string>
     <string name="message_media_close">关闭</string>
+    <string name="message_media_controls">显示或隐藏控件</string>
     <string name="message_media_load_failed">视频没有加载出来</string>
     <string name="video_note_flip_camera">翻转摄像头</string>
     <string name="message_edited">已编辑</string>
@@ -354,7 +376,6 @@
     <string name="stickers_remove">从我的贴纸中移除</string>
     <string name="location_title">位置</string>
     <string name="location_send">发送</string>
-    <string name="location_cancel">取消</string>
     <string name="location_my_location">我的位置</string>
     <string name="location_attach">位置</string>
     <string name="message_spoken_sent_location">一个位置</string>
@@ -380,7 +401,6 @@
     <string name="poll_anonymous">结束后才公布结果</string>
     <string name="poll_anonymous_footer">投票进行期间，谁都看不到别人投了什么。只有您可以结束它。</string>
     <string name="poll_send">发送</string>
-    <string name="poll_cancel">取消</string>
     <string name="poll_chosen">您的选择</string>
     <string name="message_spoken_sent_poll">投票“%s”</string>
     <string name="room_manage_name_placeholder">聊天名称</string>
@@ -446,7 +466,7 @@
     <string name="room_list_new_retry">再试一次</string>
     <string name="room_list_new_join">加入</string>
     <string name="room_list_new_address_placeholder">#房间:服务器</string>
-    <string name="room_list_new_address_help">房间地址的格式是 #名称:服务器。也可以用房间 ID——它以“!”开头。</string>
+    <string name="room_list_new_address_help">房间地址的格式是 #名称:服务器。也可以用房间 ID，它以“!”开头。</string>
     <string name="room_list_swipe_mark_read">已读</string>
     <string name="room_list_swipe_mark_unread">未读</string>
     <string name="room_list_swipe_pin">置顶</string>
@@ -472,13 +492,14 @@
     <string name="room_manage_alerts_mentions">仅提及</string>
     <string name="room_manage_alerts_muted">关闭</string>
     <string name="account_name_placeholder">您的名字</string>
+    <string name="account_save">保存</string>
     <string name="account_edit">编辑</string>
     <string name="account_edit_title">您的个人资料</string>
     <string name="account_name_header">名字</string>
     <string name="account_edit_offline">没有网络时无法修改个人资料，应用联系不上服务器。</string>
     <string name="account_name_change_notice">改名后，所有和您聊天的人都会知道，每个共同聊天里都会出现一条提示。</string>
-    <string name="account_username_header">用户名</string>
-    <string name="account_username_fixed">用户名只在注册时选择一次，之后无法更改，这里不行，别处也不行。</string>
+    <string name="account_username_header">Matrix ID</string>
+    <string name="account_username_fixed">Matrix ID 只在注册时选择一次，之后无法更改，这里不行，别处也不行。</string>
     <string name="picture_edit">更换照片</string>
     <string name="picture_change">更换</string>
     <string name="picture_remove">移除</string>
@@ -516,12 +537,15 @@
     <string name="encryption_copy_key">拷贝代码</string>
     <string name="encryption_key_copied">已拷贝</string>
     <string name="encryption_saved">我已保存代码</string>
-    <string name="encryption_device_unverified">新设备</string>
+    <string name="encryption_device_unverified">设备未确认</string>
     <string name="room_unread_messages">未读消息</string>
     <string name="room_list_invite_from">%s 邀请您</string>
     <string name="room_list_invite_unattributed">您收到了邀请</string>
     <string name="room_list_invite_accept">加入</string>
     <string name="room_list_invite_decline">拒绝</string>
+    <string name="room_list_invite_confirm_title">加入此聊天?</string>
+    <string name="room_list_invite_confirm_from">来自 %s 的邀请。聊天成员将看到您的 Matrix ID。</string>
+    <string name="room_list_invite_confirm_unknown">不知道是谁邀请了您。聊天成员将看到您的 Matrix ID。</string>
     <string name="room_typing">正在输入…</string>
     <string name="room_typing_by">%s 正在输入…</string>
     <string name="room_scroll_to_bottom">跳到最新消息</string>
@@ -555,7 +579,7 @@
     <string name="verification_done_title">这台设备已确认</string>
     <string name="verification_done_message">您的账户现在信任这台设备了。旧的对话会自动出现在这里。</string>
     <string name="verification_declined_title">确认已中止</string>
-    <string name="verification_declined_message">如果表情符号确实不一致，请不要信任这个连接，并再试一次。也可能只是您启动了两次确认。</string>
+    <string name="verification_declined_message">如果表情符号确实不一致，请不要信任这个连接，并再试一次。也可能是您启动了两次确认。</string>
     <string name="verification_refused_title">您拒绝了</string>
     <string name="verification_refused_message">那台设备没有获得访问您对话的权限。但如果登录的不是您，说明别人知道您的密码，需要立刻更改。</string>
     <string name="verification_refused_end_session">结束这个会话</string>
@@ -569,7 +593,7 @@
     <string name="recovery_new_title">创建新代码？</string>
     <string name="recovery_new_message">旧代码会立即失效，且无法找回。如果您把它记在了某处，那份记录就没用了。</string>
     <string name="recovery_new_confirm">创建新代码</string>
-    <string name="recovery_new_keep_old">以后再说——我去找找旧的</string>
+    <string name="recovery_new_keep_old">以后再说，我去找找旧的</string>
     <string name="recovery_approve_title">您批准了吗？</string>
     <string name="recovery_approve_message">重置需要在服务器页面上批准。如果您已经批准，请继续，旧消息将永久丢失。如果您改主意了，什么都不会发生。</string>
     <string name="recovery_approve_confirm">永久清除旧消息</string>
@@ -651,16 +675,17 @@
     <string name="notifications_system_off">系统阻止了通知</string>
     <string name="notifications_system_unknown">尚未请求权限</string>
     <string name="notifications_open_system">打开设置</string>
+    <string name="notifications_allow">允许通知</string>
     <string name="notifications_system_footer">系统阻止通知期间，下面的规则都不会生效。</string>
     <string name="notifications_failed">没能读取通知设置。服务器没有响应，请稍后再试。</string>
     <string name="onboarding_slide_iskra_title">Iskra</string>
-    <string name="onboarding_slide_iskra_body">只属于您的对话</string>
+    <string name="onboarding_slide_iskra_body">适用于 iPhone、iPad 和 Mac 的 Matrix 客户端</string>
     <string name="onboarding_slide_encryption_title">默认端到端加密</string>
-    <string name="onboarding_slide_encryption_body">除了您和对方，没人能读。连 CIA 也不行</string>
+    <string name="onboarding_slide_encryption_body">只有您和对方能读到这段对话。连 CIA 也不行</string>
     <string name="onboarding_slide_decentralised_title">去中心化</string>
     <string name="onboarding_slide_decentralised_body">Iskra 基于社区共建的开放协议 Matrix</string>
-    <string name="onboarding_slide_apple_way_title">Apple way</string>
-    <string name="onboarding_slide_apple_way_body">一款同时面向所有平台的原生 Swift 应用：飞快，而且不费电</string>
+    <string name="onboarding_slide_apple_way_title">为 Apple 而生</string>
+    <string name="onboarding_slide_apple_way_body">面向 iPhone、iPad 和 Mac 的原生 Swift 应用。外观和使用感受与系统里的其他应用一致</string>
     <string name="onboarding_slide_freedom_title">由您选择</string>
     <string name="onboarding_slide_freedom_body">用现成的服务器，或者自己搭一个。没人把您锁在一个生态里</string>
     <string name="onboarding_slide_anonymous_title">匿名</string>
@@ -766,7 +791,7 @@
     <string name="profile_blocked_notice">您已屏蔽此用户，其新消息不会送达您。</string>
     <string name="accounts_sign_out">退出登录</string>
     <string name="accounts_sign_out_title">退出 %s？</string>
-    <string name="accounts_sign_out_message">这个账号的聊天将从此设备上删除。要再次阅读加密消息，需要您的恢复密钥或您的其他设备。</string>
+    <string name="accounts_sign_out_message">这个账号的聊天将从此设备上删除。要再次阅读加密消息，需要您的恢复代码或您的其他设备。</string>
     <string name="stickers_subscribe">添加</string>
     <string name="stickers_settings_sheet_section">贴纸显示</string>
     <string name="stickers_settings_built_in">小火花</string>
@@ -839,7 +864,7 @@
     <string name="room_access_banned_footer">即使被邀请，他们也无法进入这个聊天。</string>
     <string name="room_access_unban">解除封禁</string>
     <string name="room_access_unban_question">解除对 %s 的封禁？</string>
-    <string name="room_access_unban_help">对方可以再次加入，但不会自动出现在聊天中——请邀请对方或发送链接。</string>
+    <string name="room_access_unban_help">对方可以再次加入，但不会自动出现在聊天中。请邀请对方或发送链接。</string>
     <string name="message_menu_select">选择</string>
     <string name="message_selection_count">已选 %d 条</string>
     <string name="message_selection_cancel">取消</string>
@@ -890,6 +915,7 @@
     <string name="beta_homeserver_help">应用实际通信的地址，根据账号名称找到，不一定是登录时输入的那个。桥接不会改变它，只负责传输连接。</string>
     <string name="beta_shows_all_events">聊天中的所有事件</string>
     <string name="beta_shows_all_events_help">聊天中也会显示应用通常不显示的事件（权限、加入规则、通话、头像更改、无法解析的内容），以灰色行显示类型和发送者。</string>
+    <string name="beta_rounded_font">圆角字体</string>
     <string name="beta_view_source">查看 JSON</string>
     <string name="beta_no_source">这条消息在服务器上还没有事件。</string>
     <string name="beta_demo_sign_in">演示登录</string>
@@ -938,6 +964,7 @@
     <string name="avatar_crop_zoom">缩放</string>
     <string name="avatar_crop_cancel">取消</string>
     <string name="avatar_crop_done">完成</string>
+    <string name="devices_list_load_failed">无法加载设备列表。</string>
     <plurals name="room_list_reactions">
         <item quantity="other">%d 个新回应</item>
     </plurals>

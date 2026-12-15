@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@5ff03dbbe58a: Sources/IskraFeatures/Resources/ja.lproj/Localizable.strings.
+<!-- Сгенерировано scripts/sync-from-ios.sh из iskra@02a0aba32672: Sources/IskraFeatures/Resources/ja.lproj/Localizable.strings.
      Не править руками: строки правятся в iOS-репозитории и привозятся сюда. -->
 <resources>
     <string name="account_settings">設定</string>
@@ -35,6 +35,7 @@
     <string name="room_no_room_selected_title">チャットを選択</string>
     <string name="problem_ok">了解</string>
     <string name="room_send">送信</string>
+    <string name="room_save_edit">保存</string>
     <string name="room_send_failed_title">メッセージを送信できませんでした</string>
     <string name="room_list_empty_message">誰かからメッセージが届くと、ここに表示されます。</string>
     <string name="room_list_empty_title">チャットはまだありません</string>
@@ -85,6 +86,9 @@
     <string name="settings_media">写真とビデオ</string>
     <string name="media_title">写真とビデオ</string>
     <string name="media_strip_metadata">メタデータなしで送信</string>
+    <string name="media_strip_metadata_help_on">写真と動画は、撮影場所、カメラの機種、日付を消して送られます。</string>
+    <string name="media_strip_metadata_help_off">ご注意：写真と動画に、撮影場所、カメラの機種、日付がそのまま付きます。</string>
+    <string name="media_compress_help">ファイルが小さくなり、送信が速く、データ量も減ります。細部は少し粗くなります。</string>
     <string name="media_compress">写真とビデオを圧縮</string>
     <string name="media_compression">圧縮率</string>
     <string name="media_compression_strong">強 (540p)</string>
@@ -134,10 +138,11 @@
     <string name="connection_sees">ブリッジから見えるもの</string>
     <string name="connection_sees_body">見えるのは、どのサーバーにいつ接続し、何バイト送受信したかだけです。サーバーとの接続はアプリ自身が暗号化するため、トークン、ルーム、メッセージは、暗号化されていないチャットのものも含め、ブリッジからは見えません。IP アドレスを見るのはリレーで、ブリッジではありません。</string>
     <string name="settings_lock">アプリのロック</string>
-    <string name="settings_lock_enable">Face ID またはパスコードを要求</string>
+    <string name="settings_lock_enable">デバイスのパスコードを要求</string>
     <string name="settings_lock_timeout">要求するタイミング</string>
     <string name="settings_lock_explanation">戻ってきたときに、Face ID、Touch ID、またはデバイスのパスコードを求めます。</string>
     <string name="settings_lock_unavailable">先にデバイスのパスコードを設定してください。</string>
+    <string name="settings_offline_footer">オフラインでは変更できません。サーバーにつながらないためです。</string>
     <string name="settings_lock_timeout_immediately">すぐに</string>
     <string name="settings_lock_timeout_after_minute">1 分後</string>
     <string name="settings_lock_timeout_after_five_minutes">5 分後</string>
@@ -203,8 +208,6 @@
     <string name="sign_in_problem_storage_unavailable">Iskra はこのデバイスに安全な保存領域を用意できなかったため、安全にサインインできません。</string>
     <string name="sign_in_problem_unreachable">このアドレスに接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="sign_in_problem_bridge_unavailable">ブリッジを起動できませんでした。ブリッジがオンの間、Iskra は直接接続しません。接続設定でブリッジのアドレスとリレーを確認してください。</string>
-    <string name="sign_in_bridge_offer">直接つながらない場合は、ブリッジ経由をお試しください。</string>
-    <string name="sign_in_try_through_bridge">ブリッジをオンにして再試行</string>
     <string name="sign_in_problem_unsupported_method">このサービスは、Iskra がまだ対応していないサインイン方法を使っています。</string>
     <string name="session_offline_title">接続がありません</string>
     <string name="session_offline_message">会話はこのデバイスにあります。今はサーバーにつながらないので、ネットワークを確認してください。</string>
@@ -220,8 +223,26 @@
     <string name="sign_in_username">ユーザー名</string>
     <string name="sign_in_where_is_account">アカウントはどこにありますか？</string>
     <string name="sign_in_where_is_account_help">アカウントがあるサーバー、またはアカウントを作りたいサーバーのアドレスを入力してください。</string>
+    <string name="sign_in_address_help">サーバーのアドレスか Matrix ID（例：@anna:example.org）を入力してください。</string>
+    <string name="sign_in_where_to_register">どこにアカウントを作成しますか？</string>
+    <string name="sign_in_registration_help">サーバーのアドレスを入力するか、リストから選んでください。</string>
+    <string name="sign_in_server_address">サーバーのアドレス</string>
+    <string name="sign_in_register_on">%s の新規アカウント</string>
+    <string name="sign_in_registration_code">招待コード</string>
+    <string name="sign_in_problem_name_taken">このユーザー名はすでに使われています。別の名前を選んでください。</string>
+    <string name="sign_in_problem_registration_rejected">サーバーが登録を拒否しました。ユーザー名とパスワードをご確認ください。</string>
+    <string name="sign_in_problem_code_required">登録には招待コードが必要です。サーバー管理者にお問い合わせください。</string>
+    <string name="sign_in_problem_invalid_code">招待コードが無効です。コードを確認して、もう一度お試しください。</string>
+    <string name="sign_in_problem_registration_closed">このサーバーでは登録を受け付けていません。別のサーバーを選んでください。</string>
+    <string name="sign_in_problem_registration_check">このサーバーで必要な認証には、Iskra はまだ対応していません。サーバーのサイトで登録するか、別のサーバーを選んでください。</string>
+    <string name="sign_in_problem_account_created">アカウントを作成しました。自動ログインに失敗しました。新しいパスワードでログインしてください。</string>
+    <string name="sign_in_problem_registration_incomplete">登録が完了しませんでした。もう一度お試しください。</string>
+    <string name="sign_in_problem_browser_needs_direct">サーバーはブラウザでページを開きます。続けるには最初の画面に戻り、右上のメニューでブリッジをオフにしてください。</string>
     <string name="room_attach_photo">写真またはビデオ</string>
     <string name="room_attach_file">ファイル</string>
+    <string name="room_attach_back">戻る</string>
+    <string name="room_attach_all_photos">すべての写真</string>
+    <string name="room_attach_add_photos">追加(%d)</string>
     <string name="room_paste_image">写真またはビデオをペースト</string>
     <string name="room_attached_photo">メッセージに添付する写真</string>
     <string name="room_attached_video">メッセージに添付するビデオ</string>
@@ -305,6 +326,7 @@
     <string name="message_report_submit">送信</string>
     <string name="message_report_cancel">キャンセル</string>
     <string name="message_media_close">閉じる</string>
+    <string name="message_media_controls">操作ボタンを表示または非表示</string>
     <string name="message_media_load_failed">ビデオを読み込めませんでした</string>
     <string name="video_note_flip_camera">カメラを切り替え</string>
     <string name="message_edited">編集済み</string>
@@ -354,7 +376,6 @@
     <string name="stickers_remove">マイステッカーから削除</string>
     <string name="location_title">位置情報</string>
     <string name="location_send">送信</string>
-    <string name="location_cancel">キャンセル</string>
     <string name="location_my_location">現在地</string>
     <string name="location_attach">位置情報</string>
     <string name="message_spoken_sent_location">位置情報</string>
@@ -380,7 +401,6 @@
     <string name="poll_anonymous">結果は終了後のみ</string>
     <string name="poll_anonymous_footer">投票中は、ほかの人の投票内容は誰にも見えません。終了できるのはあなただけです。</string>
     <string name="poll_send">送信</string>
-    <string name="poll_cancel">キャンセル</string>
     <string name="poll_chosen">あなたの回答</string>
     <string name="message_spoken_sent_poll">投票「%s」</string>
     <string name="room_manage_name_placeholder">チャット名</string>
@@ -472,13 +492,14 @@
     <string name="room_manage_alerts_mentions">メンションのみ</string>
     <string name="room_manage_alerts_muted">オフ</string>
     <string name="account_name_placeholder">あなたの名前</string>
+    <string name="account_save">保存</string>
     <string name="account_edit">編集</string>
     <string name="account_edit_title">プロフィール</string>
     <string name="account_name_header">名前</string>
     <string name="account_edit_offline">オフラインではプロフィールを変更できません。サーバーにつながらないためです。</string>
     <string name="account_name_change_notice">名前を変えると、やり取りしている全員に伝わります。共通のチャットそれぞれにお知らせが表示されます。</string>
-    <string name="account_username_header">ユーザー名</string>
-    <string name="account_username_fixed">ユーザー名はアカウント作成時に一度だけ決めるものです。ここでも、ほかのどこでも変更できません。</string>
+    <string name="account_username_header">Matrix ID</string>
+    <string name="account_username_fixed">Matrix ID はアカウント作成時に一度だけ決めるものです。ここでも、ほかのどこでも変更できません。</string>
     <string name="picture_edit">写真を変更</string>
     <string name="picture_change">変更</string>
     <string name="picture_remove">削除</string>
@@ -516,12 +537,15 @@
     <string name="encryption_copy_key">コードをコピー</string>
     <string name="encryption_key_copied">コピーしました</string>
     <string name="encryption_saved">コードを保存しました</string>
-    <string name="encryption_device_unverified">新しいデバイス</string>
+    <string name="encryption_device_unverified">デバイスは未承認</string>
     <string name="room_unread_messages">未読メッセージ</string>
     <string name="room_list_invite_from">%s からの招待</string>
     <string name="room_list_invite_unattributed">招待が届いています</string>
     <string name="room_list_invite_accept">参加</string>
     <string name="room_list_invite_decline">辞退</string>
+    <string name="room_list_invite_confirm_title">このチャットに参加しますか?</string>
+    <string name="room_list_invite_confirm_from">%s からの招待です。チャットの参加者にあなたの Matrix ID が表示されます。</string>
+    <string name="room_list_invite_confirm_unknown">誰から招待されたかわかりません。チャットの参加者にあなたの Matrix ID が表示されます。</string>
     <string name="room_typing">入力中…</string>
     <string name="room_typing_by">%s が入力中…</string>
     <string name="room_scroll_to_bottom">最新のメッセージへ</string>
@@ -555,7 +579,7 @@
     <string name="verification_done_title">このデバイスは承認されました</string>
     <string name="verification_done_message">アカウントはこのデバイスを信頼するようになりました。過去の会話は自動的にここに表示されます。</string>
     <string name="verification_declined_title">承認を中止しました</string>
-    <string name="verification_declined_message">絵文字が本当に一致しなかったなら、この接続は信頼せず、もう一度お試しください。単に承認を 2 回開始しただけかもしれません。</string>
+    <string name="verification_declined_message">絵文字が本当に一致しなかったなら、この接続は信頼せず、もう一度お試しください。承認を 2 回開始しただけかもしれません。</string>
     <string name="verification_refused_title">拒否しました</string>
     <string name="verification_refused_message">そのデバイスには会話へのアクセスは与えられていません。ただ、サインインしたのがあなたでないなら、誰かがパスワードを知っています。今すぐ変更してください。</string>
     <string name="verification_refused_end_session">このセッションを終了</string>
@@ -651,16 +675,17 @@
     <string name="notifications_system_off">システムが通知をブロックしています</string>
     <string name="notifications_system_unknown">まだ許可を求めていません</string>
     <string name="notifications_open_system">設定を開く</string>
+    <string name="notifications_allow">通知を許可</string>
     <string name="notifications_system_footer">システムが通知をブロックしているあいだは、下のルールはどれも働きません。</string>
     <string name="notifications_failed">通知の設定を読み込めませんでした。サーバーが応答していません。あとでもう一度お試しください。</string>
     <string name="onboarding_slide_iskra_title">Iskra</string>
-    <string name="onboarding_slide_iskra_body">あなただけのものになる会話</string>
+    <string name="onboarding_slide_iskra_body">iPhone、iPad、Mac 向けの Matrix クライアント</string>
     <string name="onboarding_slide_encryption_title">標準でエンドツーエンド暗号化</string>
-    <string name="onboarding_slide_encryption_body">読めるのはあなたと相手だけ。CIA にも読めません</string>
+    <string name="onboarding_slide_encryption_body">会話を読めるのは、あなたと相手だけ。CIA にも読めません</string>
     <string name="onboarding_slide_decentralised_title">分散型</string>
     <string name="onboarding_slide_decentralised_body">Iskra は、コミュニティが育てるオープンなプロトコル Matrix で動いています</string>
-    <string name="onboarding_slide_apple_way_title">Apple way</string>
-    <string name="onboarding_slide_apple_way_body">すべてのプラットフォーム向けのネイティブな Swift アプリ。サクサク動いて、バッテリーにもやさしい</string>
+    <string name="onboarding_slide_apple_way_title">Apple のために作られた</string>
+    <string name="onboarding_slide_apple_way_body">iPhone、iPad、Mac 向けのネイティブな Swift アプリ。ほかのシステムアプリと同じ見た目、同じ使い心地です</string>
     <string name="onboarding_slide_freedom_title">自由に選べる</string>
     <string name="onboarding_slide_freedom_body">既存のサーバーを使っても、自分で立ててもかまいません。ひとつのエコシステムに縛られることはありません</string>
     <string name="onboarding_slide_anonymous_title">匿名</string>
@@ -766,7 +791,7 @@
     <string name="profile_blocked_notice">このユーザーをブロックしています。新しいメッセージは届きません。</string>
     <string name="accounts_sign_out">サインアウト</string>
     <string name="accounts_sign_out_title">%s からサインアウトしますか？</string>
-    <string name="accounts_sign_out_message">このアカウントのチャットはこのデバイスから削除されます。暗号化されたメッセージをもう一度読むには、復元キーかほかのデバイスが必要です。</string>
+    <string name="accounts_sign_out_message">このアカウントのチャットはこのデバイスから削除されます。暗号化されたメッセージをもう一度読むには、復元コードかほかのデバイスが必要です。</string>
     <string name="stickers_subscribe">追加</string>
     <string name="stickers_settings_sheet_section">ステッカーの表示</string>
     <string name="stickers_settings_built_in">スパークス</string>
@@ -890,6 +915,7 @@
     <string name="beta_homeserver_help">アプリが実際に通信しているアドレスです。サインイン時に入力したものではなく、アカウント名から見つけたものです。ブリッジはこれを変えず、接続を運ぶだけです。</string>
     <string name="beta_shows_all_events">チャットのすべてのイベント</string>
     <string name="beta_shows_all_events_help">権限、参加ルール、通話、写真の変更、読み取れなかったものなど、普段は表示しないイベントも、種類と送信者を添えた灰色の行としてチャットに表示します。</string>
+    <string name="beta_rounded_font">丸みのある書体</string>
     <string name="beta_view_source">JSONを表示</string>
     <string name="beta_no_source">このメッセージにはまだサーバー上のイベントがありません。</string>
     <string name="beta_demo_sign_in">デモサインイン</string>
@@ -938,6 +964,7 @@
     <string name="avatar_crop_zoom">拡大率</string>
     <string name="avatar_crop_cancel">キャンセル</string>
     <string name="avatar_crop_done">完了</string>
+    <string name="devices_list_load_failed">デバイスの一覧を読み込めませんでした。</string>
     <plurals name="room_list_reactions">
         <item quantity="other">新しいリアクション %d 件</item>
     </plurals>
