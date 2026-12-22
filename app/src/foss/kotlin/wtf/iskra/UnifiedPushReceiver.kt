@@ -3,15 +3,16 @@ package wtf.iskra
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.BadParcelableException
+import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import wtf.iskra.core.notifications.PushPayload
-import wtf.iskra.core.notifications.PushTarget
 import wtf.iskra.core.support.Log
 import java.net.HttpURLConnection
-import java.net.URI
 import java.net.URL
 
 /**
@@ -21,34 +22,52 @@ import java.net.URL
  */
 class UnifiedPushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val token = intent.getStringExtra(FlavorPush.EXTRA_TOKEN)
-        if (!FlavorPush.isOurs(context, token)) return
-        val push = (context.applicationContext as IskraApplication).graph.push
+        val sender = if (Build.VERSION.SDK_INT >= 34) sentFromPackage else null
+        val work = try {
+            receive(context, intent, sender)
+        } catch (_: BadParcelableException) {
+            null
+        } ?: return
         val pending = goAsync()
         scope.launch {
             try {
-                when (intent.action) {
-                    ACTION_NEW_ENDPOINT -> {
-                        val endpoint = intent.getStringExtra(EXTRA_ENDPOINT) ?: return@launch
-                        FlavorPush.rememberEndpoint(context, endpoint)
-                        push.targetChanged(PushTarget(pushkey = endpoint, gateway = gateway(endpoint)))
-                    }
-                    ACTION_MESSAGE -> {
-                        val bytes = intent.getByteArrayExtra(EXTRA_BYTES) ?: intent.getStringExtra(EXTRA_MESSAGE)?.toByteArray()
-                        FlavorPush.acknowledge(context, token!!, intent.getStringExtra(FlavorPush.EXTRA_ID))
-                        val payload = bytes?.let { PushPayload.fromMatrixNotify(it.decodeToString()) } ?: return@launch
-                        push.handle(payload)
-                    }
-                    ACTION_UNREGISTERED -> {
-                        FlavorPush.rememberEndpoint(context, null)
-                        push.targetChanged(null)
-                    }
-                    ACTION_REGISTRATION_FAILED -> Log.error(Log.Category.PUSH, "the UnifiedPush distributor refused to register us")
-                }
+                work()
             } finally {
                 pending.finish()
             }
         }
+    }
+
+    /** Изменения регистрации идут в порядке получения. Сетевой ответ уже не меняет адрес. */
+    private fun receive(context: Context, intent: Intent, sender: String?): (suspend () -> Unit)? {
+        val token = intent.getStringExtra(FlavorPush.EXTRA_TOKEN) ?: return null
+        if (!FlavorPush.isOurs(context, token, sender)) return null
+        when (intent.action) {
+            ACTION_NEW_ENDPOINT -> {
+                val endpoint = intent.getStringExtra(EXTRA_ENDPOINT) ?: return null
+                val gateway = FlavorPush.rememberEndpoint(context, token, endpoint) ?: return null
+                FlavorPush.acknowledge(context, token, intent.getStringExtra(FlavorPush.EXTRA_ID))
+                return { if (FlavorPush.isOurs(context, token, sender)) checkGateway(gateway) }
+            }
+            ACTION_MESSAGE -> {
+                val bytes = intent.getByteArrayExtra(EXTRA_BYTES) ?: intent.getStringExtra(EXTRA_MESSAGE)?.toByteArray()
+                FlavorPush.acknowledge(context, token, intent.getStringExtra(FlavorPush.EXTRA_ID))
+                if (bytes == null) return null
+                return {
+                    val payload = PushPayload.fromMatrixNotify(bytes.decodeToString())
+                    if (payload != null && FlavorPush.isOurs(context, token, sender)) {
+                        (context.applicationContext as IskraApplication).graph.push.handle(payload)
+                    }
+                }
+            }
+            ACTION_UNREGISTERED -> FlavorPush.revoked(context, token, registrationFailed = false)
+            ACTION_REGISTRATION_FAILED -> {
+                if (FlavorPush.revoked(context, token, registrationFailed = true)) {
+                    Log.error(Log.Category.PUSH, "the UnifiedPush distributor refused to register us")
+                }
+            }
+        }
+        return null
     }
 
     /**
@@ -57,21 +76,22 @@ class UnifiedPushReceiver : BroadcastReceiver() {
      * не ответил — адрес всё равно этот: чужой общий шлюз узнал бы наш endpoint, а это хуже, чем
      * сказать в логе, что пуши могут не дойти.
      */
-    private fun gateway(endpoint: String): String {
-        val uri = URI(endpoint)
-        val gateway = URI(uri.scheme, null, uri.host, uri.port, MATRIX_GATEWAY_PATH, null, null).toString()
+    private fun checkGateway(gateway: String) {
         val confirmed = runCatching {
             val connection = URL(gateway).openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.useCaches = false
             connection.connectTimeout = DISCOVERY_TIMEOUT_MS
             connection.readTimeout = DISCOVERY_TIMEOUT_MS
             try {
-                connection.inputStream.use { it.readBytes().decodeToString() }.contains("\"matrix\"")
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return@runCatching false
+                val body = connection.inputStream.use { UnifiedPushConnection.gatewayDocument(it) } ?: return@runCatching false
+                JSONObject(body).optJSONObject("unifiedpush")?.optString("gateway") == "matrix"
             } finally {
                 connection.disconnect()
             }
         }.getOrDefault(false)
         if (!confirmed) Log.error(Log.Category.PUSH, "the distributor did not confirm a Matrix gateway; pushes may not arrive")
-        return gateway
     }
 
     private companion object {
@@ -84,7 +104,6 @@ class UnifiedPushReceiver : BroadcastReceiver() {
         const val EXTRA_ENDPOINT = "endpoint"
         const val EXTRA_BYTES = "bytesMessage"
         const val EXTRA_MESSAGE = "message"
-        const val MATRIX_GATEWAY_PATH = "/_matrix/push/v1/notify"
         const val DISCOVERY_TIMEOUT_MS = 5_000
     }
 }

@@ -1,11 +1,13 @@
 package wtf.iskra
 
+import android.app.BroadcastOptions
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
+import wtf.iskra.core.notifications.PushTarget
 import wtf.iskra.features.push.PushTransport
-import java.util.UUID
 
 /**
  * Пуши `foss` — UnifiedPush (docs/PROMPT.md, 10.2): телефону без сервисов Google пуши везёт приложение-
@@ -17,18 +19,21 @@ import java.util.UUID
  * NEW_ENDPOINT/MESSAGE/UNREGISTERED — от него в [UnifiedPushReceiver].
  */
 object FlavorPush : PushTransport {
+    @Synchronized
     override fun start(context: Context) {
-        val distributor = distributor(context)?.takeIf { installed(context, it) }
-            ?: distributors(context).firstOrNull()?.packageName
-            ?: return
-        register(context, distributor)
+        val available = distributors(context).map { it.packageName }
+        val selected = distributor(context)?.takeIf { it in available } ?: available.firstOrNull()
+        if (selected == null) stop(context) else register(context, selected)
     }
 
+    @Synchronized
     override fun stop(context: Context) {
-        val distributor = distributor(context) ?: return
-        val token = preferences(context).getString(TOKEN, null) ?: return
-        send(context, distributor, ACTION_UNREGISTER, token)
-        preferences(context).edit().remove(TOKEN).remove(DISTRIBUTOR).apply()
+        val previous = connection(context)
+        // Сначала отозвать доверие локально, даже если получателя уже нет на телефоне.
+        save(context, UnifiedPushConnection(null, null, null))
+        val distributor = previous.distributor ?: return
+        val token = previous.token ?: return
+        if (installed(context, distributor)) send(context, distributor, ACTION_UNREGISTER, token)
     }
 
     override fun state(context: Context): PushTransport.State = when {
@@ -48,34 +53,66 @@ object FlavorPush : PushTransport {
 
     override fun distributor(context: Context): String? = preferences(context).getString(DISTRIBUTOR, null)
 
+    @Synchronized
     override fun choose(context: Context, packageName: String) {
+        if (!installed(context, packageName)) return
         val previous = distributor(context)
         if (previous != null && previous != packageName) stop(context)
         register(context, packageName)
     }
 
     /** Адрес от дистрибьютора — только по нашему токену: остальное кто угодно мог прислать. */
-    internal fun isOurs(context: Context, token: String?): Boolean =
-        token != null && token == preferences(context).getString(TOKEN, null)
+    @Synchronized
+    internal fun isOurs(context: Context, token: String, sender: String?): Boolean =
+        connection(context).accepts(token, sender)
 
-    internal fun rememberEndpoint(context: Context, endpoint: String?) {
-        val edit = preferences(context).edit()
-        if (endpoint == null) edit.remove(ENDPOINT) else edit.putString(ENDPOINT, endpoint)
-        edit.apply()
+    @Synchronized
+    internal fun rememberEndpoint(context: Context, token: String, endpoint: String): String? {
+        val current = connection(context)
+        if (!current.accepts(token, null)) return null
+        val gateway = UnifiedPushConnection.gateway(endpoint) ?: return null
+        save(context, UnifiedPushConnection(current.distributor, token, endpoint))
+        return gateway
     }
 
+    @Synchronized
+    internal fun revoked(context: Context, token: String, registrationFailed: Boolean): Boolean {
+        val current = connection(context)
+        if (!current.accepts(token, null)) return false
+        val next = current.revoked(registrationFailed)
+        if (next === current) return false
+        save(context, next)
+        return true
+    }
+
+    @Synchronized
     internal fun acknowledge(context: Context, token: String, id: String?) {
-        val distributor = distributor(context) ?: return
-        if (id == null) return
-        context.sendBroadcast(Intent(ACTION_MESSAGE_ACK).setPackage(distributor).putExtra(EXTRA_TOKEN, token).putExtra(EXTRA_ID, id))
+        val current = connection(context)
+        if (id == null || id.toByteArray().size > 100 || !current.accepts(token, null)) return
+        val distributor = current.distributor ?: return
+        broadcast(context, Intent(ACTION_MESSAGE_ACK).setPackage(distributor).putExtra(EXTRA_TOKEN, token).putExtra(EXTRA_ID, id))
     }
 
     private fun register(context: Context, distributor: String) {
-        val stored = preferences(context)
-        // Токен — наш секрет соединения с дистрибьютором: по нему отличаются его сообщения от чужих.
-        val token = stored.getString(TOKEN, null) ?: UUID.randomUUID().toString()
-        stored.edit().putString(TOKEN, token).putString(DISTRIBUTOR, distributor).apply()
-        send(context, distributor, ACTION_REGISTER, token)
+        val next = connection(context).register(distributor)
+        save(context, next)
+        send(context, distributor, ACTION_REGISTER, checkNotNull(next.token))
+    }
+
+    private fun connection(context: Context) = with(preferences(context)) {
+        UnifiedPushConnection(getString(DISTRIBUTOR, null), getString(TOKEN, null), getString(ENDPOINT, null))
+    }
+
+    private fun save(context: Context, next: UnifiedPushConnection) {
+        preferences(context).edit()
+            .putString(DISTRIBUTOR, next.distributor)
+            .putString(TOKEN, next.token)
+            .putString(ENDPOINT, next.endpoint)
+            .apply()
+        val target = next.endpoint?.let { endpoint ->
+            UnifiedPushConnection.gateway(endpoint)?.let { PushTarget(endpoint, it) }
+        }
+        (context.applicationContext as IskraApplication).graph.push.targetChanged(target)
     }
 
     private fun send(context: Context, distributor: String, action: String, token: String) {
@@ -86,7 +123,17 @@ object FlavorPush : PushTransport {
             // AND_3: дистрибьютор узнаёт приложение по создателю этого интента, а не по словам в extras.
             .putExtra(EXTRA_PI, PendingIntent.getBroadcast(context, 0, Intent(PI_ACTION).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE))
             .putStringArrayListExtra(EXTRA_FEATURES, arrayListOf(FEATURE_BYTES_MESSAGE))
-        context.sendBroadcast(intent)
+        broadcast(context, intent)
+    }
+
+    /** Android 14 передаёт дистрибьютору подтверждённое системой имя нашего пакета. */
+    private fun broadcast(context: Context, intent: Intent) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            val options = BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle()
+            context.sendBroadcast(intent, null, options)
+        } else {
+            context.sendBroadcast(intent)
+        }
     }
 
     private fun installed(context: Context, packageName: String) = distributors(context).any { it.packageName == packageName }
