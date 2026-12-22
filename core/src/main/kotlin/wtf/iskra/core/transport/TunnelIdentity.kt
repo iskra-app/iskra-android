@@ -1,5 +1,6 @@
 package wtf.iskra.core.transport
 
+import wtf.iskra.core.security.SecretStorageException
 import wtf.iskra.core.security.SecretStoring
 import wtf.iskra.tunnel.generateSecretKey
 import wtf.iskra.tunnel.npub
@@ -20,12 +21,15 @@ import wtf.iskra.tunnel.publicKeyHex
  */
 class TunnelIdentity(private val secrets: SecretStoring) {
     /** Секретный ключ, 32 байта; созданный при первом вопросе. */
-    @Synchronized
-    fun secretKey(): ByteArray {
-        secrets.read(KEY)?.takeIf { it.size == 32 && runCatching { publicKeyHex(it) }.isSuccess }?.let { return it }
-        val fresh = generateSecretKey()
-        secrets.write(KEY, fresh)
-        return fresh
+    fun secretKey(): ByteArray = synchronized(initialization) {
+        val saved = secrets.read(KEY)
+        if (saved != null) {
+            if (saved.size != 32 || runCatching { publicKeyHex(saved) }.isFailure) {
+                throw SecretStorageException("повреждён ключ устройства для моста")
+            }
+            return@synchronized saved
+        }
+        generateSecretKey().also { secrets.write(KEY, it) }
     }
 
     /** Открытый ключ, hex. */
@@ -35,6 +39,8 @@ class TunnelIdentity(private val secrets: SecretStoring) {
     fun npub(): String = npub(publicKeyHex())
 
     private companion object {
+        // Разные экземпляры сервиса и обработчики пушей работают в одном процессе.
+        val initialization = Any()
         const val KEY = "nostr-secret"
     }
 }

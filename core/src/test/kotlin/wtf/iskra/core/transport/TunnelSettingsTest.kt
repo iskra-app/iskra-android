@@ -2,8 +2,13 @@ package wtf.iskra.core.transport
 
 import wtf.iskra.tunnel.BridgeAddress
 import wtf.iskra.tunnel.parseBridgeAddress
+import wtf.iskra.core.security.InMemorySecrets
+import wtf.iskra.core.security.SecretStorageException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -11,6 +16,28 @@ import kotlin.test.assertTrue
 
 /** Порт `TunnelSettingsTests`: что поля значат для соединения. */
 class TunnelSettingsTest {
+    @Test
+    fun concurrentFirstUseKeepsOneDeviceAddress() {
+        val secrets = InMemorySecrets()
+        val threads = Executors.newFixedThreadPool(4)
+        try {
+            val attempts = List(12) { threads.submit<String> { TunnelIdentity(secrets).npub() } }
+            val addresses = attempts.map { it.get(10, TimeUnit.SECONDS) }.toSet()
+            assertEquals(setOf(TunnelIdentity(secrets).npub()), addresses)
+        } finally {
+            threads.shutdownNow()
+        }
+    }
+
+    @Test
+    fun aDamagedDeviceIdentityIsNeverSilentlyReplaced() {
+        val secrets = InMemorySecrets()
+        val invalid = byteArrayOf(1, 2, 3)
+        secrets.write("nostr-secret", invalid)
+        assertFailsWith<SecretStorageException> { TunnelIdentity(secrets).secretKey() }
+        assertTrue(invalid.contentEquals(secrets.read("nostr-secret")))
+    }
+
     @Test
     fun relaysAreSplitOnCommasAndLines() {
         assertEquals(

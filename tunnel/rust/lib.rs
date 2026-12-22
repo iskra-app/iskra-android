@@ -381,6 +381,23 @@ pub fn verify_event(json: String) -> Option<String> {
     Some(event.id.to_hex())
 }
 
+// Та же погрешность часов, что у listener.rs на мосту. Фильтр подписки сам по себе
+// не гарантирует, что relay прислал событие для этого устройства и этого времени.
+const FRAME_CLOCK_SKEW_SECS: u64 = 120;
+
+fn matches_stream(
+    event: &Event,
+    kind: Kind,
+    peer: PublicKey,
+    recipient: PublicKey,
+    now: Timestamp,
+) -> bool {
+    event.kind == kind
+        && event.pubkey == peer
+        && event.created_at.as_secs().abs_diff(now.as_secs()) <= FRAME_CLOCK_SKEW_SECS
+        && event.tags.public_keys().any(|key| key == &recipient)
+}
+
 /// Кадры в события nostr и обратно, для одной пары ключей: этого устройства и моста.
 ///
 /// Конверсейшн-ключ NIP-44 — ECDH своего секрета и чужого открытого ключа, поэтому обе стороны
@@ -443,7 +460,13 @@ impl FrameSealer {
     /// события не стоит ни слова.
     pub fn open(&self, event_json: String) -> Option<Frame> {
         let event = Event::from_json(&event_json).ok()?;
-        if event.kind != self.incoming || event.pubkey != self.peer {
+        if !matches_stream(
+            &event,
+            self.incoming,
+            self.peer,
+            self.keys.public_key(),
+            Timestamp::now(),
+        ) {
             return None;
         }
         event.verify().ok()?;

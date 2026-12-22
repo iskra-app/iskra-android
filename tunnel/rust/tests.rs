@@ -49,6 +49,31 @@ fn the_event_is_the_one_the_bridge_listens_for() {
 }
 
 #[test]
+fn incoming_events_must_be_current_and_addressed_to_this_device() {
+    let (client, bridge) = pair();
+    let json = bridge.seal(frame_opened(SID.into()), 0).unwrap();
+    let event = Event::from_json(&json).unwrap();
+    let recipient = client.keys.public_key();
+    let time = event.created_at.as_secs();
+    let accepts = |at: u64, address| {
+        matches_stream(
+            &event,
+            client.incoming,
+            client.peer,
+            address,
+            Timestamp::from(at),
+        )
+    };
+    assert!(accepts(time - 120, recipient));
+    assert!(accepts(time + 120, recipient));
+    assert!(!accepts(time - 121, recipient));
+    assert!(!accepts(time + 121, recipient));
+    assert!(!accepts(time, bridge.keys.public_key()));
+    assert!(!accepts(u64::MAX, recipient));
+    assert_eq!(client.open(json), Some(frame_opened(SID.into())));
+}
+
+#[test]
 fn a_frame_from_anyone_else_is_nothing() {
     let (client, bridge) = pair();
     let (stranger, _) = pair();
