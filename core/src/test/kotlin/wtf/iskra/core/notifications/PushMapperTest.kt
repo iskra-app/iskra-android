@@ -44,6 +44,7 @@ class PushMapperTest {
         isDirect = isDm,
         isSpace = false,
         isDm = isDm,
+        canSendMessage = true,
     )
 
     private fun sender(name: String?, avatarUrl: String? = null) = NotificationSenderInfo(name, avatarUrl, false)

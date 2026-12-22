@@ -15,15 +15,14 @@ minSdk = "29"
 compileSdk = "37"
 targetSdk = "37"
 
-# Matrix. Тот же коммит matrix-rust-sdk (15a3ce2), что Swift-пакет 26.08.11 в
-# iskra/Core/Package.swift: у Kotlin-биндингов свои номера релизов, и 26.08.11 — тот, что собран
-# с этого коммита. Обновлять на обеих платформах вместе.
-matrixSdk = "26.08.11"
+# Обновлять вместе со Swift-пакетом 26.12.21 в iskra/Core/Package.swift.
+# У Android-биндингов свой формат номера версии (год целиком).
+matrixSdk = "2026.12.21"
 
 # NDK для крейта клиента моста (:tunnel, docs/PROMPT.md, 9.3). r28+ выравнивает .so на 16 KB сам.
 ndk = "29.0.14206865"
 # JNA — та же, что тянет sdk-android: биндинги :tunnel и SDK ходят в нативный код одним JNA.
-jna = "5.18.1"
+jna = "5.19.1"
 # WebSocket'ы к relay'ям моста и свои запросы приложения через его прокси (docs/PROMPT.md, 9.3, 9.6). Та же
 # версия, что у MapLibre: две OkHttp в одном APK не нужны. Apache 2.0.
 okhttp = "4.12.0"

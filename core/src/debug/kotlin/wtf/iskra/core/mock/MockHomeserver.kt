@@ -321,7 +321,13 @@ internal class MockHomeserver(world: MockWorld = MockWorld()) {
     }
 
     private fun initialRoom(room: MockRoom, limit: Int): JSON {
-        val start = maxOf(0, room.events.size - limit)
+        // Как в демо Apple, берём короткую ветку целиком. Иначе SDK успевает запомнить
+        // число ответов с первой страницы до того, как из истории придёт начало ветки.
+        val boundary = maxOf(0, room.events.size - limit)
+        val roots = room.events.subList(boundary, room.events.size)
+            .mapNotNull { it["content"].obj()?.let(::threadRoot) }.toSet()
+        val earlier = maxOf(0, room.events.size - MAX_TIMELINE) until boundary
+        val start = earlier.firstOrNull { room.events[it]["event_id"].str()?.let(roots::contains) == true } ?: boundary
         val entry = summary(room)
         entry["initial"] = true
         entry["required_state"] = room.state.values.toList()

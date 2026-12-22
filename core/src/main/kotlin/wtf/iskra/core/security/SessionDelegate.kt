@@ -59,5 +59,5 @@ internal fun StoredSession.toRustSession(homeserver: String = homeserverUrl) = S
     deviceId = deviceId,
     homeserverUrl = homeserver,
     oauthData = oauthData,
-    slidingSyncVersion = SlidingSyncVersion.NATIVE,
+    slidingSyncVersion = SlidingSyncVersion.UNSTABLE,
 )

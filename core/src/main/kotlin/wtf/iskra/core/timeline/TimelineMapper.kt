@@ -116,7 +116,7 @@ internal object TimelineMapper {
             deletedAt = if (kind == MessageKind.Deleted) redactionTime(event) else null,
             isEdited = ((msgLike?.kind as? MsgLikeKind.Message)?.content?.isEdited) == true,
             replyTo = replyPreview(event.content, strings),
-            reactions = reactions(event.content, ownUserId),
+            reactions = reactions(event, ownUserId),
             mentionedUserIds = (msgLike?.kind as? MsgLikeKind.Message)?.content?.mentions?.userIds.orEmpty(),
             formattedBody = formattedBody(event.content),
             threadRootId = msgLike?.threadRoot,
@@ -217,9 +217,8 @@ internal object TimelineMapper {
      * Эмодзи под сообщением, по времени *первого* появления — чтобы пилюля не прыгала под пальцем.
      * Эмодзи без отправителей выбрасывается: «0» — ложь о том, чего уже нет.
      */
-    private fun reactions(content: TimelineItemContent, ownUserId: String): List<MessageReaction> {
-        val msgLike = (content as? TimelineItemContent.MsgLike)?.content ?: return emptyList()
-        return msgLike.reactions
+    private fun reactions(event: EventTimelineItem, ownUserId: String): List<MessageReaction> {
+        return event.reactions
             .filter { it.senders.isNotEmpty() }
             .sortedBy { reaction -> reaction.senders.minOf { it.timestamp } }
             .map { reaction ->
@@ -401,6 +400,6 @@ internal object TimelineMapper {
         is QueueWedgeError.CrossVerificationRequired -> SendFailure.VERIFICATION_REQUIRED
         is QueueWedgeError.MissingMediaContent -> SendFailure.MISSING_MEDIA
         is QueueWedgeError.InvalidMimeType -> SendFailure.UNSUPPORTED_FILE_TYPE
-        is QueueWedgeError.GenericApiError -> SendFailure.SERVER
+        is QueueWedgeError.GenericApiError, is QueueWedgeError.ExpiredAccessToken -> SendFailure.SERVER
     }
 }

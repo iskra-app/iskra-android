@@ -23,7 +23,7 @@ class SearchTest {
     }
 
     private fun content(kind: MsgLikeKind) =
-        TimelineItemContent.MsgLike(MsgLikeContent(kind, emptyList(), null, null, null))
+        TimelineItemContent.MsgLike(MsgLikeContent(kind, null, null, null))
 
     private fun message(body: String) =
         MsgLikeKind.Message(MessageContent(MessageType.Text(TextMessageContent(body, null)), body, false, null))

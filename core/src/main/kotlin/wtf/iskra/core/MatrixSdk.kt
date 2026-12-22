@@ -3,22 +3,20 @@ package wtf.iskra.core
 /**
  * Что за SDK лежит в приложении.
  *
- * Android и iOS сидят на одном коммите `matrix-rust-sdk` (docs/PROMPT.md, 2.2): тогда API совпадает
- * почти один в один, и поведение одной платформы можно сверять по другой. Коммит пинится здесь, а
- * инструментальный тест `SdkLinkageTest` проверяет, что собранная библиотека — именно с него: номер
- * версии Kotlin-биндингов от номера Swift-пакета отличается, и сверить их можно только так.
+ * Стабильные выпуски Android и Apple могут выходить с соседних ревизий Rust.
+ * Каждый клиент сверяет загруженную библиотеку со своей ревизией (docs/PROMPT.md, 2.2).
  */
 object MatrixSdk {
-    /** Коммит, с которого собран Swift-пакет `26.08.11` в iskra/Core/Package.swift. */
-    const val EXPECTED_COMMIT = "15a3ce2369a1e96fcad02cb2b1da3198ef23348a"
+    /** Ревизия matrix-rust-sdk в sdk-android 2026.12.21 из Maven Central. */
+    const val EXPECTED_COMMIT = "0b5a3e131fd3ea1ab707f39b9e39266ac6842e96"
 
     /**
-     * Коммит библиотеки, которая на самом деле загрузилась, — сокращённый (`15a3ce236`), каким его
+     * Коммит библиотеки, которая на самом деле загрузилась, — сокращённый (`0b5a3e131`), каким его
      * отдаёт сам SDK. Первый вызов грузит нативный код.
      */
     fun commit(): String = org.matrix.rustcomponents.sdk.sdkGitSha()
 
-    /** Тот ли это SDK, что у iOS: сокращённый хэш — начало полного. */
+    /** Сокращённый хеш из бинарного файла должен совпасть с началом полного. */
     fun isExpectedCommit(commit: String = commit()): Boolean =
         commit.length >= MIN_SHORT_SHA && EXPECTED_COMMIT.startsWith(commit)
 

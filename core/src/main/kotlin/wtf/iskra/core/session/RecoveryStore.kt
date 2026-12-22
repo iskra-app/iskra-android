@@ -209,11 +209,7 @@ class RecoveryStore internal constructor(
         mutableWorking.value = true
         try {
             withTimeLimit(SDK_LIMIT) {
-                if (password != null && userId != null) {
-                    handle.reset(AuthData.Password(AuthDataPasswordDetails(userId, password)))
-                } else {
-                    handle.reset(null)
-                }
+                handle.reset(handle.authType().resetApproval(password, userId))
             }
         } catch (error: Exception) {
             if (error is CancellationException) throw error
@@ -277,3 +273,16 @@ class RecoveryStore internal constructor(
         private fun describe(error: Throwable): String = Log.describe(error)
     }
 }
+
+/** Ответ привязан к запросу именно этого сброса, в том числе после возврата из браузера. */
+internal fun CrossSigningResetAuthType.resetApproval(password: String?, userId: String?): AuthData =
+    when (this) {
+        is CrossSigningResetAuthType.Uiaa -> {
+            if (info.session.isEmpty() || password == null || userId == null) throw RecoveryStore.StartOverFailed()
+            AuthData.Password(AuthDataPasswordDetails(userId, password, info.session))
+        }
+        is CrossSigningResetAuthType.OAuth -> {
+            if (info.session.isEmpty() || password != null) throw RecoveryStore.StartOverFailed()
+            AuthData.OAuth(info.session)
+        }
+    }

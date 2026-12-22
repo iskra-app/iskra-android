@@ -12,7 +12,7 @@
 - [x] Gradle-модули `:core`, `:design`, `:features`, `:app`; правило зависимостей проверяется
       сборкой (`checkModuleRules`, по разрешённому графу); `foss` без библиотек Google — там же
 - [x] Version catalog: minSdk 29 с обоснованием, compileSdk/targetSdk 37, AGP 9.4, Kotlin 2.4
-- [x] SDK подключён: `sdk-android 26.08.11` — тот же коммит `matrix-rust-sdk` (15a3ce2), что Swift `26.08.11`
+- [x] Подключены стабильные выпуски `sdk-android 2026.12.21` (`0b5a3e131`) и Swift `26.12.21` (`9d1a09c`). Каждый клиент проверяет свою ревизию `matrix-rust-sdk`
 - [x] `Theme` (все размеры и движение из `Theme.swift`, сетка держится `ThemeTest`), `Motion` —
       перевод пружин SwiftUI в Compose
 - [x] `AccentTheme` (семь цветов, моно, `system`/Material You с API 31), `AppearanceMode`,

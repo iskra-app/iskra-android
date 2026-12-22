@@ -202,7 +202,7 @@ class UserSession internal constructor(
     private val downloadMedia: suspend (String) -> ByteArray = { url ->
         val source = org.matrix.rustcomponents.sdk.MediaSource.fromUrl(url)
         try {
-            client.getMediaContent(source)
+            client.getMediaContent(source, progressWatcher = null)
         } finally {
             source.destroy()
         }

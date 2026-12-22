@@ -42,7 +42,7 @@ class MediaLoader internal constructor(private val client: Client) {
      */
     suspend fun thumbnail(attachment: Attachment, size: Int): ByteArray = withTimeLimit(LIMIT) {
         val side = size.toLong().coerceAtLeast(1).toULong()
-        attachment.thumbnailSource?.let { return@withTimeLimit client.getMediaContent(it) }
+        attachment.thumbnailSource?.let { return@withTimeLimit client.getMediaContent(it, progressWatcher = null) }
         client.getMediaThumbnail(attachment.source, side, side)
     }
 
@@ -50,7 +50,7 @@ class MediaLoader internal constructor(private val client: Client) {
      * Медиа целиком — фото, которое открыли, а не лента. В зашифрованной комнате SDK расшифровывает
      * при загрузке: это открытый текст, и он отдаётся экрану, а не пишется в свой кэш.
      */
-    suspend fun content(attachment: Attachment): ByteArray = withTimeLimit(LIMIT) { client.getMediaContent(attachment.source) }
+    suspend fun content(attachment: Attachment): ByteArray = withTimeLimit(LIMIT) { client.getMediaContent(attachment.source, progressWatcher = null) }
 
     /**
      * Файл целиком — на диск, в `directory`, под именем отправителя: его будет читать *другое*
@@ -60,7 +60,7 @@ class MediaLoader internal constructor(private val client: Client) {
     suspend fun file(attachment: Attachment, directory: File): File = withTimeLimit(FILE_LIMIT) {
         directory.mkdirs()
         val target = File(directory, safeName(attachment.filename))
-        val handle = client.getMediaFile(attachment.source, attachment.filename, attachment.mimeType ?: OCTET_STREAM, true, directory.path)
+        val handle = client.getMediaFile(attachment.source, attachment.filename, attachment.mimeType ?: OCTET_STREAM, true, directory.path, progressWatcher = null)
         try {
             if (!handle.persist(target.path)) File(handle.path()).copyTo(target, overwrite = true)
         } finally {

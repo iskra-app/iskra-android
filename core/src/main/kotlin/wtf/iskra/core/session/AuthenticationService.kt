@@ -29,6 +29,9 @@ import org.matrix.rustcomponents.sdk.Client
 import org.matrix.rustcomponents.sdk.ClientBuildException
 import org.matrix.rustcomponents.sdk.ClientBuilder
 import org.matrix.rustcomponents.sdk.ClientException
+import org.matrix.rustcomponents.sdk.HttpCertificate
+import org.matrix.rustcomponents.sdk.HttpSettings
+import org.matrix.rustcomponents.sdk.use as useSdk
 import org.matrix.rustcomponents.sdk.CrossProcessLockConfig
 import org.matrix.rustcomponents.sdk.ErrorKind
 import uniffi.matrix_sdk.OAuthAuthorizationData
@@ -238,10 +241,10 @@ class AuthenticationService(
     private suspend fun restoreClient(sessionId: String): Client? {
         val stored = sessionStore.loadSession(sessionId) ?: return null
 
-        // `.NATIVE`, а не `.DISCOVER_NATIVE`, как при входе: узнавали тогда, и узнавать снова — ровно
+        // `.UNSTABLE`, а не `.DISCOVER_UNSTABLE`, как при входе: узнавали тогда, и узнавать снова — ровно
         // то, из-за чего запуск без сети заканчивался экраном входа.
         val builder = try {
-            makeClientBuilder(stored.sessionId, SlidingSyncVersionBuilder.NATIVE)
+            makeClientBuilder(stored.sessionId, SlidingSyncVersionBuilder.UNSTABLE)
         } catch (error: Exception) {
             throw AuthenticationError.StorageUnavailable(error)
         }
@@ -290,7 +293,7 @@ class AuthenticationService(
         // Два отказа, и это не один отказ: стор может не подняться (нет хранилища, нет диска), сервер
         // может не найтись (опечатка, нет сети). Человеку исправлять только второе.
         val builder = try {
-            makeClientBuilder(sessionId, SlidingSyncVersionBuilder.DISCOVER_NATIVE)
+            makeClientBuilder(sessionId, SlidingSyncVersionBuilder.DISCOVER_UNSTABLE)
         } catch (error: Exception) {
             throw AuthenticationError.StorageUnavailable(error)
         }
@@ -345,7 +348,7 @@ class AuthenticationService(
             val allowed = try {
                 withTimeLimit(LOOKUP_TIMEOUT) {
                     val login = advertised.resolvedHomeserverUrl.trimEnd('/') + "/_matrix/client/v3/login"
-                    legacyPasswordAllowed(client.getUrl(login).decodeToString())
+                    legacyPasswordAllowed(client.httpClient().use { it.getUrl(login) }.decodeToString())
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -502,7 +505,7 @@ class AuthenticationService(
         environment.sessionDirs(id).forEach { it.deleteRecursively() }
         val client = withTimeLimit(DEMO_TIMEOUT) {
             val login = servers.demoLogin()
-            val client = makeClientBuilder(id, SlidingSyncVersionBuilder.NATIVE, demo = true)
+            val client = makeClientBuilder(id, SlidingSyncVersionBuilder.UNSTABLE, demo = true)
                 .homeserverUrl(login.homeserverUrl)
                 .build()
             client.login(login.username, login.password, login.deviceName, null)
@@ -766,17 +769,20 @@ class AuthenticationService(
         // Прокси — *единственное*, что мост меняет в клиенте: адрес остаётся адресом сервера, TLS — SDK,
         // и сертификат проверяется по настоящему. Ни `disableSslVerification`, ни своих корней — кроме
         // тестовых, у которых сервер, которому никто больше не доверяет.
-        val routed = route.proxy?.let { builder.proxy(it) } ?: builder
-        val roots = fixedRoute?.rootCertificates?.takeIf { it.isNotEmpty() } ?: return routed
-        // На Android reqwest не добавляет корни к системным. На стенде доверяем только
-        // его временному центру сертификации. SDK по-прежнему проверяет цепочку и имя.
-        return routed.disableBuiltInRootCertificates().addRootCertificates(roots)
+        val roots = fixedRoute?.rootCertificates?.takeIf { it.isNotEmpty() }?.map { HttpCertificate.fromBytes(it) }
+        // Тестовый стенд доверяет только своему центру. В приложении остаются системные корни.
+        return HttpSettings(
+            proxy = route.proxy,
+            userAgent = userAgent,
+            additionalRootCertificates = roots,
+            disableBuiltInRootCertificates = roots != null,
+        ).useSdk { builder.httpSettings(it) }
     }
 
     /**
      * Единственное место, где настраивается `ClientBuilder` (docs/PROMPT.md, 4.5).
      *
-     * @param slidingSync `DISCOVER_NATIVE` спрашивает незнакомый сервер, умеет ли он native sliding
+     * @param slidingSync `DISCOVER_UNSTABLE` спрашивает незнакомый сервер, умеет ли он native sliding
      *   sync, — через сеть. Это правильный вопрос при входе и неправильный при каждом запуске:
      *   ответ уже записан в сеансе, а спрашивать снова — значит не пускать человека в его переписку,
      *   пока нет сети.
@@ -802,7 +808,7 @@ class AuthenticationService(
         val builder = ClientBuilder()
             .sqliteStore(store)
             // Что сервер пишет в списке устройств. Для входа через браузер — единственный рычаг.
-            .userAgent(userAgent)
+            .httpSettings(HttpSettings(userAgent = userAgent))
         // Единственное, что держит записанные токены правдой дольше часа. См. `SessionDelegate`. У демо
         // токенов, которые стоило бы записывать, нет, и писать в хранилище секретов ему нечего.
         return (if (demo) builder else builder.setSessionDelegate(SessionDelegate(sessionStore, sessionId)))
