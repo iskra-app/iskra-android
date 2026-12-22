@@ -94,6 +94,49 @@ class SessionStoreTest {
     }
 
     @Test
+    fun backgroundRestoreCannotRecreateEitherKey() {
+        val push = SessionStore(secrets)
+        val session = session("a", "@alice:example.org")
+        val keys = store.createKeys("a")
+        store.register(session)
+        store.refresh(session.copy(accessToken = "rotated"))
+        val restored = checkNotNull(push.existingKeys(session))
+        assertEquals(keys.passphrase, restored.passphrase)
+        assertEquals(keys.search, restored.search)
+        assertFalse(restored.toString().contains(keys.passphrase))
+        assertFalse(restored.toString().contains(keys.search))
+        store.discardSecrets("a")
+        assertFalse(push.isCurrent(session))
+        assertNull(push.existingKeys(session))
+        assertNull(secrets.read("store-passphrase.a"))
+        assertNull(secrets.read("search-index-key.a"))
+    }
+
+    @Test
+    fun restoreDoesNotReplaceMissingOrDamagedKeys() {
+        val session = session("a", "@alice:example.org")
+        store.register(session)
+        val keys = store.createKeys("a")
+        for (key in listOf("store-passphrase.a", "search-index-key.a")) {
+            val original = checkNotNull(secrets.read(key))
+            secrets.remove(key)
+            assertFailsWith<SecretStorageException> { store.existingKeys(session) }
+            assertNull(secrets.read(key))
+            secrets.write(key, byteArrayOf())
+            assertFailsWith<SecretStorageException> { store.existingKeys(session) }
+            assertTrue(checkNotNull(secrets.read(key)).isEmpty())
+            secrets.write(key, byteArrayOf(-1))
+            assertFailsWith<java.nio.charset.CharacterCodingException> { store.existingKeys(session) }
+            assertTrue(checkNotNull(secrets.read(key)).contentEquals(byteArrayOf(-1)))
+            secrets.write(key, original)
+        }
+        assertEquals(session, store.loadSession())
+        assertEquals(keys.passphrase, store.existingKeys(session)?.passphrase)
+        assertFailsWith<IllegalStateException> { store.existingKeys(session.copy(deviceId = "other")) }
+        assertFailsWith<IllegalStateException> { store.existingKeys(session.copy(userId = "@bob:example.org")) }
+    }
+
+    @Test
     fun refreshRequiresTheSameUserAndDevice() {
         val original = session("a", "@ann:matrix.org")
         store.register(original)

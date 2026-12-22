@@ -152,13 +152,15 @@ class AuthenticationService(
      * Каждому успешному вызову — свой [releaseClient].
      */
     internal suspend fun leaseClient(sessionId: String): Client? = leaseBuild.withLock {
+        // Пока предыдущий пуш держит клиент, его запись в хранилище уже могла быть удалена.
+        val stored = sessionStore.loadSession(sessionId) ?: return@withLock null
         synchronized(leases) {
             leases[sessionId]?.let { lease ->
                 lease.holders += 1
                 return@withLock lease.client
             }
         }
-        val client = restoreClient(sessionId) ?: return@withLock null
+        val client = restoreClient(stored) ?: return@withLock null
         synchronized(leases) { leases[sessionId] = Lease(client) }
         client
     }
@@ -238,13 +240,12 @@ class AuthenticationService(
     }
 
     /** Собирает клиент заново. Только через [leaseClient]: напрямую — второй клиент на открытый стор. */
-    private suspend fun restoreClient(sessionId: String): Client? {
-        val stored = sessionStore.loadSession(sessionId) ?: return null
-
+    private suspend fun restoreClient(stored: StoredSession): Client? {
         // `.UNSTABLE`, а не `.DISCOVER_UNSTABLE`, как при входе: узнавали тогда, и узнавать снова — ровно
         // то, из-за чего запуск без сети заканчивался экраном входа.
         val builder = try {
-            makeClientBuilder(stored.sessionId, SlidingSyncVersionBuilder.UNSTABLE)
+            val keys = sessionStore.existingKeys(stored) ?: return null
+            makeClientBuilder(stored.sessionId, SlidingSyncVersionBuilder.UNSTABLE, keys)
         } catch (error: Exception) {
             throw AuthenticationError.StorageUnavailable(error)
         }
@@ -256,9 +257,18 @@ class AuthenticationService(
                 // локальном сторе. Ограничение всё равно стоит: вызов, который *не должен* ходить в
                 // сеть, не получает права держать экран запуска вечно, если всё-таки пошёл.
                 val client = through(route, builder).homeserverUrl(route.homeserver).build()
-                client.restoreSession(stored.toRustSession(client.homeserver()))
+                try {
+                    client.restoreSession(stored.toRustSession(client.homeserver()))
+                    if (!sessionStore.isCurrent(stored)) {
+                        client.close()
+                        return@withTimeLimit null
+                    }
+                } catch (error: Throwable) {
+                    client.close()
+                    throw error
+                }
                 client
-            }
+            } ?: return null
         } catch (error: Throwable) {
             // От вида ошибки зависит, останется ли у человека аккаунт. Сеанс, который не поднялся,
             // *потому что нет сети*, — не завершённый сеанс: токены на месте, сообщения в сторе.
@@ -289,16 +299,23 @@ class AuthenticationService(
         abandonPendingLocked()
 
         val sessionId = UUID.randomUUID().toString()
+        pendingSessionId = sessionId
+        try {
+            discoverLocked(address, sessionId)
+        } catch (error: Throwable) {
+            abandonPendingLocked()
+            throw error
+        }
+    }
 
+    private suspend fun discoverLocked(address: String, sessionId: String): SignInOptions {
         // Два отказа, и это не один отказ: стор может не подняться (нет хранилища, нет диска), сервер
         // может не найтись (опечатка, нет сети). Человеку исправлять только второе.
         val builder = try {
-            makeClientBuilder(sessionId, SlidingSyncVersionBuilder.DISCOVER_UNSTABLE)
+            makeClientBuilder(sessionId, SlidingSyncVersionBuilder.DISCOVER_UNSTABLE, sessionStore.createKeys(sessionId))
         } catch (error: Exception) {
             throw AuthenticationError.StorageUnavailable(error)
         }
-        pendingSessionId = sessionId
-
         val requestedRoute = tunnelSettings?.snapshot()
         val route = route(address)
         // Где стояла запись моста до этого поиска: отказ прошлой попытки — другой адрес, другой
@@ -361,7 +378,7 @@ class AuthenticationService(
         pendingRegistrationServer = options.resolvedHomeserverUrl.takeIf { options.canTryPasswordRegistration }
         pendingRoute = requestedRoute
         if (!options.canUseSingleSignOn && !options.supportsPassword) throw AuthenticationError.NoSupportedSignInMethod()
-        options
+        return options
     }
 
     /** Куда отправить браузер для входа. OAuth, если сервер умеет, иначе старый SSO: для человека это одно действие. */
@@ -505,7 +522,8 @@ class AuthenticationService(
         environment.sessionDirs(id).forEach { it.deleteRecursively() }
         val client = withTimeLimit(DEMO_TIMEOUT) {
             val login = servers.demoLogin()
-            val client = makeClientBuilder(id, SlidingSyncVersionBuilder.UNSTABLE, demo = true)
+            val keys = SessionStore.StoreKeys(UUID.randomUUID().toString(), UUID.randomUUID().toString())
+            val client = makeClientBuilder(id, SlidingSyncVersionBuilder.UNSTABLE, keys, demo = true)
                 .homeserverUrl(login.homeserverUrl)
                 .build()
             client.login(login.username, login.password, login.deviceName, null)
@@ -790,6 +808,7 @@ class AuthenticationService(
     private fun makeClientBuilder(
         sessionId: String,
         slidingSync: SlidingSyncVersionBuilder,
+        keys: SessionStore.StoreKeys,
         /** Демо: пароли стора случайные на один запуск, в хранилище секретов не пишется ничего. */
         demo: Boolean = false,
     ): ClientBuilder {
@@ -803,7 +822,7 @@ class AuthenticationService(
         // В SQLite-сторе расшифрованные сообщения и ключи Megolm, поэтому он зашифрован паролем,
         // который есть только в хранилище секретов.
         val store = SqliteStoreBuilder(data.absolutePath, cache.absolutePath)
-            .passphrase(if (demo) UUID.randomUUID().toString() else sessionStore.storePassphrase(sessionId))
+            .passphrase(keys.passphrase)
 
         val builder = ClientBuilder()
             .sqliteStore(store)
@@ -827,10 +846,7 @@ class AuthenticationService(
                 if (demo) CrossProcessLockConfig.SingleProcess else CrossProcessLockConfig.MultiProcess(environment.processName),
             )
             // Поисковый индекс — вторая копия каждого прочитанного сообщения, и он шифруется так же.
-            .withSearchIndexStore(
-                search.absolutePath,
-                if (demo) UUID.randomUUID().toString() else sessionStore.searchIndexPassword(sessionId),
-            )
+            .withSearchIndexStore(search.absolutePath, keys.search)
             .slidingSyncVersionBuilder(slidingSync)
             // ClientTuning: три повтора на «слишком много запросов», как в iOS; треды на клиенте.
             .requestConfig(RequestConfig(retryLimit = 3uL, timeout = null, maxConcurrentRequests = null, maxRetryTime = null))

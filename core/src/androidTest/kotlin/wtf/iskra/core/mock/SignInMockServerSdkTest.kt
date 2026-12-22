@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -203,6 +204,21 @@ class SignInMockServerSdkTest {
     }
 
     // MARK: Один клиент на стор (пуш и приложение в одном процессе)
+
+    @Test
+    fun aPushInProgressDoesNotKeepTheAccountOpenForAnotherPush() = runBlocking {
+        val authentication = service()
+        val session = signIn(authentication, server().start(), "alice")
+        val id = session.sessionId
+        val firstPush = assertNotNull(authentication.leaseClient(id))
+        try {
+            session.signOut()
+            assertNull(authentication.leaseClient(id))
+            assertNull(authentication.restoreSession(id))
+        } finally {
+            authentication.releaseClient(id, firstPush)
+        }
+    }
 
     /** Пуш при открытом сеансе берёт его клиент, а не собирает второй поверх того же SQLite. */
     @Test

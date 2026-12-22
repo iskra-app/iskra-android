@@ -100,8 +100,12 @@ class SessionStore(private val secrets: SecretStoring) {
     /** Токены аккаунта на экране или null, когда никто не вошёл. */
     fun loadSession(): StoredSession? = activeSessionId()?.let(::loadSession)
 
-    fun loadSession(sessionId: String): StoredSession? =
-        secrets.read(sessionKey(sessionId))?.let { json.decodeFromString(StoredSession.serializer(), it.decodeToString()) }
+    fun loadSession(sessionId: String): StoredSession? {
+        val data = secrets.read(sessionKey(sessionId)) ?: return null
+        val stored = json.decodeFromString(StoredSession.serializer(), data.decodeToString())
+        check(stored.sessionId == sessionId) { "запись другого сеанса" }
+        return stored
+    }
 
     /** Создать запись с токенами может только вход. */
     fun save(session: StoredSession) = synchronized(lock) {
@@ -114,10 +118,14 @@ class SessionStore(private val secrets: SecretStoring) {
      * секреты, общим для всех экземпляров хранилища. Индекс при этом не меняется.
      */
     internal fun refresh(session: StoredSession) = synchronized(lock) {
-        val current = loadSession(session.sessionId) ?: return@synchronized
-        check(current.sessionId == session.sessionId && current.userId == session.userId &&
-            current.deviceId == session.deviceId) { "обновление другого сеанса" }
+        if (!isCurrent(session)) return@synchronized
         save(session)
+    }
+
+    internal fun isCurrent(session: StoredSession): Boolean = synchronized(lock) {
+        val current = loadSession(session.sessionId) ?: return@synchronized false
+        check(current.userId == session.userId && current.deviceId == session.deviceId) { "другой аккаунт или устройство" }
+        true
     }
 
     /**
@@ -142,14 +150,34 @@ class SessionStore(private val secrets: SecretStoring) {
         secrets.remove(searchIndexKey(sessionId))
     }
 
+    // У обычного класса, в отличие от data class, toString() не печатает содержимое.
+    internal class StoreKeys(val passphrase: String, val search: String)
+
+    internal fun createKeys(sessionId: String): StoreKeys = synchronized(lock) {
+        StoreKeys(storePassphrase(sessionId), searchIndexPassword(sessionId))
+    }
+
+    /** Пуш может начать восстановление до выхода и продолжить после него. Восстановление только читает. */
+    internal fun existingKeys(session: StoredSession): StoreKeys? = synchronized(lock) {
+        if (!isCurrent(session)) return@synchronized null
+        fun read(key: String) = readSecret(key) ?: throw SecretStorageException("нет ключа хранилища сеанса")
+        StoreKeys(read(storePassphraseKey(session.sessionId)), read(searchIndexKey(session.sessionId)))
+    }
+
     /** Пароль, которым SDK шифрует SQLite-стор этого сеанса. */
     fun storePassphrase(sessionId: String): String = existingOrNewSecret(storePassphraseKey(sessionId))
 
     /** Пароль, которым SDK шифрует поисковый индекс этого сеанса. */
     fun searchIndexPassword(sessionId: String): String = existingOrNewSecret(searchIndexKey(sessionId))
 
+    private fun readSecret(key: String): String? {
+        val data = secrets.read(key) ?: return null
+        if (data.isEmpty()) throw SecretStorageException("пустой ключ хранилища сеанса")
+        return data.decodeToString(throwOnInvalidSequence = true)
+    }
+
     private fun existingOrNewSecret(key: String): String {
-        secrets.read(key)?.let { return it.decodeToString() }
+        readSecret(key)?.let { return it }
         val secret = randomSecret()
         secrets.write(key, secret.encodeToByteArray())
         return secret
