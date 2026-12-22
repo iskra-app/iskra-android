@@ -22,15 +22,15 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-37.0 build-tools;36.1.0 ndk;29.0.14206865"
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       # Крейт клиента моста (:tunnel, docs/PROMPT.md, 9.3): Rust с целями Android и cargo-ndk;
       # NDK — та же версия, что `ndk` в libs.versions.toml.
       - name: Rust для :tunnel
@@ -38,7 +38,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup target add aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk --locked
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: tunnel
       # check: юнит-тесты, lint (MissingTranslation и MissingQuantity — ошибки), правило модулей,
@@ -51,7 +51,7 @@ jobs:
       - run: ./gradlew :design:verifyRoborazziDebug :features:verifyRoborazziDebug --no-daemon
       - name: Отчёт снимков
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: roborazzi
           path: |
@@ -66,7 +66,7 @@ jobs:
       # на 4 KB (docs/PROMPT.md, 19).
       - name: Выравнивание .so на 16 KB
         run: |
-          zipalign=$(ls "$ANDROID_HOME"/build-tools/*/zipalign | tail -1)
+          zipalign="$ANDROID_HOME/build-tools/36.1.0/zipalign"
           for apk in app/build/outputs/apk/*/release/*.apk; do "$zipalign" -c -P 16 -v 4 "$apk" > /dev/null; done
       # zipalign смотрит, где .so лежат в архиве; телефон смотрит ещё и в саму библиотеку — LOAD-сегменты
       # SDK, :tunnel и MapLibre тоже должны быть на 16 KB.
@@ -78,18 +78,27 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
-    env:
-      ISKRA_READ_TOKEN: ${{ secrets.ISKRA_READ_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Токен нужен только для чтения двух репозиториев. Адреса origin остаются без него.
+      - name: Получить исходники для сверки
+        id: sources
+        env:
+          GH_TOKEN: ${{ secrets.ISKRA_READ_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$GH_TOKEN" ]; then exit 0; fi
+          gh repo clone https://github.com/iskra-app/iskra.git ../iskra --no-upstream -- -q
+          gh repo clone https://github.com/iskra-app/iskra-bridge.git ../iskra-bridge --no-upstream -- -q
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Синхронизация идемпотентна
-        if: env.ISKRA_READ_TOKEN != ''
+        if: steps.sources.outputs.ready == 'true'
         run: |
           set -eu
           ios_rev=$(head -1 features/src/main/res/UPSTREAM | cut -d' ' -f2)
           bridge_rev=$(head -1 third_party/iskra-tunnel-proto/UPSTREAM | cut -d' ' -f2)
-          git clone -q "https://x-access-token:${ISKRA_READ_TOKEN}@github.com/iskra-app/iskra.git" ../iskra
-          git clone -q "https://x-access-token:${ISKRA_READ_TOKEN}@github.com/iskra-app/iskra-bridge.git" ../iskra-bridge
           scripts/sync-from-ios.sh ../iskra "$ios_rev" --bridge ../iskra-bridge --bridge-rev "$bridge_rev"
           git diff --exit-code
           test -z "$(git status --porcelain)"
@@ -98,10 +107,13 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks git --redact --exit-code 1 .
+          archive="$RUNNER_TEMP/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl -fsSL -o "$archive" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$archive" | sha256sum --check -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --exit-code 1 .
