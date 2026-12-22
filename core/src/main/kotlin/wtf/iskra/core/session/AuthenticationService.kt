@@ -766,9 +766,11 @@ class AuthenticationService(
         // Прокси — *единственное*, что мост меняет в клиенте: адрес остаётся адресом сервера, TLS — SDK,
         // и сертификат проверяется по настоящему. Ни `disableSslVerification`, ни своих корней — кроме
         // тестовых, у которых сервер, которому никто больше не доверяет.
-        var routed = route.proxy?.let { builder.proxy(it) } ?: builder
-        fixedRoute?.rootCertificates?.takeIf { it.isNotEmpty() }?.let { routed = routed.addRootCertificates(it) }
-        return routed
+        val routed = route.proxy?.let { builder.proxy(it) } ?: builder
+        val roots = fixedRoute?.rootCertificates?.takeIf { it.isNotEmpty() } ?: return routed
+        // На Android reqwest не добавляет корни к системным. На стенде доверяем только
+        // его временному центру сертификации. SDK по-прежнему проверяет цепочку и имя.
+        return routed.disableBuiltInRootCertificates().addRootCertificates(roots)
     }
 
     /**

@@ -11,6 +11,7 @@ import org.junit.runner.RunWith
 import wtf.iskra.core.mock.SignInMockServer
 import wtf.iskra.core.security.InMemorySecrets
 import wtf.iskra.core.security.SessionStore
+import wtf.iskra.core.session.AuthenticationError
 import wtf.iskra.core.session.AuthenticationService
 import wtf.iskra.core.support.AppEnvironment
 import wtf.iskra.core.support.Strings
@@ -29,6 +30,7 @@ import javax.net.ssl.SSLServerSocket
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -53,8 +55,15 @@ class BlindRouteSdkTest {
         scratch.deleteRecursively()
     }
 
-    @Test
-    fun signInAndSyncGoThroughTheBridgeAndNowhereElse() = runBlocking<Unit> {
+    private data class Route(
+        val server: SignInMockServer,
+        val front: TlsFront,
+        val bridge: StandInBridge,
+        val tunnel: NostrStreamTunnel,
+        val authentication: AuthenticationService,
+    )
+
+    private suspend fun route(trustedRoot: ByteArray? = null): Route {
         val server = SignInMockServer().also { closers += it::stop }
         val plain = server.start()
         val front = TlsFront(plain.substringAfterLast(':').toInt()).also { closers += it::close }
@@ -77,7 +86,27 @@ class BlindRouteSdkTest {
             userAgent = "Iskra/tests",
             strings = Strings.of(context),
         )
-        authentication.fixedRoute = AuthenticationService.FixedRoute(proxy.proxyUrl!!, listOf(front.rootCertificate), tunnel.heard)
+        authentication.fixedRoute = AuthenticationService.FixedRoute(
+            proxy.proxyUrl!!, listOf(trustedRoot ?: front.rootCertificate), tunnel.heard,
+        )
+        return Route(server, front, bridge, tunnel, authentication)
+    }
+
+    @Test
+    fun sdkRejectsTheServerSignedByADifferentRoot() = runBlocking<Unit> {
+        val otherRoot = HeldCertificate.Builder().certificateAuthority(0).build()
+        val route = route(trustedRoot = otherRoot.certificate.encoded)
+        assertFailsWith<AuthenticationError.HomeserverUnreachable> {
+            route.authentication.startSignIn(route.front.url)
+        }
+        // Если SDK даже не открыл соединение, отказ ничего не говорит о проверке TLS.
+        assertTrue(route.front.remotePorts.isNotEmpty())
+        assertTrue(route.server.requests.isEmpty())
+    }
+
+    @Test
+    fun signInAndSyncGoThroughTheBridgeAndNowhereElse() = runBlocking<Unit> {
+        val (server, front, bridge, tunnel, authentication) = route()
 
         authentication.startSignIn(front.url)
         val session = authentication.signIn("alice", "password")
