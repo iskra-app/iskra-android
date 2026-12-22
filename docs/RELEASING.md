@@ -45,11 +45,21 @@
    Проверить: `scripts/release_json.py --check-notes release-notes/1.4.0.json`.
 3. Влить в `main`, поставить тег `v<versionName>` на коммит в `main`, отправить тег.
 
-Workflow:
-- прогоняет `check`;
-- собирает `gms` и `foss` (`arm64-v8a`, `x86_64`), подписывает схемой v3;
-- проверяет выравнивание `.so` на 16 KB и отпечаток;
-- кладёт в релиз `iskra-<версия>-<flavor>-<abi>.apk`, `SHA256SUMS` и `release.json`.
+Сборка, подпись и публикация идут на разных исполнителях GitHub Actions.
+
+1. `build` без ключа запускает `check`, собирает оба варианта для двух ABI, проверяет
+   выравнивание на 16 КБ и передаёт четыре неподписанных APK по идентификатору артефакта.
+2. `sign` запускает `apksigner` без Gradle. Ключ доступен только на этом шаге. Временный файл
+   удаляется при выходе. После подписи проверяются схема v3, единственный подписант,
+   его отпечаток, пакет, версия и ABI. Из готовых файлов формируются `release.json` и `SHA256SUMS`.
+3. Только `release` имеет право записи. Он сверяет контрольные суммы, открытость репозитория
+   и коммит тега, затем публикует четыре APK, `SHA256SUMS` и `release.json`.
+
+Публичный `ISKRA_CERT_SHA256` принимается как 64 hex-цифры или пары через двоеточие.
+Для Android App Links сверьте этот отпечаток и манифест выпуска скриптом
+`scripts/set-assetlinks-cert.sh --release /path/to/release.json "$ISKRA_CERT_SHA256"`
+в репозитории `s.iskra.wtf`. Проверку содержимого повторите с `--check`.
+Для домена нужен сертификат распространяемого приложения.
 
 Схема v3 даёт ротацию ключа. Схемы v2 при minSdk 29 apksigner не ставит: все поддерживаемые Android
 проверяют v3.
@@ -60,12 +70,21 @@ Workflow:
 
 ## Проверить workflow без релиза
 
-Локально, тестовым ключом во временном каталоге:
+Запустите `python3 -B scripts/test_release_json.py`. Тестам не нужны ключи и сеть.
+
+Для сквозной проверки используйте одноразовый тестовый ключ и временный каталог за пределами
+репозитория. Сначала соберите `./gradlew assembleGmsRelease assembleFossRelease` без переменных
+подписи. В подкаталог `unsigned/` скопируйте четыре `app-*-release-unsigned.apk`.
+В окружении шага подписи задайте четыре тестовые переменные из пункта 2 и `RUNNER_TEMP`
+с путём к временному каталогу. Из этого каталога выполните команды ниже.
+`REPO` указывает на корень репозитория, `VERSION` совпадает с `versionName`,
+`ISKRA_CERT_SHA256` содержит публичный отпечаток тестового ключа.
 
 ```sh
-ISKRA_KEYSTORE_FILE=/tmp/test.jks ISKRA_KEYSTORE_PASSWORD=… ISKRA_KEY_ALIAS=… ISKRA_KEY_PASSWORD=… \
-  ./gradlew assembleGmsRelease assembleFossRelease
+tools="$ANDROID_HOME/build-tools/37.0.0"
+bash "$REPO/scripts/sign_release.sh" "$tools" "$VERSION"
+python3 "$REPO/scripts/release_json.py" --dist dist --notes "$REPO/release-notes/$VERSION.json" \
+  --apksigner "$tools/apksigner" --aapt2 "$tools/aapt2" --expect-cert "$ISKRA_CERT_SHA256"
 ```
 
-Затем скопировать APK в `dist/` под именами `iskra-<версия>-<flavor>-<abi>.apk` и прогнать
-`scripts/release_json.py --dist dist --notes … --apksigner … --aapt2 …`.
+Не публикуйте тестовые APK и отпечатки.

@@ -23,7 +23,8 @@ import subprocess
 import sys
 
 LANGUAGES = ["ru", "en", "de", "es", "fr", "ja", "zh-Hans"]
-NAME = re.compile(r"^iskra-(?P<version>[^-]+)-(?P<flavor>gms|foss)-(?P<abi>arm64-v8a|x86_64)\.apk$")
+NAME = re.compile(r"iskra-(?P<version>[0-9]+(?:\.[0-9]+)*)-(?P<flavor>gms|foss)-(?P<abi>arm64-v8a|x86_64)\.apk")
+EXPECTED_ASSETS = {f"{flavor}-{abi}" for flavor in ("gms", "foss") for abi in ("arm64-v8a", "x86_64")}
 
 
 def fail(message):
@@ -33,7 +34,9 @@ def fail(message):
 
 def read_notes(path):
     notes = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-    missing = [language for language in LANGUAGES if not str(notes.get(language, "")).strip()]
+    if not isinstance(notes, dict):
+        fail("нужен объект с текстами на семи языках")
+    missing = [language for language in LANGUAGES if not isinstance(notes.get(language), str) or not notes[language].strip()]
     if missing:
         fail(f"«Что нового» без языков: {', '.join(missing)} ({path})")
     extra = sorted(set(notes) - set(LANGUAGES))
@@ -50,21 +53,32 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def fingerprint(value):
+    if not re.fullmatch(r"[0-9a-fA-F]{64}|(?:[0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2}", value):
+        fail("ожидается SHA-256 сертификата из 64 hex-цифр, с двоеточиями или без них")
+    return value.replace(":", "").lower()
+
+
 def certificate(apksigner, apk):
     out = subprocess.run([apksigner, "verify", "--print-certs", "-v", str(apk)], capture_output=True, text=True)
     if out.returncode != 0:
         fail(f"{apk.name} не проходит apksigner verify:\n{out.stderr}")
     # v3 — обязательно: она даёт ротацию ключа без потери обновлений. v2 при minSdk 29 apksigner не
     # ставит: все поддерживаемые Android проверяют v3, и вторая подпись ничего не добавила бы.
-    if "Verified using v3 scheme (APK Signature Scheme v3): true" not in out.stdout:
+    lines = out.stdout.splitlines()
+    if "Verified using v3 scheme (APK Signature Scheme v3): true" not in lines:
         fail(f"{apk.name} не подписан схемой v3")
-    digests = re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", out.stdout)
-    if len(set(digests)) != 1:
-        fail(f"{apk.name}: не один сертификат подписи ({digests})")
-    return digests[0]
+    # Build Tools 36.1 называют подписанта «Signer #1», 37.0 — «V3.0 Signer:».
+    certificates = [line for line in lines if "certificate SHA-256 digest:" in line]
+    if "Number of signers: 1" not in lines or len(certificates) != 1:
+        fail(f"{apk.name}: нужен один сертификат подписи")
+    match = re.fullmatch(r"(?:Signer #1|V3\.0 Signer:) certificate SHA-256 digest: (.+)", certificates[0])
+    if not match:
+        fail(f"{apk.name}: неизвестный формат сертификата подписанта")
+    return fingerprint(match[1])
 
 
-def badging(aapt2, apk):
+def badging(aapt2, apk, abi):
     out = subprocess.run([aapt2, "dump", "badging", str(apk)], capture_output=True, text=True)
     if out.returncode != 0:
         fail(f"{apk.name} не читается aapt2:\n{out.stderr}")
@@ -72,6 +86,10 @@ def badging(aapt2, apk):
     sdk = re.search(r"minSdkVersion:'(\d+)'", out.stdout) or re.search(r"sdkVersion:'(\d+)'", out.stdout)
     if not package or not sdk:
         fail(f"{apk.name}: aapt2 не сказал пакет, версию или minSdk")
+    if "application-debuggable" in out.stdout.splitlines():
+        fail(f"{apk.name}: отладочная сборка")
+    if f"native-code: '{abi}'" not in out.stdout.splitlines():
+        fail(f"{apk.name}: набор ABI не соответствует имени")
     return package.group(1), int(package.group(2)), package.group(3), int(sdk.group(1))
 
 
@@ -82,7 +100,7 @@ def main():
     parser.add_argument("--notes")
     parser.add_argument("--apksigner")
     parser.add_argument("--aapt2")
-    parser.add_argument("--expect-cert", default="")
+    parser.add_argument("--expect-cert", type=fingerprint)
     args = parser.parse_args()
 
     if args.check_notes:
@@ -101,10 +119,10 @@ def main():
 
     assets, certificates, versions = {}, set(), set()
     for apk in apks:
-        match = NAME.match(apk.name)
+        match = NAME.fullmatch(apk.name)
         if not match:
             fail(f"{apk.name}: имя не iskra-<версия>-<flavor>-<abi>.apk")
-        package, code, name, min_sdk = badging(args.aapt2, apk)
+        package, code, name, min_sdk = badging(args.aapt2, apk, match["abi"])
         if package != "wtf.iskra":
             fail(f"{apk.name}: пакет {package}, а не wtf.iskra")
         if name != match["version"]:
@@ -117,14 +135,13 @@ def main():
         fail(f"у APK разные версии: {sorted(versions)}")
     if len(certificates) != 1:
         fail("APK подписаны разными ключами")
-    for flavor in ("gms", "foss"):
-        if f"{flavor}-arm64-v8a" not in assets:
-            fail(f"нет {flavor}-arm64-v8a: в каждом релизе оба flavor'а")
+    missing = sorted(EXPECTED_ASSETS - assets.keys())
+    if missing:
+        fail(f"нет APK для {', '.join(missing)}")
     (version_name, version_code, min_sdk), = versions
     cert, = certificates
-    expected = args.expect_cert.lower().replace(":", "")
-    if expected and cert != expected:
-        fail(f"сертификат {cert} — не тот, что ожидается ({expected})")
+    if args.expect_cert is not None and cert != args.expect_cert:
+        fail("отпечаток сертификата APK не совпадает с ожидаемым")
 
     manifest = {
         "schema": 1,
