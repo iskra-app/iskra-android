@@ -47,12 +47,13 @@ class SignInMockServerSdkTest {
     private fun server(configuration: SignInMockServer.Configuration = SignInMockServer.Configuration()) =
         SignInMockServer(configuration).also { servers += it }
 
-    private fun service() = AuthenticationService(
+    private fun service(removed: suspend (String, Boolean) -> Unit = { _, _ -> }) = AuthenticationService(
         environment = AppEnvironment(File(scratch, "files"), File(scratch, "cache"), context.packageName),
         sessionStore = SessionStore(InMemorySecrets()),
         deviceName = "Iskra (tests)",
         userAgent = "Iskra/tests",
         strings = Strings.of(context),
+        onSessionRemoved = removed,
     )
 
     @Test
@@ -177,14 +178,33 @@ class SignInMockServerSdkTest {
     @Test
     fun signingInAgainToAClosedAccountReplacesItsRecord() = runBlocking {
         val address = server().start()
-        val authentication = service()
+        val removed = mutableListOf<Pair<String, Boolean>>()
+        val authentication = service { id, anyoneLeft -> removed += id to anyoneLeft }
         val first = signIn(authentication, address, "alice")
         first.close()
+        assertTrue(removed.isEmpty())
         val second = signIn(authentication, address, "alice")
 
         assertNotEquals(first.sessionId, second.sessionId)
         assertEquals(listOf(second.sessionId), authentication.accounts().map { it.sessionId })
+        assertEquals(listOf(first.sessionId to true), removed)
         second.signOut()
+        assertEquals(listOf(first.sessionId to true, second.sessionId to false), removed)
+    }
+
+    @Test
+    fun aRevokedAccountIsRemovedFromTheShellWhileAnotherStays() = runBlocking {
+        val address = server(SignInMockServer.Configuration(accounts = mapOf("alice" to "password", "bob" to "password"))).start()
+        val removed = mutableListOf<Pair<String, Boolean>>()
+        val authentication = service { id, anyoneLeft -> removed += id to anyoneLeft }
+        val first = signIn(authentication, address, "alice")
+        first.close()
+        val second = signIn(authentication, address, "bob")
+        authentication.forgetSession(first.sessionId)
+        assertEquals(listOf(first.sessionId to true), removed)
+        assertEquals(listOf(second.sessionId), authentication.accounts().map { it.sessionId })
+        second.signOut()
+        assertEquals(listOf(first.sessionId to true, second.sessionId to false), removed)
     }
 
     /** Выход из закрытого аккаунта: открывается рядом без синхронизации, выходит, открытый не трогается. */

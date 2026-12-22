@@ -88,6 +88,9 @@ sealed class AuthenticationError(cause: Throwable? = null) : Exception(cause) {
      */
     class SessionEnded : AuthenticationError()
 
+    /** Сервер просит подтвердить вход. Запись аккаунта и ключи остаются на устройстве. */
+    class ReauthenticationRequired : AuthenticationError()
+
     /** Ошибка SDK, которой нет имени выше. */
     class Sdk(cause: Throwable) : AuthenticationError(cause)
 }

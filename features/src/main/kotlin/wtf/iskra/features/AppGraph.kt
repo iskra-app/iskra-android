@@ -90,6 +90,7 @@ class AppGraph(
         stickerSources = { settings.stickerSources() },
         tunnelSettings = tunnelSettings,
         tunnelIdentity = tunnelIdentity,
+        onSessionRemoved = ::accountRemoved,
     )
 
     /** Нажатия на уведомления и чат на экране — один на процесс (см. [PushRouter]). */
@@ -140,6 +141,15 @@ class AppGraph(
 
     /** Виджет «Избранные чаты»; перерисовывается и когда приложение запирается или отпирается: заперто — без лиц и имён. */
     val widgets = wtf.iskra.features.widget.WidgetPublisher(context)
+    private val rootPushes = RootPushes(context, push, pushRouter, pushTargets)
+
+    private suspend fun accountRemoved(sessionId: String, anyoneLeft: Boolean) {
+        try {
+            rootPushes.signedOut(sessionId, anyoneLeft)
+        } finally {
+            widgets.forget(sessionId)
+        }
+    }
 
     init {
         val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
@@ -165,7 +175,7 @@ class AppGraph(
 
     fun rootModel(scope: CoroutineScope, demo: Boolean, mockSignIn: String?): RootModel {
         if (mockSignIn == null || !MockSignIn.isAvailable) {
-            return RootModel(authentication, scope, demo, settings, pushes = RootPushes(context, push, pushRouter, pushTargets), updates = updates,
+            return RootModel(authentication, scope, demo, settings, pushes = rootPushes, updates = updates,
                 librariesResource = librariesResource, mediaJobsChanged = mediaJobsChanged, liveLocationChanged = liveLocationChanged, liveLocationStopper = liveLocationStopper, links = linkRouter, shares = shareRouter, shortcuts = chatShortcuts, widgets = widgets, tunnel = tunnelSettings)
         }
         val words = MockSignIn.words(mockSignIn)

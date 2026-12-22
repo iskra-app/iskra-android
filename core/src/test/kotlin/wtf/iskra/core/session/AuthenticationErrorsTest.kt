@@ -15,6 +15,17 @@ import kotlin.time.Duration.Companion.seconds
  */
 class AuthenticationErrorsTest {
     @Test
+    fun onlyARevocationForgetsTheAccountOnRestore() {
+        fun failure(soft: Boolean) = AuthenticationService.restoreFailure(
+            ClientException.MatrixApi(ErrorKind.UnknownToken(soft), "M_UNKNOWN_TOKEN", "x", null),
+        )
+        assertTrue(failure(true) is AuthenticationError.ReauthenticationRequired)
+        assertTrue(failure(false) is AuthenticationError.SessionEnded)
+        assertTrue(AuthenticationService.restoreFailure(TimeoutError(20.seconds)) is AuthenticationError.NetworkUnavailable)
+        assertTrue(AuthenticationService.restoreFailure(ClientException.Generic("x", null)) == null)
+    }
+
+    @Test
     fun noNetworkIsNotSignedOut() {
         assertTrue(AuthenticationService.isNetworkFailure(TimeoutError(20.seconds)))
         assertTrue(AuthenticationService.isNetworkFailure(ClientBuildException.ServerUnreachable("x")))

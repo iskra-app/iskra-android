@@ -86,6 +86,8 @@ class AuthenticationService(
     private val tunnelSettings: TunnelSettings? = null,
     /** Ключ nostr устройства — обратный адрес туннеля. */
     private val tunnelIdentity: TunnelIdentity? = null,
+    /** Оповестить оболочку после удаления старой записи и, при замене, сохранения новой. */
+    private val onSessionRemoved: suspend (sessionId: String, anyoneLeft: Boolean) -> Unit = { _, _ -> },
 ) : SignInFlow<UserSession> {
     /** Прозвища аккаунта — для его сеанса и для пуша. */
     /** Где на диске лежит то, что хранит этот сеанс, — для экрана «Хранилище». */
@@ -272,8 +274,7 @@ class AuthenticationService(
         } catch (error: Throwable) {
             // От вида ошибки зависит, останется ли у человека аккаунт. Сеанс, который не поднялся,
             // *потому что нет сети*, — не завершённый сеанс: токены на месте, сообщения в сторе.
-            if (isNetworkFailure(error)) throw AuthenticationError.NetworkUnavailable()
-            if (isDeadToken(error)) throw AuthenticationError.SessionEnded()
+            restoreFailure(error)?.let { throw it }
             throw error
         }
 
@@ -561,10 +562,26 @@ class AuthenticationService(
     }
 
     /** Забывает сеанс, не спрашивая сервер: для выхода, который совершил не человек здесь. */
-    fun forgetSession(sessionId: String) {
+    suspend fun forgetSession(sessionId: String) {
+        removeStoredSession(sessionId)
+        notifyRemoval(sessionId)
+    }
+
+    private fun removeStoredSession(sessionId: String) {
         runCatching { sessionStore.remove(sessionId, environment) }
         localNames?.forget(sessionId)
         knownDevices?.forget(sessionId)
+    }
+
+    private suspend fun notifyRemoval(sessionId: String) {
+        // Недоступное хранилище не подтверждает, что можно отключить транспорт у всех.
+        val anyoneLeft = runCatching { sessionStore.accounts().isNotEmpty() }.getOrDefault(true)
+        try {
+            onSessionRemoved(sessionId, anyoneLeft)
+        } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            Log.error(Log.Category.SESSION, "не удалось обновить данные после выхода: ${Log.describe(error)}")
+        }
     }
 
     // ---------------------------------------------------------------------------- частное
@@ -577,25 +594,30 @@ class AuthenticationService(
         // старая запись: её не удалось открыть, и войти заново — ровно то, как её чинят.
         val existing = accounts().firstOrNull { it.userId == session.userId }
         if (existing != null && !isOpen(existing)) {
-            runCatching { sessionStore.remove(existing.sessionId, environment) }
-            localNames?.forget(existing.sessionId)
-            knownDevices?.forget(existing.sessionId)
+            removeStoredSession(existing.sessionId)
         } else if (existing != null) {
             runCatching { withTimeLimit(LOGOUT_TIMEOUT) { client.logout() } }
             abandonPendingLocked()
             throw AuthenticationError.AlreadySignedIn()
         }
 
-        sessionStore.register(session.toStored(sessionId))
-        adoptClient(sessionId, client)
-        pendingPasswordAllowed = false
-        pendingRegistrationServer = null
-        pendingRoute = null
-        pendingClient = null
-        pendingSessionId = null
-        pendingOAuth = null
-        pendingSso = null
-        return UserSession(client, this, sessionId, strings)
+        try {
+            sessionStore.register(session.toStored(sessionId))
+            // Сначала отдать клиент сеансу. Обновление виджета может приостановить корутину,
+            // а пуш уже увидит новую запись и не должен собирать второй клиент для неё.
+            adoptClient(sessionId, client)
+            pendingPasswordAllowed = false
+            pendingRegistrationServer = null
+            pendingRoute = null
+            pendingClient = null
+            pendingSessionId = null
+            pendingOAuth = null
+            pendingSso = null
+            return UserSession(client, this, sessionId, strings)
+        } finally {
+            // Данные старого сеанса в системе больше не нужны и при неудаче записи нового.
+            if (existing != null) notifyRemoval(existing.sessionId)
+        }
     }
 
     // ---------------------------------------------------------------------------- мост
@@ -891,6 +913,15 @@ class AuthenticationService(
             is ClientBuildException.WellKnownLookupFailed,
             is ClientBuildException.SlidingSyncVersion -> true
             else -> false
+        }
+
+        /** Только явный отзыв разрешает корню удалить аккаунт. */
+        internal fun restoreFailure(error: Throwable): AuthenticationError? {
+            if (isNetworkFailure(error)) return AuthenticationError.NetworkUnavailable()
+            val token = (error as? ClientException.MatrixApi)?.kind as? ErrorKind.UnknownToken
+            if (token?.softLogout == true) return AuthenticationError.ReauthenticationRequired()
+            if (isDeadToken(error)) return AuthenticationError.SessionEnded()
+            return null
         }
 
         /** Слово сервера, что токены негодны: `M_UNKNOWN_TOKEN`. */

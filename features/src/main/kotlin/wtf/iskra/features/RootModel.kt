@@ -1,6 +1,7 @@
 package wtf.iskra.features
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -283,8 +284,6 @@ class RootModel(
         scope.launch {
             try {
                 authentication.signOutInBackground(sessionId)
-                pushes?.signedOut(sessionId, anyoneLeft = authentication.accounts().isNotEmpty())
-                widgets?.forget(sessionId)
             } finally {
                 mutableAccounts.value = mutableAccounts.value.copy(signingOut = mutableAccounts.value.signingOut - sessionId)
                 reloadAccounts()
@@ -481,9 +480,10 @@ class RootModel(
         if (session.isDemo) settings?.setDemoBackend(false)
         scope.launch {
             pushRegistration?.cancel()
+            presenceJob?.cancel()
+            // Публикация имён и лиц должна закончиться до удаления снимка и ярлыков.
+            shortcutsJob?.cancelAndJoin()
             session.signOut()
-            if (!session.isDemo) pushes?.signedOut(session.sessionId, anyoneLeft = authentication.accounts().isNotEmpty())
-            widgets?.forget(session.sessionId)
             mutablePhase.value = Phase.SignedOut()
             reloadAccounts()
             // Если на устройстве есть ещё аккаунты — открыть следующий, а не показывать вход.
@@ -529,6 +529,9 @@ class RootModel(
                 // идёт (`AuthenticationService.route`). Аккаунты целы, и мост один на всех.
                 mutablePhase.value = Phase.Offline
                 return@launch
+            } catch (_: AuthenticationError.ReauthenticationRequired) {
+                // Сохраняем ключи и даём другим аккаунтам открыться.
+                continue
             } catch (_: AuthenticationError.SessionEnded) {
                 // Сервер сказал, что аккаунт окончен, — единственный отказ, который это решает.
                 ended = true
