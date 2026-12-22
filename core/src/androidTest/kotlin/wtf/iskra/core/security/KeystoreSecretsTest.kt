@@ -6,6 +6,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -24,6 +25,21 @@ class KeystoreSecretsTest {
         assertFalse(File(dir, "session.a.bin").readBytes().decodeToString().contains("токен"), "на диске открытый текст")
         secrets.remove("session.a")
         assertNull(secrets.read("session.a"))
+    }
+
+    @Test
+    fun aLateSdkCallbackCannotRecreateTheKeyStoreRecord() {
+        val app = SessionStore(secrets)
+        val session = StoredSession("test", "@alice:demo.invalid", "DEVICE", "https://demo.invalid", "first", "r1", null)
+        app.register(session)
+        val background = SessionDelegate(SessionStore(KeystoreSecrets(dir, alias = "wtf.iskra.test")), session.sessionId)
+        val rotated = session.copy(accessToken = "rotated", refreshToken = "r2")
+        background.saveSessionInKeychain(rotated.toRustSession())
+        assertEquals(rotated, app.loadSession(session.sessionId))
+        app.discardSecrets(session.sessionId)
+        background.saveSessionInKeychain(rotated.toRustSession())
+        assertNull(app.loadSession(session.sessionId))
+        assertFalse(File(dir, "session.test.bin").exists())
     }
 
     /** Имя ключа — в AAD: файл одного секрета под именем другого не расшифруется. */

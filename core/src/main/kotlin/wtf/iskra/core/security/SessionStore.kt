@@ -103,12 +103,21 @@ class SessionStore(private val secrets: SecretStoring) {
     fun loadSession(sessionId: String): StoredSession? =
         secrets.read(sessionKey(sessionId))?.let { json.decodeFromString(StoredSession.serializer(), it.decodeToString()) }
 
-    /**
-     * Пишет токены одного аккаунта — и ничего больше. Это вызывает обновление токена, синхронно, из
-     * потока Rust, поэтому индекс здесь намеренно не трогается: добавляет в список только вход.
-     */
-    fun save(session: StoredSession) {
+    /** Создать запись с токенами может только вход. */
+    fun save(session: StoredSession) = synchronized(lock) {
         secrets.write(sessionKey(session.sessionId), json.encodeToString(StoredSession.serializer(), session).encodeToByteArray())
+    }
+
+    /**
+     * SDK может закончить обновление в фоновом потоке уже после выхода. На Android сервисы
+     * работают в процессе приложения. Проверяем и записываем под тем же замком, что удаляет
+     * секреты, общим для всех экземпляров хранилища. Индекс при этом не меняется.
+     */
+    internal fun refresh(session: StoredSession) = synchronized(lock) {
+        val current = loadSession(session.sessionId) ?: return@synchronized
+        check(current.sessionId == session.sessionId && current.userId == session.userId &&
+            current.deviceId == session.deviceId) { "обновление другого сеанса" }
+        save(session)
     }
 
     /**
@@ -127,7 +136,7 @@ class SessionStore(private val secrets: SecretStoring) {
     }
 
     /** Три ключа сеанса, который не будет использован: брошенная попытка входа или уходящий аккаунт. */
-    fun discardSecrets(sessionId: String) {
+    fun discardSecrets(sessionId: String) = synchronized(lock) {
         secrets.remove(sessionKey(sessionId))
         secrets.remove(storePassphraseKey(sessionId))
         secrets.remove(searchIndexKey(sessionId))

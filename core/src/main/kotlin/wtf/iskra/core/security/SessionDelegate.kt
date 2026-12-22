@@ -33,7 +33,7 @@ class SessionDelegate(
 
     override fun saveSessionInKeychain(session: Session) {
         try {
-            sessionStore.save(session.toStored(sessionId))
+            sessionStore.refresh(session.toStored(sessionId))
         } catch (error: Exception) {
             // Сделать здесь нечего, но не легшее обновление — это ровно то, что завтра будет выглядеть
             // как выход без причины. Сказать вслух, один раз.

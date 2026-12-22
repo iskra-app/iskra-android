@@ -4,6 +4,7 @@ import wtf.iskra.core.support.AppEnvironment
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -76,6 +77,32 @@ class SessionStoreTest {
         store.save(session("a", "@ann:matrix.org"))
         assertTrue(store.accounts().isEmpty())
         assertEquals("token-a", store.loadSession("a")?.accessToken)
+    }
+
+    @Test
+    fun lateRefreshCannotRecreateRemovedSecrets() {
+        val old = session("old", "@ann:matrix.org")
+        val next = session("new", old.userId)
+        store.register(old)
+        val background = SessionStore(secrets)
+        store.remove(old.sessionId, environment)
+        store.register(next)
+
+        background.refresh(old.copy(accessToken = "late"))
+        assertNull(store.loadSession(old.sessionId))
+        assertEquals(next, store.loadSession())
+    }
+
+    @Test
+    fun refreshRequiresTheSameUserAndDevice() {
+        val original = session("a", "@ann:matrix.org")
+        store.register(original)
+        val updated = original.copy(accessToken = "fresh", refreshToken = "next")
+        assertFailsWith<IllegalStateException> { store.refresh(updated.copy(userId = "@bob:matrix.org")) }
+        assertFailsWith<IllegalStateException> { store.refresh(updated.copy(deviceId = "other")) }
+        assertEquals(original, store.loadSession())
+        store.refresh(updated)
+        assertEquals(updated, store.loadSession())
     }
 
     @Test

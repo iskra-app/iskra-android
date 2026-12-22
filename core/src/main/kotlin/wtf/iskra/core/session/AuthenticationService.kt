@@ -270,7 +270,7 @@ class AuthenticationService(
         // Записать, на чём остановился сборщик, — пока это не порт нашего же листенера.
         runCatching {
             val corrected = client.session().toStored(stored.sessionId)
-            if (corrected.homeserverUrl != stored.homeserverUrl) sessionStore.save(corrected)
+            if (corrected.homeserverUrl != stored.homeserverUrl) sessionStore.refresh(corrected)
         }
         return client
     }
